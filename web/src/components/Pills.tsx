@@ -42,8 +42,8 @@ export function CompletedBadge() {
   return <Pill className="bg-positive-soft text-positive-ink">{t("Completed")}</Pill>;
 }
 
-// The repair loop, shown beside the review status. "Closed" is the only state
-// that removes the hazard from the health score.
+// The work loop, shown beside the review status. "Closed" is the only state
+// that removes a hazard from the health score.
 export function WorkPill({ stage }: { stage: WorkStage }) {
   const { t } = useI18n();
   if (stage === "none") return null;

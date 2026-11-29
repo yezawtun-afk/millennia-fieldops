@@ -75,7 +75,6 @@ export async function fetchSidebarSummary(userId: string): Promise<SidebarSummar
       // until it is fixed or closed. Re-assigning it moves it to someone else.
       if (
         row.assigned_to === userId &&
-        row.type === "hazard" &&
         row.status === "approved" &&
         !row.completed_at &&
         !row.closed_at

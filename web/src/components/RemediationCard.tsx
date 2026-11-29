@@ -1,12 +1,14 @@
 "use client";
 
-// The repair loop, in one card.
+// The field-work loop, in one card.
 //
-// A supervisor assigns the work, the worker fixes it in the mobile app, then a
-// supervisor compares the before and after photos and either closes the job or
-// sends it back. The database functions enforce every rule (assign_remediation,
-// verify_close, reopen_remediation), so this component only presents them and
-// never decides who may do what.
+// A supervisor assigns the work, the worker does it in the mobile app, then a
+// supervisor compares the before and after evidence and either closes the job
+// or sends it back. The same loop covers all three record types: a hazard is
+// repaired, a water record is re-tested, a flora record is surveyed. The
+// database functions enforce every rule (assign_remediation, verify_close,
+// reopen_remediation), so this component only presents them and never decides
+// who may do what.
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, RotateCcw, UserPlus } from "lucide-react";
@@ -37,6 +39,9 @@ export interface AttemptView {
 
 function defaultPriority(record: FieldRecord): RemediationPriority {
   if (record.priority) return record.priority;
+  // Severity only exists on hazards; the other types start in the middle and
+  // the supervisor moves them.
+  if (record.type !== "hazard") return "medium";
   if (record.severity === "critical") return "high";
   if (record.severity === "medium") return "medium";
   return "low";
@@ -265,7 +270,7 @@ export function RemediationCard({
                 {stage === "unassigned" ? (
                   <>
                     <UserPlus className="h-4 w-4" strokeWidth={1.8} />
-                    {busy ? t("Assigning...") : t("Assign remediation")}
+                    {busy ? t("Assigning...") : t("Assign work")}
                   </>
                 ) : (
                   <>{busy ? t("Saving...") : t("Update assignment")}</>
@@ -291,7 +296,7 @@ export function RemediationCard({
               {t("Change assignment")}
             </button>
             <span className="text-[12px] text-muted">
-              {t("Waiting for the worker to fix this.")}
+              {t("Waiting for the worker to finish this.")}
             </span>
           </div>
         )
@@ -304,13 +309,13 @@ export function RemediationCard({
 
           {stage === "verify" ? (
             <p className="text-muted">
-              {t("Fixed by {name} on {date}.", {
+              {t("Completed by {name} on {date}.", {
                 name: record.completer?.full_name ?? t("a field worker"),
                 date: record.completed_at ? formatDateTime(record.completed_at) : "-",
               })}{" "}
               {isReviewer
-                ? t("Check the after photo, then close the job.")
-                : t("Waiting for a supervisor to verify the fix.")}
+                ? t("Check the evidence, then close it.")
+                : t("Waiting for a supervisor to verify.")}
             </p>
           ) : (
             <p className="text-muted">
@@ -353,7 +358,7 @@ export function RemediationCard({
               onChange={(event) => setReopenReason(event.target.value)}
               rows={3}
               className={`${textareaClass} mt-1`}
-              placeholder={t("The hazard came back, or the fix did not hold.")}
+              placeholder={t("For example: the problem came back, or the work did not hold.")}
             />
           </label>
           <div className="mt-2 flex items-center gap-2">
@@ -401,7 +406,7 @@ export function RemediationCard({
                   onChange={(event) => setSendBackReason(event.target.value)}
                   rows={3}
                   className={`${textareaClass} mt-1`}
-                  placeholder={t("For example: the drain is clear but the bank is still washing out.")}
+                  placeholder={t("For example: the photo is unclear or the reading looks wrong.")}
                 />
               </label>
               <div className="mt-2 flex items-center gap-2">

@@ -20,9 +20,10 @@ export interface RecordFilters {
   severity?: string;
   zoneId?: string;
   /**
-   * Work-order state. "open" = still to fix, "verify" = fixed but not yet
+   * Work-order state. "open" = still to do, "verify" = finished but not yet
    * verified, "done" = verified and closed. Each one is a stage of the same
-   * approved hazard, so it replaces the type and status filters.
+   * approved record, so it implies the approved status; it no longer replaces
+   * the type filter, because all three types can carry field work.
    */
   completion?: string;
   /** ISO timestamps for the first and last moment of the chosen local days. */
@@ -49,9 +50,11 @@ export async function queryRecords(filters: RecordFilters = {}): Promise<FieldRe
   let query = supabase.from("records").select(RECORD_SELECT).order("created_at", { ascending: false });
 
   if (isWorkStage(filters.completion)) {
-    // A work stage belongs to an approved hazard, so it replaces the type and
-    // status filters instead of combining with them.
-    query = query.eq("type", "hazard").eq("status", "approved");
+    // A work stage belongs to an approved record of any type, so the status
+    // filter is implied. The type filter still narrows it (for example "flora
+    // surveys still to do").
+    query = query.eq("status", "approved");
+    if (filters.type) query = query.eq("type", filters.type);
     if (filters.completion === "open") {
       query = query.is("completed_at", null).is("closed_at", null);
     } else if (filters.completion === "verify") {
@@ -91,7 +94,8 @@ export async function countRecords(filters: RecordFilters = {}): Promise<number>
   let query = supabase.from("records").select("id", { count: "exact", head: true });
 
   if (isWorkStage(filters.completion)) {
-    query = query.eq("type", "hazard").eq("status", "approved");
+    query = query.eq("status", "approved");
+    if (filters.type) query = query.eq("type", filters.type);
     if (filters.completion === "open") {
       query = query.is("completed_at", null).is("closed_at", null);
     } else if (filters.completion === "verify") {
@@ -200,14 +204,13 @@ export async function getFieldWorkers(): Promise<Profile[]> {
   return (data as Profile[]) ?? [];
 }
 
-// The supervisor's repair queue: fixed jobs waiting for a decision, oldest
+// The supervisor's repair queue: finished work waiting for a decision, oldest
 // finish first, so nothing sits unverified while newer work jumps ahead.
 export async function getVerificationQueue(limit = 4): Promise<FieldRecord[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("records")
     .select(RECORD_SELECT)
-    .eq("type", "hazard")
     .eq("status", "approved")
     .not("completed_at", "is", null)
     .is("closed_at", null)
@@ -215,6 +218,20 @@ export async function getVerificationQueue(limit = 4): Promise<FieldRecord[]> {
     .limit(limit);
   if (error) throw new Error(error.message);
   return (data as unknown as FieldRecord[]) ?? [];
+}
+
+// How many finished jobs are waiting for a supervisor, across every type. The
+// dashboard hint uses this so a re-test or a survey is counted like a repair.
+export async function countAwaitingVerification(): Promise<number> {
+  const supabase = await createClient();
+  const { count, error } = await supabase
+    .from("records")
+    .select("id", { count: "exact", head: true })
+    .eq("status", "approved")
+    .not("completed_at", "is", null)
+    .is("closed_at", null);
+  if (error) throw new Error(error.message);
+  return count ?? 0;
 }
 
 export interface RemediationCounts {

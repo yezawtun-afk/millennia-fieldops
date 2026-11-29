@@ -98,19 +98,24 @@ export function MapExplorer({
     setFilters((current) => ({ ...current, [key]: value }));
   }
 
-  // A completion is a stage of an approved hazard, so it cannot sit alongside
-  // another type or review status. Choosing one clears the other two, exactly
-  // as the Records page does.
+  // A work stage implies an approved report, so it cannot sit alongside a
+  // review status. The type still applies: "flora surveys still to do" is a
+  // useful list.
   function setCompletion(value: string) {
     setFilters((current) => ({
       ...current,
       completion: value,
-      ...(value ? { type: "", status: "" } : {}),
+      ...(value ? { status: "" } : {}),
     }));
   }
 
   function setTypeOrStatus(key: "type" | "status", value: string) {
-    setFilters((current) => ({ ...current, [key]: value, completion: "" }));
+    setFilters((current) => ({
+      ...current,
+      [key]: value,
+      // Choosing a review status leaves no room for a work stage.
+      ...(key === "status" ? { completion: "" } : {}),
+    }));
   }
 
   const visible = useMemo(() => {

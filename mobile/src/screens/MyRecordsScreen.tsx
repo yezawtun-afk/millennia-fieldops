@@ -56,13 +56,13 @@ function matchesQuery(
   return parts.some((part) => part?.toLowerCase().includes(needle));
 }
 
-// A job the worker still has to do: an approved hazard that is not fixed and is
-// theirs to fix. The assignee holds it; when nobody was assigned, the reporter
-// does. A hazard a supervisor gave to someone else is not this worker's problem
-// even though they reported it.
+// A job the worker still has to do: an approved record that is not finished and
+// is theirs to finish. The assignee holds it; when nobody was assigned, the
+// reporter does. Work a supervisor gave to someone else is not this worker's
+// problem even though they reported it.
 function holdsJob(record: FieldRecord, userId: string | null): boolean {
   if (!userId) return false;
-  if (record.type !== "hazard" || record.status !== "approved") return false;
+  if (record.status !== "approved") return false;
   if (record.completed_at || record.closed_at) return false;
   return (record.assigned_to ?? record.submitted_by) === userId;
 }
@@ -134,8 +134,7 @@ export function MyRecordsScreen({ navigation }: Props) {
     if (completionFilter === "open") return [];
     return base.filter((record) => {
       if (holdsJob(record, userId)) return false;
-      if (completionFilter === "done")
-        return record.type === "hazard" && Boolean(record.completed_at);
+      if (completionFilter === "done") return Boolean(record.completed_at);
       return statusFilter === "all" || record.status === statusFilter;
     });
   }, [base, completionFilter, statusFilter, userId]);
@@ -192,9 +191,7 @@ export function MyRecordsScreen({ navigation }: Props) {
     );
     if (completionFilter === "open") return inTypeScope.filter((record) => holdsJob(record, userId)).length;
     if (completionFilter === "done")
-      return inTypeScope.filter(
-        (record) => record.type === "hazard" && Boolean(record.completed_at)
-      ).length;
+      return inTypeScope.filter((record) => Boolean(record.completed_at)).length;
     if (!showLocal) return inTypeScope.length;
     const localInTypeScope = outbox.filter(
       (row) => typeFilter === "all" || row.payload.type === typeFilter

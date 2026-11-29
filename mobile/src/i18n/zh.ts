@@ -456,7 +456,7 @@ export const zh: Record<string, string> = {
   "the field worker": "外勤人员",
   "a field worker": "外勤人员",
   "a supervisor": "主管",
-  "Fixed by {name} on {date}.": "{name} 已于 {date} 完成修复。",
+  "Completed by {name} on {date}.": "{name} 已于 {date} 完成。",
   "Closed by {name} on {date}.": "{name} 已于 {date} 关闭。",
   "The report is approved. Do the work, then mark the job as done.":
     "报告已获批准。完成工作后，请标记为已完成。",
@@ -467,10 +467,10 @@ export const zh: Record<string, string> = {
   "At least one photo of the finished work, up to 3. They are shrunk on the phone before upload.":
     "至少一张完工照片，最多 3 张。上传前会在手机上压缩。",
   "You need a connection to mark a job done.": "标记工作完成需要网络连接。",
-  "Mark this job as fixed?": "将此工作标记为已修复？",
+  "Mark this job as done?": "将此工作标记为完成？",
   "Your supervisor will check your photo, then close the job.":
     "主管会查看你的照片，然后关闭任务。",
-  "Mark as fixed": "标记为已修复",
+  "Mark as done": "标记为完成",
   "Could not upload the photos. Try again.": "无法上传照片，请重试。",
   "Could not mark the job as done. Try again.": "无法标记工作完成，请重试。",
   "This job is already complete.": "此工作已完成。",
@@ -573,7 +573,7 @@ export const zh: Record<string, string> = {
   // The repair loop (13_remediation.sql): assign, fix, verify, close.
   "Assigned tasks": "指派的任务",
   "Assigned to {name}": "已指派给 {name}",
-  "Waiting for a supervisor to verify the fix.": "等待主管核实修复。",
+  "Waiting for a supervisor to verify.": "等待主管核实。",
   "Sent back: {reason}": "已退回：{reason}",
   "This job is already closed.": "此任务已关闭。",
   "This job is already finished. Your supervisor will verify it.":
@@ -592,10 +592,10 @@ export const zh: Record<string, string> = {
   "Sent back": "已退回",
   'You were assigned "{title}". Open To do to finish it.':
     '你被指派了“{title}”。打开待办完成任务。',
-  'Your fix for "{title}" was verified. The job is closed.':
-    '你对“{title}”的修复已核实，任务已关闭。',
-  'Your fix for "{title}" was sent back: {reason}':
-    '你对“{title}”的修复已被退回：{reason}',
+  'Your work on "{title}" was verified. The task is closed.':
+    '你对“{title}”的工作已核实，任务已关闭。',
+  'Your work on "{title}" was sent back: {reason}':
+    '你对“{title}”的工作已被退回：{reason}',
 
   // The side panel: today's numbers, drafts and who to call.
   "Today's activity": "今日活动",

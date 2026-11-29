@@ -65,7 +65,7 @@ export function translateNotification(
     });
   }
 
-  // The repair loop. A supervisor assigns work, then either verifies the fix or
+  // The field-work loop. A supervisor assigns work, then either verifies it or
   // sends it back with a reason.
   const assigned = message.match(
     /^You were assigned "(.*)"\. Open To do to finish it\.$/s
@@ -77,17 +77,19 @@ export function translateNotification(
   }
 
   const verified = message.match(
-    /^Your fix for "(.*)" was verified\. The job is closed\.$/s
+    /^(?:Your work on|Your fix for) "(.*)" was verified\. The (?:task|job) is closed\.$/s
   );
   if (verified) {
-    return t('Your fix for "{title}" was verified. The job is closed.', {
+    return t('Your work on "{title}" was verified. The task is closed.', {
       title: verified[1],
     });
   }
 
-  const sentBack = message.match(/^Your fix for "(.*)" was sent back: ([\s\S]*)$/);
+  const sentBack = message.match(
+    /^(?:Your work on|Your fix for) "(.*)" was sent back: ([\s\S]*)$/
+  );
   if (sentBack) {
-    return t('Your fix for "{title}" was sent back: {reason}', {
+    return t('Your work on "{title}" was sent back: {reason}', {
       title: sentBack[1],
       reason: sentBack[2],
     });

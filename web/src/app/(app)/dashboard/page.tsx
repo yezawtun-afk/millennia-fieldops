@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Check, TriangleAlert } from "lucide-react";
 import {
+  countAwaitingVerification,
   countRecords,
   countRemediation,
   getPendingQueue,
@@ -138,6 +139,7 @@ export default async function DashboardPage({
     profile,
     repairs,
     verification,
+    awaitingCount,
   ] = await Promise.all([
     getT(),
     getLocale(),
@@ -151,6 +153,7 @@ export default async function DashboardPage({
     getProfile(),
     countRemediation(),
     getVerificationQueue(3),
+    countAwaitingVerification(),
   ]);
 
   const isReviewer = profile?.role === "supervisor" || profile?.role === "admin";
@@ -418,18 +421,19 @@ export default async function DashboardPage({
     ...triage.slice(0, 2).map((record) => ({ record, kind: "review" as const })),
   ];
 
-  // The review sentence above only counts decisions; a fix that is waiting to
-  // be checked is also work the supervisor is holding, so it is named too.
+  // The review sentence above only counts decisions; finished work that is
+  // waiting to be checked is also work the supervisor is holding, so it is
+  // named too.
   const verifyShort =
-    repairs.awaiting === 1
-      ? t("1 fix to verify")
-      : t("{count} fixes to verify", { count: repairs.awaiting });
+    awaitingCount === 1
+      ? t("1 job to verify")
+      : t("{count} jobs to verify", { count: awaitingCount });
   const verifyLong =
-    repairs.awaiting === 1
-      ? t("1 fix waiting for verification")
-      : t("{count} fixes waiting for verification", { count: repairs.awaiting });
+    awaitingCount === 1
+      ? t("1 job waiting for verification")
+      : t("{count} jobs waiting for verification", { count: awaitingCount });
   const waitingHint =
-    repairs.awaiting > 0
+    awaitingCount > 0
       ? triageHint
         ? `${triageHint} · ${verifyShort}`
         : verifyLong

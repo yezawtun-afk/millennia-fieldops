@@ -149,7 +149,6 @@ export function HomeScreen({ navigation }: Props) {
     ? records.filter(
         (record) =>
           record.assigned_to === profile.id &&
-          record.type === "hazard" &&
           record.status === "approved" &&
           !record.completed_at &&
           !record.closed_at

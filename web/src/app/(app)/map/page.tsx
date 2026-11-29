@@ -28,7 +28,7 @@ export default async function MapPage() {
         severity: r.severity,
         zoneId: r.zone?.id ?? null,
         completion:
-          r.type === "hazard" && r.status === "approved"
+          r.status === "approved"
             ? r.closed_at
               ? "done"
               : r.completed_at

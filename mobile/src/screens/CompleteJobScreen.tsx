@@ -1,9 +1,9 @@
-﻿// Finish an approved hazard job.
+﻿// Finish an approved job.
 //
 // The review decides whether the report is valid; this screen records that the
 // work itself was done. It writes a note and up to three "after" photos through
 // the complete_record() database function, which checks that the caller owns
-// the record, that it is an approved hazard, and that it is not already done.
+// the record, that it is approved, and that it is not already done.
 // The review status is never changed here.
 import React, { useEffect, useRef, useState } from "react";
 import {
@@ -135,11 +135,11 @@ export function CompleteJobScreen({ route, navigation }: Props) {
 
   function confirmSubmit() {
     Alert.alert(
-      t("Mark this job as fixed?"),
+      t("Mark this job as done?"),
       t("Your supervisor will check your photo, then close the job."),
       [
         { text: t("Cancel"), style: "cancel" },
-        { text: t("Mark as fixed"), onPress: () => void submit() },
+        { text: t("Mark as done"), onPress: () => void submit() },
       ]
     );
   }
@@ -236,7 +236,6 @@ export function CompleteJobScreen({ route, navigation }: Props) {
   const isClosed = Boolean(record.closed_at);
   const canFinish =
     isHolder &&
-    record.type === "hazard" &&
     record.status === "approved" &&
     !isCompleted &&
     !isClosed;
@@ -251,9 +250,7 @@ export function CompleteJobScreen({ route, navigation }: Props) {
         ? t("This job is already finished. Your supervisor will verify it.")
         : !isHolder
           ? t("Only the worker assigned to this job can finish it.")
-          : record.type !== "hazard"
-            ? t("Only hazard reports have a job to finish.")
-            : t("The report must be approved before the job can be finished.");
+          : t("The report must be approved before the job can be finished.");
 
     return (
       <View style={styles.centered}>
@@ -426,7 +423,7 @@ export function CompleteJobScreen({ route, navigation }: Props) {
 
         <View style={styles.submit}>
           <Button
-            title={t("Mark as fixed")}
+            title={t("Mark as done")}
             onPress={confirmSubmit}
             loading={busy}
             disabled={!online || busy || photos.length === 0}

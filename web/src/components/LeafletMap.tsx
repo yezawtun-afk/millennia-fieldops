@@ -22,7 +22,7 @@ export interface MapMarkerFilter {
   status: RecordStatus;
   severity: HazardSeverity | null;
   zoneId: string | null;
-  /** Stage of the repair loop, only present on an approved hazard. */
+  /** Stage of the work loop, only present on an approved record. */
   completion?: "open" | "verify" | "done";
   /** ISO timestamp of the observation, compared against the date range. */
   observedDate: string;

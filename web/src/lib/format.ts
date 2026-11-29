@@ -203,7 +203,7 @@ export function workStage(record: {
   completed_at?: string | null;
   closed_at?: string | null;
 }): WorkStage {
-  if (record.type !== "hazard" || record.status !== "approved") return "none";
+  if (record.status !== "approved") return "none";
   if (record.closed_at) return "closed";
   if (record.completed_at) return "verify";
   if (record.assigned_to) return "assigned";

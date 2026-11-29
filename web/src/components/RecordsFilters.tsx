@@ -317,9 +317,7 @@ export function RecordsFilters({ zones }: { zones: Zone[] }) {
                     <span className="mb-1 block text-[11px] font-medium text-muted">{t("Type")}</span>
                     <select
                       value={type}
-                      onChange={(event) =>
-                        apply({ type: event.target.value, completion: "" })
-                      }
+                      onChange={(event) => apply({ type: event.target.value })}
                       className={selectClass}
                     >
                       <option value="">{t("All types")}</option>
@@ -395,10 +393,10 @@ export function RecordsFilters({ zones }: { zones: Zone[] }) {
                       value={completion}
                       onChange={(event) => {
                         const next = event.target.value;
-                        // A completion is either an open or a finished hazard
-                        // job, so it cannot sit alongside another type or
-                        // review status.
-                        apply(next ? { completion: next, type: "", status: "" } : { completion: "" });
+                        // A work stage implies an approved report, so it cannot
+                        // sit alongside a review status. The type still applies:
+                        // "flora surveys still to do" is a useful list.
+                        apply(next ? { completion: next, status: "" } : { completion: "" });
                       }}
                       className={selectClass}
                     >

@@ -493,7 +493,7 @@ export const ms: Record<string, string> = {
   "the field worker": "petugas lapangan",
   "a field worker": "seorang petugas lapangan",
   "a supervisor": "seorang penyelia",
-  "Fixed by {name} on {date}.": "Dibaiki oleh {name} pada {date}.",
+  "Completed by {name} on {date}.": "Diselesaikan oleh {name} pada {date}.",
   "Closed by {name} on {date}.": "Ditutup oleh {name} pada {date}.",
   "The report is approved. Do the work, then mark the job as done.":
     "Laporan telah diluluskan. Lakukan kerja, kemudian tandakan kerja sebagai selesai.",
@@ -507,10 +507,10 @@ export const ms: Record<string, string> = {
     "Sekurang-kurangnya satu foto kerja yang siap, sehingga 3. Imej dikecilkan pada telefon sebelum dimuat naik.",
   "You need a connection to mark a job done.":
     "Anda memerlukan sambungan untuk menandakan kerja selesai.",
-  "Mark this job as fixed?": "Tandakan kerja ini sebagai dibaiki?",
+  "Mark this job as done?": "Tandakan kerja ini sebagai selesai?",
   "Your supervisor will check your photo, then close the job.":
     "Penyelia anda akan menyemak foto, kemudian menutup tugasan.",
-  "Mark as fixed": "Tandakan dibaiki",
+  "Mark as done": "Tandakan selesai",
   "Could not upload the photos. Try again.":
     "Tidak dapat memuat naik foto. Cuba lagi.",
   "Could not mark the job as done. Try again.":
@@ -624,7 +624,7 @@ export const ms: Record<string, string> = {
   // The repair loop (13_remediation.sql): assign, fix, verify, close.
   "Assigned tasks": "Tugasan ditugaskan",
   "Assigned to {name}": "Ditugaskan kepada {name}",
-  "Waiting for a supervisor to verify the fix.": "Menunggu penyelia mengesahkan pembaikan.",
+  "Waiting for a supervisor to verify.": "Menunggu penyelia mengesahkan.",
   "Sent back: {reason}": "Dipulangkan: {reason}",
   "This job is already closed.": "Tugasan ini sudah ditutup.",
   "This job is already finished. Your supervisor will verify it.":
@@ -643,10 +643,10 @@ export const ms: Record<string, string> = {
   "Sent back": "Dipulangkan",
   'You were assigned "{title}". Open To do to finish it.':
     'Anda ditugaskan "{title}". Buka To do untuk menyelesaikannya.',
-  'Your fix for "{title}" was verified. The job is closed.':
-    'Pembaikan anda untuk "{title}" telah disahkan. Tugasan ditutup.',
-  'Your fix for "{title}" was sent back: {reason}':
-    'Pembaikan anda untuk "{title}" telah dipulangkan: {reason}',
+  'Your work on "{title}" was verified. The task is closed.':
+    'Kerja anda pada "{title}" telah disahkan. Tugasan ditutup.',
+  'Your work on "{title}" was sent back: {reason}':
+    'Kerja anda pada "{title}" telah dipulangkan: {reason}',
 
   // The side panel: today's numbers, drafts and the phone's photo storage.
   "Today's activity": "Aktiviti hari ini",

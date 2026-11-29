@@ -1,6 +1,6 @@
 // All of the My records filters in one sheet. The three groups are kept apart
 // because they answer different questions: a review status, the kind of record,
-// and whether a hazard job still needs doing.
+// and whether a job still needs doing.
 import React, { useEffect, useState } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -75,19 +75,11 @@ export function RecordFilterSheet({
     setDraftCompletion(completion);
   }, [visible, status, recordType, completion]);
 
-  // Completion only means something for a hazard report: the other record
-  // types have no job to finish.
-  const completionAvailable = draftType === "all" || draftType === "hazard";
   const completionChosen = draftCompletion !== "all";
-
-  function chooseType(next: TypeFilter) {
-    setDraftType(next);
-    if (next !== "all" && next !== "hazard") setDraftCompletion("all");
-  }
 
   function chooseCompletion(next: CompletionFilter) {
     setDraftCompletion(next);
-    // An unfinished or finished job is always an approved hazard, so pairing it
+    // An unfinished or finished job is always an approved record, so pairing it
     // with a review-status chip would contradict itself. Lock the status to All.
     if (next !== "all") setDraftStatus("all");
   }
@@ -141,7 +133,7 @@ export function RecordFilterSheet({
               <ChipGroup
                 options={[...TYPE_FILTERS]}
                 value={draftType}
-                onChange={(value) => chooseType(value as TypeFilter)}
+                onChange={(value) => setDraftType(value as TypeFilter)}
                 labelFor={(value) => t(TYPE_LABELS[value as TypeFilter])}
               />
             </View>
@@ -153,9 +145,7 @@ export function RecordFilterSheet({
                 value={draftCompletion}
                 onChange={(value) => chooseCompletion(value as CompletionFilter)}
                 labelFor={(value) => t(COMPLETION_LABELS[value as CompletionFilter])}
-                disabled={!completionAvailable}
               />
-              <Text style={styles.hint}>{t("Only hazard reports have a job to finish.")}</Text>
             </View>
           </ScrollView>
 

@@ -163,7 +163,7 @@ export default async function RecordsPage({ searchParams }: { searchParams: Sear
                     <td className={tdClass}>
                       <div className="flex flex-wrap items-center gap-1.5">
                         <StatusBadge status={record.status} />
-                        {record.type === "hazard" ? <WorkPill stage={stage} /> : null}
+                        <WorkPill stage={stage} />
                       </div>
                     </td>
                     <td className={`${tdClass} hidden whitespace-nowrap text-muted 2xl:table-cell`}>

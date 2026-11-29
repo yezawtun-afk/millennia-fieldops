@@ -80,6 +80,11 @@ export default async function RecordDetailPage({ params }: { params: Promise<{ i
   const statusTone =
     floraStatus === "native" ? "positive" : floraStatus === "invasive" ? "negative" : "neutral";
 
+  // The same loop wears three hats: a hazard is repaired, a water record is
+  // re-tested, a flora record is surveyed.
+  const workHeading =
+    record.type === "hazard" ? "Repair work" : record.type === "soil_water" ? "Re-test" : "Survey";
+
   return (
     <div>
       <Link
@@ -98,7 +103,7 @@ export default async function RecordDetailPage({ params }: { params: Promise<{ i
           <>
             <TypePill type={record.type} />
             <StatusBadge status={record.status} />
-            {record.type === "hazard" ? <WorkPill stage={stage} /> : null}
+            <WorkPill stage={stage} />
             {record.type === "hazard" ? (
               <SeverityBadge severity={record.severity as HazardSeverity | null} />
             ) : null}
@@ -246,10 +251,10 @@ export default async function RecordDetailPage({ params }: { params: Promise<{ i
             </div>
           </Card>
 
-          {record.type === "hazard" && record.status === "approved" ? (
+          {record.status === "approved" ? (
             <Card>
               <h2 className="border-b border-rule px-4 py-3 text-[14px] font-semibold text-ink">
-                {t("Remediation")}
+                {t(workHeading)}
               </h2>
               <div className="p-4">
                 <RemediationCard

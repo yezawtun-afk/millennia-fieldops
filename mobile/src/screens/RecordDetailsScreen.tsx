@@ -89,7 +89,6 @@ export function RecordDetailsScreen({ route, navigation }: Props) {
   // The worker holds the job: the assignee, or the reporter when nobody was
   // assigned. Nobody else may mark it fixed.
   const holdsJob =
-    record.type === "hazard" &&
     record.status === "approved" &&
     !record.completed_at &&
     !record.closed_at &&
@@ -280,7 +279,7 @@ export function RecordDetailsScreen({ route, navigation }: Props) {
         )}
       </Card>
 
-      {record.type === "hazard" && record.status === "approved" ? (
+      {record.status === "approved" ? (
         <Card padded style={styles.cardSpacing}>
           <SectionTitle>{t("Work")}</SectionTitle>
 
@@ -331,7 +330,7 @@ export function RecordDetailsScreen({ route, navigation }: Props) {
                       name: record.closer?.full_name ?? t("a supervisor"),
                       date: formatDateTime(record.closed_at),
                     })
-                  : t("Fixed by {name} on {date}.", {
+                  : t("Completed by {name} on {date}.", {
                       name:
                         record.completer?.full_name ??
                         record.submitter?.full_name ??
@@ -341,7 +340,7 @@ export function RecordDetailsScreen({ route, navigation }: Props) {
               </Text>
               {record.closed_at ? null : (
                 <Text style={styles.muted}>
-                  {t("Waiting for a supervisor to verify the fix.")}
+                  {t("Waiting for a supervisor to verify.")}
                 </Text>
               )}
               {record.completion_note ? (
