@@ -73,7 +73,7 @@ eas update --channel preview --message "what changed"
 
 - The phone picks the update up on its next launch. Users can also pull it in manually:
   **Home -> App -> Check for update**, and the app offers a restart when it finds one.
-- A published update does **not** change the version number. `2.1.0` is the *runtime*
+- A published update does **not** change the version number. `2.2.0` is the *runtime*
   version (the native build); the update only replaces the JavaScript bundle. If the card
   says "You are on the latest version", no newer bundle has been published for that
   channel and runtime yet — publish one with `eas update` above.
@@ -124,9 +124,8 @@ eas update --channel preview --message "what changed"
   installed apps keep the bundle from their APK.
 - Bump `expo.version` in `mobile/app.json` when you do ship a new APK: `runtimeVersion`
   uses the `appVersion` policy, so a new version is treated as a new runtime and old
-  builds stop receiving the new bundles. The map tab was the last such bump: it added
-  `react-native-webview`, so `2.1.0` is the first build with a map, and phones on `2.0.0`
-  keep their old bundle until the new APK is installed.
+  builds stop receiving the new bundles. The last such bump was `2.2.0`; phones on an
+  older runtime keep their embedded bundle until the new APK is installed.
 
 ### What the profiles mean (`mobile/eas.json`)
 
@@ -261,23 +260,25 @@ powershell -ExecutionPolicy Bypass -File tools\bundle-db-sql.ps1
 ```
 
 That writes `supabase\setup_all.sql` (every numbered setup file, `01`..`06` plus
-`09_delete_own_pending`, `10_audit_logs`, `12_job_completion` and `13_remediation`,
-in the right order).
+`09_delete_own_pending`, `10_audit_logs`, `12_job_completion`, `13_remediation`,
+`15_field_work`, `16_tasks` and `17_work_instructions`, in the right order).
 Open it in VS Code, select all, copy, then in Supabase go to **SQL Editor -> New query**,
 paste and click **Run**. It takes a few seconds and should say "Success. No rows returned".
 
 > `setup_all.sql` is generated, so it is git-ignored - re-run the script if the numbered
 > files change. Prefer doing it by hand? Run `01_schema.sql`, `02_policies.sql`,
 > `03_storage.sql`, `04_triggers.sql`, `05_seed.sql`, `09_delete_own_pending.sql`,
-> `10_audit_logs.sql`, `12_job_completion.sql` and `13_remediation.sql` in
+> `10_audit_logs.sql`, `12_job_completion.sql`, `13_remediation.sql`, `15_field_work.sql`,
+> `16_tasks.sql` and `17_work_instructions.sql` in
 > that order, then the optional `06_severity_levels.sql`. See [SETUP.md](SETUP.md)
-> step 2 for details. `07_demo_data.sql` and `08_backfill_profiles.sql` are separate
-> because they change data, and `11_zone_control.sql` is superseded (its rules are
-> already in `01` and `02`). **On a live database, re-run `01_schema.sql`,
-> `02_policies.sql`, `04_triggers.sql`, `09_delete_own_pending.sql`,
-> `10_audit_logs.sql`, `12_job_completion.sql` and `13_remediation.sql`** - all seven are
-> idempotent and add the phone / approval / job-completion / remediation rules without
-> touching data.
+> step 2 for details. `07_demo_data.sql`, `08_backfill_profiles.sql` and
+> `14_inti_campus.sql` are separate because they change data, and `11_zone_control.sql` is
+> superseded (its rules are already in `01` and `02`). **On a live database, re-run
+> `01_schema.sql`, `02_policies.sql`, `04_triggers.sql`, `09_delete_own_pending.sql`,
+> `10_audit_logs.sql`, `12_job_completion.sql`, `13_remediation.sql`, `15_field_work.sql`,
+> `16_tasks.sql` and `17_work_instructions.sql`** - all ten are
+> idempotent and add the phone / approval / job-completion / field-work / task /
+> instruction rules without touching data.
 
 Then create your first admin account:
 
@@ -350,7 +351,7 @@ photo assist reports "AI is not set up yet" and workers fill the form by hand.
 | Deployed site loads but every page errors | Missing environment variables on Vercel. Add them and **Redeploy**. |
 | "Create user" in the web Users page fails with 401 | `SUPABASE_SERVICE_ROLE_KEY` on Vercel is wrong or missing. Users can also self-register from the mobile app. |
 | App says "Check for update" is unavailable / the Home card says the build cannot update itself | That APK was built before `expo-updates` was added, so it cannot receive over-the-air bundles. Install the newest APK once; every APK built from then on can update itself. |
-| "Check for update" says you are on the latest version, but the design is still the old one | Nothing newer was published. `eas update` publishes the *current working tree*, so commit your changes first, then publish on the build's channel (`eas update --channel preview --environment preview`). The version row stays `2.1.0` on purpose — it is the native build, not the JavaScript bundle. |
+| "Check for update" says you are on the latest version, but the design is still the old one | Nothing newer was published. `eas update` publishes the *current working tree*, so commit your changes first, then publish on the build's channel (`eas update --channel preview --environment preview`). The version row stays `2.2.0` on purpose - it is the native build, not the JavaScript bundle. |
 | `eas update` says "Published!" but the installed APK never changes, and every update is invisible | The `updates.url` baked into that APK points at the wrong Expo project. The preview APK built on 27 Oct carries `u.expo.dev/51abb8a6-…`, which now answers `There is no app with ID "…"`; the current project is `663bf788-…`. A build only ever talks to the project it was built with, so no update can reach it. Check with `git show <build-commit>:mobile/app.json`, then install a newly built APK once — the URL is native, an update cannot fix it. |
 | `eas update` fails with "channel not found" or "no compatible runtime" | The build profile has no `channel` (it does now: `preview` / `production`) or `expo.version` in `app.json` was bumped after the APK was built. Bump the version only together with a new APK, then update on the matching channel. |
 | `eas update` fails during Export with `Unable to resolve "./wa-sqlite/wa-sqlite.wasm" from "node_modules\expo-sqlite\web\worker.ts"` | `eas update` bundles **every** platform by default, including web, and `expo-sqlite`'s web worker needs a `.wasm` file Metro cannot resolve here. The phone does not need a web bundle, so publish the native platforms only, one command each: `eas update --channel preview --environment preview --platform android`, then again with `--platform ios`. `--platform` can only be given once per command (no `android,ios`). |

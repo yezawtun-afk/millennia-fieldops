@@ -47,25 +47,39 @@ In the Supabase dashboard, open **SQL Editor -> New query**. Run these files fro
     zone) and `02_policies.sql` (supervisors can add and delete zones, not just
     administrators), so it is not part of `setup_all.sql`. Safe to run again if
     you are following an older copy of this guide.
-12. `14_inti_campus.sql` - **optional second demo site**: three zones and ten
+12. `12_job_completion.sql` - the worker's "job done" step on an approved record:
+    a completion note and up to three after photos.
+13. `13_remediation.sql` - the **field-work loop**: assign a worker with a priority and
+    due date, finish the job, then verify & close or send it back. Also backfills jobs that
+    were already finished as closed.
+14. `14_inti_campus.sql` - **optional second demo site**: three zones and ten
     records around the INTI International University campus in Nilai, about 18 km
     from the village. It adds to the village data and leaves it alone; re-running
     it refreshes only its own ten records. Needs an approved field worker account.
+15. `15_field_work.sql` - widens that loop to **flora and soil & water** (it was hazards
+    only), without changing any signature.
+16. `16_tasks.sql` - **standalone tasks**: work with no source record ("clear the drain at
+    Block C"), with its own table, functions, notifications and a `task_id` link on the
+    bell.
+17. `17_work_instructions.sql` - **instructions on every assignment**: adds
+    `work_instructions` to records and tasks and makes the assign functions require it.
 
-The generated `setup_all.sql` bundles `01`-`06`, `09`, `10`, `12` and `13` in one
-paste; the two optional files are kept separate because they change data, and `11` is
-superseded as described above.
+The generated `setup_all.sql` bundles `01`-`06`, `09`, `10`, `12`, `13`, `15`, `16` and
+`17` in one paste; the optional files (`07`, `08`, `14`) are kept separate because they
+change data, and `11` is superseded as described above.
 
 > **Already have a live database?** Re-run `01_schema.sql`, `02_policies.sql`,
 > `04_triggers.sql`, `09_delete_own_pending.sql`, `10_audit_logs.sql`,
-> `12_job_completion.sql` and `13_remediation.sql`. All seven are safe to run again.
+> `12_job_completion.sql`, `13_remediation.sql`, `15_field_work.sql`, `16_tasks.sql` and
+> `17_work_instructions.sql`. All ten are safe to run again.
 > `01` adds the new `profiles` columns (`phone`, `status`, the approval fields) to an
 > existing table; `02` makes every policy require an **approved and active** account
 > and gives supervisors the zone controls; `04` makes new sign-ups start as
 > **pending** and stores the phone number; `12` adds the job-completion fields and
 > trigger; `13` adds the assignment / verification loop and marks jobs that were
-> already finished as closed, so the health score does not drop. Existing accounts
-> stay approved, so nobody is locked out.
+> already finished as closed, so the health score does not drop; `15` lets the other two
+> record types carry work; `16` adds the tasks table and its functions; `17` adds the
+> instruction column. Existing accounts stay approved, so nobody is locked out.
 
 ### Create your first admin
 
@@ -173,7 +187,8 @@ Step-by-step instructions are in **[DEPLOY.md](DEPLOY.md)**. In short:
 - **Mobile app** -> `eas build --platform android --profile preview` produces an
   installable APK (Expo builds it in the cloud, no Android Studio needed). Expo Go
   still works for quick testing.
-  The current APK is version **2.1.0**, the first one with the Map tab: the map needs
+  The current APK is version **2.2.0** (runtime for the current over-the-air channel),
+  the first one with the Map tab: the map needs
   `react-native-webview`, which is native code and so cannot arrive as an over-the-air
   update. Phones still on 2.0.0 keep working but show no Map tab until the new APK is
   installed.

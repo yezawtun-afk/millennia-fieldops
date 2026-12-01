@@ -17,6 +17,9 @@ Notes:
 - A record is created as `pending` and can only be inserted by the worker who
   created it (`submitted_by = auth.uid()`), enforced by Row Level Security.
 - Approving/rejecting is limited to `supervisor` and `admin`.
+- Approval is final for the review, but it can start a second loop: an approved record of
+  any type may be assigned as field work (see below). That loop never changes the review
+  status.
 - The `notify_record_review` trigger writes a row into `notifications` for the
   submitter. The mobile app re-checks every 20 seconds while it is open and shows a
   phone notification for a review it has not announced yet (unread count on the tab).
@@ -36,24 +39,26 @@ Notes:
   deletes the leftovers on request. It never removes a file a draft or queued record
   still needs, and it never reaches the server.
 
-## The repair loop (approved hazards)
+## The field-work loop (any approved record)
 
-An approval is a review decision; fixing the hazard is a separate job with its own
-lifecycle. Only hazard records have a job: a flora or soil/water record is an
-observation and is finished as soon as it is reviewed.
+An approval is a review decision; doing the work is a separate job with its own
+lifecycle. All three record types can carry field work: a hazard is repaired, a flora
+record is surveyed again, a soil or water record is re-sampled. Only the brief differs;
+the loop, the functions and the card are the same.
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Approved: supervisor approves the hazard
-    Approved --> Assigned: supervisor assigns a worker,\npriority and due date
-    Assigned --> Verify: worker fixes it and adds an after photo
+    [*] --> Approved: supervisor approves the record
+    Approved --> Assigned: supervisor assigns a worker,\ninstructions, priority and due date
+    Assigned --> Verify: worker finishes it and adds an after photo
     Verify --> Closed: supervisor compares before/after,\ncloses the ticket
     Verify --> Assigned: supervisor sends it back\n(with a reason)
-    Closed --> Assigned: reopened (the fix did not hold)
+    Closed --> Assigned: reopened (the work did not hold)
     Closed --> [*]
 ```
 
-Three moments are kept apart, and only the last one moves the Village Health Score:
+Three moments are kept apart, and only the last one moves the Village Health Score
+(which only hazards feed):
 
 | Column | Written by | Meaning |
 | --- | --- | --- |
@@ -63,42 +68,74 @@ Three moments are kept apart, and only the last one moves the Village Health Sco
 
 - `supabase/13_remediation.sql` adds `assigned_to`, `assigned_by`, `assigned_at`,
   `priority`, `due_on`, `closed_at`, `closed_by`, `close_note`, `reopened_at`,
-  `reopen_reason` and `previous_attempts` to `records`. The review `status` is
-  never changed by this loop, so filters, exports, badges and review
+  `reopen_reason` and `previous_attempts` to `records`. `15_field_work.sql` removes the
+  hazard-only guards, and `17_work_instructions.sql` adds `work_instructions`. The review
+  `status` is never changed by this loop, so filters, exports, badges and review
   notifications keep working.
-- `assign_remediation(p_record_id, p_assignee, p_priority, p_due_on)` is
-  security-definer. Only a reviewer may call it, only an approved, unclosed
-  hazard can be assigned, and only an active, approved field worker can take it.
-  Priority defaults from severity (critical -> high, medium -> medium, else low);
-  a due date is optional and never blocks the work, it only flags overdue jobs.
-- `complete_record()` now belongs to the **holder** of the job: the assignee, or
-  the submitter when nobody was assigned. It still refuses anonymous or inactive
-  users, non-hazard records, unapproved records and jobs that are already fixed
-  or closed, and it now requires **at least one** after photo (max 3), each in the
-  caller's own storage folder.
-- `verify_close(p_record_id, p_note)` is reviewer-only and requires a finished
-  job. It sets `closed_at`/`closed_by` and is the only action that removes the
-  hazard from the health score.
-- `reopen_remediation(p_record_id, p_reason)` is reviewer-only. It archives the
-  attempt into `previous_attempts` (note, photo paths, who and when, plus the
-  reason) before clearing the completion fields, so the job returns to the same
-  worker with the reason attached and no photo is orphaned in storage. It works
-  on a finished job (send back) and on a closed one (reopen).
+- `assign_remediation(p_record_id, p_assignee, p_priority, p_due_on, p_instructions)` is
+  security-definer. Only a reviewer may call it, only an approved, unclosed record can be
+  assigned, and only an active, approved field worker can take it. Priority defaults from
+  severity on a hazard and to `medium` on the other types; a due date is optional and never
+  blocks the work, it only flags overdue jobs.
+- **The instruction is part of the assignment.** The function refuses a first assignment
+  with nothing in `p_instructions` ("Tell the worker what to do."), which is what turns a
+  name and a due date into a work order. A blank instruction on a later call keeps the one
+  already stored, so moving a job to another worker does not wipe the brief.
+- `complete_record()` belongs to the **holder** of the job: the assignee, or the submitter
+  when nobody was assigned. It refuses anonymous or inactive users, unapproved records and
+  jobs that are already finished or closed, and it requires **at least one** after photo
+  (max 3), each in the caller's own storage folder.
+- `verify_close(p_record_id, p_note)` is reviewer-only and requires a finished job. It sets
+  `closed_at`/`closed_by` and is the only action that removes a hazard from the health
+  score.
+- `reopen_remediation(p_record_id, p_reason)` is reviewer-only. It archives the attempt
+  into `previous_attempts` (note, photo paths, who and when, plus the reason) before
+  clearing the completion fields, so the job returns to the same worker with the reason
+  attached and no photo is orphaned in storage. It works on a finished job (send back) and
+  on a closed one (reopen).
 - Audit entries: `record.assigned`, `record.completed`, `record.verified` and
   `record.reopened`, all written by `audit_records()`.
-- Notifications are plain rows in `notifications` (no push server): one for the
-  assignee, one when a fix is verified, one when it is sent back. The mobile app
-  translates the three fixed English patterns.
-- The web record page shows the **Remediation** card: assignment form, then
-  before/after photos side by side, then Verify & close / Send back. The
-  dashboard has a reviewer-only **Remediation** block with counts for to assign,
-  in progress, awaiting verification and overdue, and the list of fixes waiting.
-- The mobile app lists handed-over work under **Assigned tasks** in My records
-  (and on the home screen), with priority and due date. The finish screen shows
-  the original photo, then the after photos, and the button reads **Mark as
+- Notifications are plain rows in `notifications` (no push server): one for the assignee,
+  one when the work is verified, one when it is sent back. The mobile app translates the
+  fixed English patterns.
+- The web record page shows the **Work** card: the instruction the worker was given, the
+  assignment form (worker, instructions, priority, due date), then before/after photos side
+  by side, then Verify & close / Send back. The dashboard has a reviewer-only block with
+  counts for to assign, in progress, awaiting verification and overdue, and the list of
+  work waiting.
+- The mobile app lists handed-over work under **Assigned tasks** in My records (and on the
+  home screen), with priority and due date. The finish screen shows the supervisor's
+  instructions, the original photo, then the after photos, and the button reads **Mark as
   fixed** - the job stays open until a supervisor verifies it.
-- Jobs that were already completed before this migration are backfilled as
-  closed, so deploying the loop does not drop the live health score overnight.
+- Jobs that were already completed before this migration are backfilled as closed, so
+  deploying the loop does not drop the live health score overnight.
+
+
+## Standalone tasks (work with no source record)
+
+Not all work starts as an observation: "clear the drain at Block C", "re-check the pump
+after the storm", "survey plot 4 next month". A supervisor writes those down as a **task**
+(`supabase/16_tasks.sql`). A task has no `status` column and no pending/rejected step -
+writing it is the decision - and it never touches the health score.
+
+- The task carries the same work columns as a record (`assigned_*`, `priority`, `due_on`,
+  `completed_*`, `closed_*`, `reopened_at`, `previous_attempts`), so the same `workStage`
+  helper, the same work card and the same stage ordering read both. `type` reuses the
+  record types so the icons, colours and filters match.
+- `create_task(title, type, zone, priority, due_on, notes, assignee, instructions)` writes
+  the task and, when an assignee is given, calls `assign_task` straight away.
+  `notes` is background for the board; `work_instructions` is what the worker must do.
+- `assign_task`, `complete_task`, `verify_task` and `reopen_task` mirror the record loop.
+  `complete_task` always needs an assignee (a task has no reporter who owns it by default),
+  and assignment again refuses to run without instructions.
+- **Who does what:** supervisors and admins create, assign, verify and delete tasks on the
+  web (`/tasks` and `/tasks/[id]`). The phone only lists and finishes them, exactly like
+  record work. Everyone active can read the board.
+- Task notifications carry `task_id` instead of `record_id`, so tapping one in the bell or
+  on the phone opens the task, not a record. The wording reuses the record patterns ("You
+  were assigned …", "Your work on …"), so the phone translates them with the same rules.
+- Both apps degrade quietly if `16_tasks.sql` has not been run yet: the Tasks page shows an
+  empty board and the phone's assigned list simply has no tasks.
 
 
 ## Field worker flow (mobile app)
@@ -173,9 +210,10 @@ sequenceDiagram
 | Create a record | Yes (own) | Yes (own) | Yes (own) |
 | Read all records | Yes | Yes | Yes |
 | Approve / reject a record | No | Yes | Yes |
-| Assign remediation work (worker, priority, due date) | No | Yes | Yes |
-| Mark an assigned hazard as fixed (note + 1-3 after photos) | Yes (if assigned, or own) | Yes (if assigned, or own) | Yes (if assigned, or own) |
-| Verify & close a fix, or send it back | No | Yes | Yes |
+| Assign field work on a record (worker, instructions, priority, due date) | No | Yes | Yes |
+| Finish assigned work - a record job or a standalone task (note + 1-3 after photos) | Yes (if assigned, or own) | Yes (if assigned, or own) | Yes (if assigned, or own) |
+| Create, assign or delete a standalone task | No | Yes | Yes |
+| Verify & close work, or send it back (record or task) | No | Yes | Yes |
 | Delete a record | Yes (own, while pending) | No | Yes |
 | Manage zones (add, move, delete) | No | Yes | Yes |
 | Manage users / roles / deactivation | No | No | Yes |
@@ -185,7 +223,7 @@ sequenceDiagram
 The worker who holds a job is the assignee; when nobody was assigned, it stays
 with the submitter so the older one-tap flow keeps working. Everyone else sees
 the same card read-only, and only a reviewer can close the ticket - which is the
-moment the Village Health Score moves.
+moment the Village Health Score moves (and only for hazards).
 
 ## Naming conventions
 

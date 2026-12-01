@@ -27,17 +27,22 @@ The system was built with three parts sharing **one Supabase backend**:
 Maps use **Leaflet.js** with **OpenStreetMap** tiles; the web map opens on the village
 itself (**2.752616, 101.906463**), with the five monitoring zones drawn around it.
 
-**End-of-project state (all verified on 20 Oct 2026):**
+**State (core verified on 20 Oct 2026; the field-work, task and instruction work added in
+Nov 2026):**
 
-- **Mobile:** installable Android APK built in the Expo cloud (build `b0700c82`, profile
-  `preview`, internal distribution), package `my.millennia.fieldops`, app version 2.0.0,
-  versionCode 3. The app also supports **over-the-air updates** (expo-updates), so later
-  JavaScript changes reach an installed phone through `eas update` without a new APK.
+- **Mobile:** installable Android APK built in the Expo cloud (profile `preview`, internal
+  distribution), package `my.millennia.fieldops`, app version `2.2.0` — the native runtime
+  for the current over-the-air channel. The app also supports **over-the-air updates**
+  (expo-updates), so later JavaScript changes reach an installed phone through `eas update`
+  without a new APK.
 - **Web:** deployed at **https://millennia-fieldops-rewrite.vercel.app/** (HTTP 200, login redirect working).
 - **Database:** schema, 5 monitoring zones, 4 profiles (admin, supervisor, two field
-  workers), 70 demo records and 40 worker notifications all present and verified over
-  the production REST API.
-- All 21 commits pushed; working tree clean.
+  workers), 70 demo records and 40 worker notifications, plus the field-work columns,
+  the `tasks` table and `work_instructions` (all present and verified over the production
+  REST API).
+- **Work management:** any approved record can be assigned, finished and verified, and
+  standalone tasks cover work with no record behind it. Every assignment carries written
+  instructions, and the instruction travels to the phone.
 
 ---
 
@@ -157,9 +162,16 @@ connection exists. This is what makes the app genuinely usable on the ridge with
 - The worker can **delete their own record while it is still pending** (before review),
   and cancel anything still queued for upload. Once a supervisor has reviewed a record
   it becomes part of the site history and only an administrator can remove it.
-- Notifications inbox when a record is approved or rejected, **announced on the phone
-  within about 20 seconds while the app is open** (the notification tab also carries an
-  unread badge).
+- **Assigned tasks** (Home → *Assigned tasks*, and My Records) list the work a supervisor
+  handed over: repairs and re-tests on any approved record, plus **standalone tasks** that
+  have no record behind them ("clear the drain at Block C"). A task row opens the finish
+  screen directly; a record row opens the record, whose Work card offers the same button.
+  The finish screen shows the supervisor's **instructions**, the priority, the due date and
+  the before photo, and asks for a note and at least one after photo.
+- Notifications inbox when a record is approved or rejected, when work is assigned and when
+  a job is verified or sent back, **announced on the phone within about 20 seconds while
+  the app is open** (the notification tab also carries an unread badge). Tapping a task
+  notification opens the task, not a record.
 - **In-app updates** (expo-updates / EAS Update): the Home screen's App card shows the
   installed version and a manual check, and JavaScript improvements can be published to
   installed phones without a new APK.
@@ -177,6 +189,14 @@ connection exists. This is what makes the app genuinely usable on the ridge with
   no charting library.
 - Records management: search (title, species, notes), filter by type, status, severity and
   zone, and a detail view with signed photo links.
+- **Field work on any approved record**: assign a field worker with written **instructions
+  for the worker**, a priority and a due date, then compare before/after photos and either
+  verify & close the job or send it back with a reason. The record page shows the
+  instruction the worker was given, so the whole brief is on the record, not in a chat.
+- **Tasks** page: standalone work with no source record ("clear the drain at Block C"),
+  created in place with an optional assignee and instructions. Open work is ordered by
+  urgency (unassigned → with a worker → to verify), closed work is folded away, and the
+  dashboard's "Waiting on you" block links to tasks awaiting verification.
 - Interactive Leaflet map of the site: records plotted over the monitoring zones.
 - Review and verification: approve / reject with a comment, sent back to the worker.
 - **Delete records** (administrators): permanently remove a record from the list or the
@@ -191,18 +211,23 @@ connection exists. This is what makes the app genuinely usable on the ridge with
 
 ### 4.3 Backend (Supabase)
 
-- PostgreSQL schema with 4 domain tables and 1 storage bucket (`03_storage.sql`)
-  for record photos.
+- PostgreSQL schema with 6 domain tables (profiles, zones, records, tasks, notifications,
+  audit_logs) and 1 storage bucket (`03_storage.sql`) for record photos.
 - Row Level Security on every table; roles enforced in the database, not the UI.
 - `handle_new_user()` trigger: every new sign-up gets a `profiles` row automatically,
   as `field_worker` with `status = 'pending'` and the phone number from the sign-up
   metadata. Accounts created by an administrator are approved straight away.
 - Review notification trigger: approving/rejecting a record inserts a notification for
-  the submitter.
-- Deployed SQL lives in 9 numbered files (`01_schema` through
-  `09_delete_own_pending`; `07_demo_data` and `08_backfill_profiles` are
-  optional/repair scripts), together with a generated one-paste bundle `setup_all.sql`
-  (see `tools/bundle-db-sql.ps1`).
+  the submitter. The field-work functions write the assignment and verification
+  notifications themselves.
+- The field-work loop is enforced by `security definer` functions rather than policies:
+  `assign_remediation`, `complete_record`, `verify_close` and `reopen_remediation` for
+  records, and `create_task`, `assign_task`, `complete_task`, `verify_task` and
+  `reopen_task` for tasks. `assign_*` refuses an assignment with no instruction.
+- Deployed SQL lives in numbered files `01_schema` through `17_work_instructions`
+  (`07_demo_data`, `08_backfill_profiles` and `14_inti_campus` are optional/data scripts;
+  `11_zone_control` is superseded), together with a generated one-paste bundle
+  `setup_all.sql` (see `tools/bundle-db-sql.ps1`).
 
 ---
 
@@ -212,8 +237,9 @@ connection exists. This is what makes the app genuinely usable on the ridge with
 | --- | --- | --- |
 | `profiles` | one row per auth user: full name, email, optional `phone`, role, `is_active`, approval `status` (`pending`/`approved`/`declined`) + decision fields | auto-created by trigger as pending; roles: `field_worker`, `supervisor`, `admin` |
 | `zones` | the 5 monitoring zones of Millennia Village | name, description, colour, centre lat/lng, radius in metres |
-| `records` | the field observations | type, severity, status (`pending`/`approved`/`rejected`), GPS, photos, reviewer + comment |
-| `notifications` | per-user messages for review decisions | scoped per user by RLS |
+| `records` | the field observations | type, severity, status (`pending`/`approved`/`rejected`), GPS, photos, reviewer + comment; an approved record can also carry field work (`assigned_to`, `priority`, `due_on`, `work_instructions`, completion and closure fields) |
+| `tasks` | standalone work with no source record | title, `notes` (why), `work_instructions` (what to do), type label, zone, priority, due date, the same work and closure timestamps as a record; no review status and no health-score effect |
+| `notifications` | per-user messages for review decisions and work | scoped per user by RLS; points at a `record_id` or a `task_id` |
 | storage | record photos | private bucket; paths referenced by `records` |
 
 ---
@@ -247,7 +273,7 @@ connection exists. This is what makes the app genuinely usable on the ridge with
 | Component | Infrastructure | Detail |
 | --- | --- | --- |
 | Mobile APK | Expo EAS Build (cloud) | profile `preview` → APK for internal distribution; profile `production` → AAB for Play publishing |
-| Mobile over-the-air updates | EAS Update (expo-updates) | build channels `preview` / `production`; `eas update --channel preview` publishes JavaScript changes to installed phones, which pick them up on next launch or via **Home → App → Check for update**. The version number (`2.0.0`) is the native runtime and does not change when an update is published. Native changes still require a new build. The Supabase values are stored as EAS *environment variables* for `preview` and `production` (not only in `mobile/.env`), so published bundles carry the backend config. |
+| Mobile over-the-air updates | EAS Update (expo-updates) | build channels `preview` / `production`; `eas update --channel preview` publishes JavaScript changes to installed phones, which pick them up on next launch or via **Home → App → Check for update**. The version number (`2.2.0`) is the native runtime and does not change when an update is published. Native changes still require a new build. The Supabase values are stored as EAS *environment variables* for `preview` and `production` (not only in `mobile/.env`), so published bundles carry the backend config. |
 | Web dashboard | Vercel | root directory `web/`, env vars from `web/.env.local` |
 | Database | Supabase cloud | project `bjlyskwoxpkvepbwaxfc`; schema via `setup_all.sql` one-paste |
 
@@ -331,7 +357,7 @@ A build of this kind always hits a few hard blockers. The final rounds, in order
 
 ---
 
-## 9. Verification performed (17–20 Oct 2026)
+## 9. Verification performed (17–20 Oct 2026, plus Nov 2026 additions)
 
 | Check | Result |
 | --- | --- |
@@ -350,6 +376,10 @@ A build of this kind always hits a few hard blockers. The final rounds, in order
 | Published APK contains the Supabase config (byte search of the bundle) | ✅ host + key present |
 | Over-the-air update published to channel `preview`, runtime `2.0.0` | ✅ manifest served, bundle contains the Supabase config |
 | First OTA attempt without EAS environment variables | ❌ caught and rolled back before any phone could apply it |
+| Field work on all three record types: `tsc --noEmit` (web + phone) and `next build` | ✅ clean |
+| Standalone tasks: build produces `/tasks` and `/tasks/[id]`; phone typecheck clean | ✅ clean |
+| Assignment instructions: `tsc --noEmit` (web + phone), `next build`, EN/BM/ZH key check | ✅ clean |
+| Over-the-air updates for field work and tasks published to channel `preview`, runtime `2.2.0` | ✅ update groups `0e1127b9`, `80d4a653` |
 
 **End-to-end demo smoke test (recommended order):** worker signs in on the APK → captures a
 record offline (airplane mode) → reconnects → auto-upload → admin approves on the web →
@@ -373,6 +403,12 @@ worker receives notification → admin exports hazard PDF.
   address). An administrator can set a new password from the Supabase dashboard; adding a
   reset action to the Accounts page is listed under future work.
 - Demo data must be cleared/re-run per demo (`07_demo_data.sql` deletes all records).
+- The field-work, task and instruction phases were checked with TypeScript, the production
+  build, the i18n key check and the published bundle; there was no emulator or device
+  attached for a tap-through, so treat the new screens as build-verified rather than
+  device-verified until the next device pass.
+- Assignment instructions are stored on the record/task row; changing only the wording
+  later is not written to the activity log (the assignment itself is logged).
 
 ---
 
@@ -404,7 +440,7 @@ millennia-fieldops-rewrite/
 │   ├── eas.json               build profiles + EXPO_PUBLIC_* Supabase env
 │   └── src/
 │       ├── screens/           Home, Login, Register, NewRecord, MyRecords,
-│       │                      RecordDetails, Notifications
+│       │                      RecordDetails, CompleteJob, Notifications
 │       ├── lib/               api · sqlite (drafts/outbox) · sync · network ·
 │       │                      notifications (watcher) · updates (OTA)
 │       ├── context/           AuthContext (session + cached profile)
@@ -412,13 +448,15 @@ millennia-fieldops-rewrite/
 ├── web/                       Next.js admin dashboard (deployed to Vercel)
 │   └── src/app/
 │       ├── (app)/dashboard/   stats + charts
-│       ├── (app)/records/     list + [id] detail/review
+│       ├── (app)/records/     list + [id] detail/review/work card
+│       ├── (app)/tasks/       standalone task board + [id] detail
 │       ├── (app)/map/         Leaflet map
 │       ├── (app)/zones/       zone management
 │       ├── (app)/users/       user management
 │       └── api/export/     →  hazard PDF export (pdfkit)
-├── supabase/                  01_schema … 09_delete_own_pending, 07_demo_data,
-│                              08_backfill_profiles, generated setup_all.sql (gitignored)
+├── supabase/                  01_schema … 17_work_instructions, plus the optional
+│                              07_demo_data, 08_backfill_profiles, 14_inti_campus and the
+│                              generated setup_all.sql (gitignored)
 ├── tools/                     make-app-icons.ps1 · bundle-db-sql.ps1 · onedrive-links.ps1
 └── docs/                      README · ARCHITECTURE · DATABASE · WORKFLOWS
                                · SETUP · DEPLOY · PROJECT_REPORT (this file)
@@ -438,6 +476,9 @@ millennia-fieldops-rewrite/
 
 ---
 
-*Prepared by the Millennia FieldOps project — everything above reflects the verified
+*Prepared by the Millennia FieldOps project — the core system reflects the verified
 state of the live system as of 20 October 2026 (working tree clean, everything pushed;
-the restyle and review fixes are in commit `540914d`, the re-siting in `d89d05c`).*
+the restyle and review fixes are in commit `540914d`, the re-siting in `d89d05c`). The
+field-work loop, standalone tasks and assignment instructions were added in November 2026
+and are described as built: TypeScript, production build, i18n check and the published
+over-the-air bundle all pass.*

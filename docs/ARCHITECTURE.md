@@ -42,6 +42,12 @@ Millennia FieldOps is one backend shared by two front ends.
    every signed-in user to read). A reviewer approves or rejects, which fires a
    database trigger that inserts a **notification** row for the worker.
 5. The mobile app shows the notification and the supervisor's comment.
+6. Approval is not the end of a record. A reviewer can hand the work to a field worker
+   with **instructions**, a priority and a due date (`assign_remediation`). The worker
+   finishes it on the phone with a note and at least one photo (`complete_record`), and a
+   reviewer verifies or sends it back on the web (`verify_close` / `reopen_remediation`).
+   Work that has no record behind it is created as a **task** (`16_tasks.sql`) and runs
+   through the same loop with `assign_task` / `complete_task` / `verify_task`.
 
 ## Security model
 
@@ -51,6 +57,12 @@ Millennia FieldOps is one backend shared by two front ends.
   - Reading records: any signed-in user.
   - Inserting a record: only as yourself (`submitted_by = auth.uid()`).
   - Approving/rejecting: only `supervisor` or `admin`.
+  - Assigning work, finishing it, verifying it: each step is a `security definer`
+    function with the rule inside it, because a reviewer's update policy cannot tell an
+    assignment from an edit.
+  - Tasks: any active user may read the board, but only supervisors and admins may create,
+    assign, verify or delete one - the table has no update policy, so the functions are the
+    only way in.
   - Deleting records, managing users and zones: only `admin`.
   - Notifications: only your own.
 - Storage: the `record-photos` bucket is private. A signed-in user may read any photo,

@@ -1,7 +1,10 @@
 # Database design
 
 The schema lives in [`../supabase/01_schema.sql`](../supabase/01_schema.sql).
-Run the SQL files in `supabase/` in numeric order in the Supabase SQL Editor.
+Run the SQL files in `supabase/` in numeric order in the Supabase SQL Editor. The work
+loop is added later: `13_remediation.sql` and `15_field_work.sql` (records),
+`16_tasks.sql` (standalone tasks) and `17_work_instructions.sql` (the instruction that
+every assignment must carry).
 
 ## Entity-relationship diagram
 
@@ -10,9 +13,13 @@ erDiagram
     auth_users ||--|| profiles : "1 to 1 (id)"
     profiles ||--o{ records : "submits"
     profiles ||--o{ records : "reviews"
+    profiles ||--o{ records : "is assigned"
+    profiles ||--o{ tasks : "creates / is assigned"
     profiles ||--o{ notifications : "receives"
     zones ||--o{ records : "contains"
+    zones ||--o{ tasks : "contains"
     records ||--o{ notifications : "about"
+    tasks ||--o{ notifications : "about"
 
     profiles {
         uuid id PK "references auth.users"
@@ -65,6 +72,7 @@ erDiagram
         uuid assigned_to FK "the worker who holds the job"
         uuid assigned_by FK
         timestamptz assigned_at
+        text work_instructions "what the worker should do"
         text priority "low|medium|high"
         date due_on
         timestamptz closed_at "verified by a supervisor"
@@ -76,10 +84,37 @@ erDiagram
         timestamptz created_at
     }
 
+    tasks {
+        uuid id PK
+        text title
+        text notes "why this work exists"
+        text work_instructions "what the worker should do"
+        record_type type "flora|soil_water|hazard (label only)"
+        uuid zone_id FK
+        text priority "low|medium|high"
+        date due_on
+        uuid created_by FK
+        timestamptz created_at
+        uuid assigned_to FK
+        uuid assigned_by FK
+        timestamptz assigned_at
+        timestamptz completed_at
+        uuid completed_by FK
+        text completion_note
+        jsonb completion_photos
+        timestamptz closed_at
+        uuid closed_by FK
+        text close_note
+        timestamptz reopened_at
+        text reopen_reason
+        jsonb previous_attempts
+    }
+
     notifications {
         uuid id PK
         uuid user_id FK
-        uuid record_id FK
+        uuid record_id FK "null for a task notification"
+        uuid task_id FK "null for a record notification"
         text message
         text kind
         timestamptz read_at
@@ -107,9 +142,15 @@ gain values, and a check constraint can be widened without a type migration.
   role and an `is_active` flag (used to deactivate accounts).
 - **zones** - the monitoring areas, drawn as circles on the map.
 - **records** - every field observation. Flora / soil-water / hazard fields are all in
-  the same table; unused columns stay `NULL`.
-- **notifications** - created by a trigger when a record is reviewed, and read by the
-  mobile app.
+  the same table; unused columns stay `NULL`. An approved record can also carry the field
+  work: who holds it, how urgent it is, what the worker should do, and the evidence they
+  sent back.
+- **tasks** - standalone work with no source record ("clear the drain at Block C"). Same
+  work columns as a record, but no review status and no health-score effect: a supervisor
+  writing the task is the decision that it should be done.
+- **notifications** - created by triggers when a record is reviewed and by the work
+  functions when a job is assigned, verified or sent back. A row points at either a record
+  (`record_id`) or a task (`task_id`), and is read by the mobile app.
 - **audit_logs** - an append-only trail written by triggers in `10_audit_logs.sql` when a
   record is created, edited, reviewed, or deleted and when an account changes (role,
   active flag, approval status). Only administrators may read it; nobody can edit or
@@ -123,6 +164,10 @@ repair loop: `records_assigned_open_idx` (`assigned_to` where the job is not
 closed) for "my assigned work", and `records_awaiting_verification_idx`
 (`completed_at` where the job is not closed) for the supervisor's queue.
 
+`tasks` carries the same pair (`tasks_assigned_open_idx`,
+`tasks_awaiting_verification_idx`) plus indexes on `created_by` and `zone_id`, and
+`notifications_task_id_idx` keeps the bell's task links fast.
+
 ## Functions that enforce the rules
 
 Policies alone cannot express these rules (a reviewer is allowed to update any
@@ -131,10 +176,21 @@ record, so the policy cannot tell an assignment from an edit), so each action is
 
 | Function | File | Who may call it |
 | --- | --- | --- |
-| `assign_remediation(record, worker, priority, due_on)` | `13_remediation.sql` | supervisors and admins |
-| `complete_record(record, note, photos)` | `13_remediation.sql` (rewrites `12_job_completion.sql`) | the assignee, or the submitter when nobody was assigned |
-| `verify_close(record, note)` | `13_remediation.sql` | supervisors and admins |
-| `reopen_remediation(record, reason)` | `13_remediation.sql` | supervisors and admins |
+| `assign_remediation(record, worker, priority, due_on, instructions)` | `15_field_work.sql`, redefined in `17_work_instructions.sql` | supervisors and admins |
+| `complete_record(record, note, photos)` | `13_remediation.sql` (rewrites `12_job_completion.sql`), widened to all types in `15_field_work.sql` | the assignee, or the submitter when nobody was assigned |
+| `verify_close(record, note)` | `13_remediation.sql`, widened to all types in `15_field_work.sql` | supervisors and admins |
+| `reopen_remediation(record, reason)` | `13_remediation.sql`, widened to all types in `15_field_work.sql` | supervisors and admins |
+| `create_task(title, type, zone, priority, due_on, notes, assignee, instructions)` | `16_tasks.sql`, redefined in `17_work_instructions.sql` | supervisors and admins |
+| `assign_task(task, worker, priority, due_on, instructions)` | `16_tasks.sql`, redefined in `17_work_instructions.sql` | supervisors and admins |
+| `complete_task(task, note, photos)` | `16_tasks.sql` | the assignee |
+| `verify_task(task, note)` | `16_tasks.sql` | supervisors and admins |
+| `reopen_task(task, reason)` | `16_tasks.sql` | supervisors and admins |
+
+`assign_remediation()` and `assign_task()` refuse an assignment that has no
+instruction. A blank instruction on a later call keeps the one already stored, so
+moving a job to another worker does not erase the brief. The instruction lives on the
+row (`records.work_instructions`, `tasks.work_instructions`) rather than on the
+notification, so the record page, the phone and any report read the same text.
 
 ## Row Level Security rules that matter
 
@@ -148,9 +204,13 @@ record, so the policy cannot tell an assignment from an edit), so each action is
 | Delete your own record **while pending** | `09_delete_own_pending.sql` | field workers can take back a mistake that has not been reviewed |
 | Delete photos | `03_storage.sql` | the uploader (their own folder) or an admin |
 | Notifications | `02_policies.sql` | each user only ever sees their own |
+| Read tasks | `16_tasks.sql` | any active user sees the board, the same way records are site-wide |
+| Create, assign, verify a task | `16_tasks.sql` | supervisors and admins; there is no update policy at all, so a task can only be changed through its functions |
+| Delete a task | `16_tasks.sql` | supervisors and admins (a direct `PATCH` from the dashboard is refused) |
 | Read the activity log | `10_audit_logs.sql` | administrators only; entries are append-only |
 | Add or delete a zone | `02_policies.sql` | supervisors and admins; deleting a zone keeps its records, which lose the zone (`01_schema.sql` uses `on delete set null`) |
 
 Deleting a record cascades: its review notifications go with it
 (`notifications.record_id ... on delete cascade`), and both apps clear the record's
-photos from the `record-photos` bucket at the same time.
+photos from the `record-photos` bucket at the same time. A task's notifications are
+removed with it the same way (`notifications.task_id ... on delete cascade`).
