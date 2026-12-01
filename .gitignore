@@ -60,3 +60,6 @@ Thumbs.db
 .idea
 .vscode/*
 !.vscode/extensions.json
+
+# Local assignment documentation (not pushed to GitHub)
+assignment
