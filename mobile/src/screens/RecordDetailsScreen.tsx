@@ -283,6 +283,17 @@ export function RecordDetailsScreen({ route, navigation }: Props) {
         <Card padded style={styles.cardSpacing}>
           <SectionTitle>{t("Work")}</SectionTitle>
 
+          {/* The brief the supervisor wrote when assigning the job. */}
+          {record.work_instructions ? (
+            <View style={styles.instructions}>
+              <View style={styles.instructionsHead}>
+                <Ionicons name="clipboard-outline" size={13} color={colors.primaryDark} />
+                <Text style={styles.instructionsLabel}>{t("Instructions")}</Text>
+              </View>
+              <Text style={styles.body}>{record.work_instructions}</Text>
+            </View>
+          ) : null}
+
           {/* Who has the job, how urgent it is and when it is due. */}
           {record.assigned_to ? (
             <View style={styles.assignment}>
@@ -435,6 +446,15 @@ const makeStyles = ({ colors, type }: ThemeScale) =>
       padding: spacing.md,
     },
     reviewText: { gap: 6 },
+    instructions: {
+      marginBottom: spacing.md,
+      backgroundColor: colors.primarySoft,
+      borderRadius: radius.sm,
+      padding: spacing.md,
+      gap: 4,
+    },
+    instructionsHead: { flexDirection: "row", alignItems: "center", gap: 5 },
+    instructionsLabel: { ...type.caption, color: colors.primaryDark, fontWeight: "600" },
     assignment: { gap: 6, marginBottom: spacing.sm },
     assignmentPills: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
 });

@@ -133,6 +133,16 @@ export const ms: Record<string, string> = {
     "Penambahbaikan boleh diterima tanpa memasang semula aplikasi.",
   "In review": "Dalam semakan",
   "Incorrect phone number or password.": "Nombor telefon atau kata laluan salah.",
+  "Instructions for the worker": "Arahan untuk petugas",
+  "Tell the worker what to do.": "Beritahu petugas apa yang perlu dilakukan.",
+  "Needed when you assign the task to someone.":
+    "Diperlukan apabila anda menugaskan tugasan ini kepada seseorang.",
+  "Background for the board - what prompted this task.":
+    "Latar belakang untuk papan - apa yang mencetuskan tugasan ini.",
+  "What should the worker do? For example: bring sandbags and line the culvert edge before the rain.":
+    "Apa yang perlu petugas lakukan? Contohnya: bawa guni pasir dan susun di tepi longkang sebelum hujan.",
+  "What should the worker do? For example: re-test the pH at the lake inlet and photograph the reading.":
+    "Apa yang perlu petugas lakukan? Contohnya: uji semula pH di salur masuk tasik dan rakam bacaan tersebut.",
   "Just now": "Baru sahaja",
   "just now": "baru sahaja",
   Keep: "Simpan",

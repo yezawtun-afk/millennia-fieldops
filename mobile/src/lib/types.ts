@@ -74,6 +74,8 @@ export interface FieldRecord {
   assigned_at?: string | null;
   priority?: RemediationPriority | null;
   due_on?: string | null;
+  // What the assigned worker should do (supabase/17_work_instructions.sql).
+  work_instructions?: string | null;
   closed_at?: string | null;
   closed_by?: string | null;
   close_note?: string | null;
@@ -107,6 +109,8 @@ export interface FieldTask {
   id: string;
   title: string;
   notes: string | null;
+  // What the assigned worker should do (supabase/17_work_instructions.sql).
+  work_instructions: string | null;
   type: RecordType;
   zone_id: string | null;
   priority: RemediationPriority;

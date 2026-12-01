@@ -32,7 +32,8 @@ param(
         "12_job_completion.sql",
         "13_remediation.sql",
         "15_field_work.sql",
-        "16_tasks.sql"
+        "16_tasks.sql",
+        "17_work_instructions.sql"
     )
 )
 

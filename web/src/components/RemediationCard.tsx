@@ -11,7 +11,7 @@
 // presents them and never decides who may do what.
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, RotateCcw, UserPlus } from "lucide-react";
+import { Check, ClipboardList, RotateCcw, UserPlus } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { BeforeAfter } from "@/components/BeforeAfter";
 import { btnGhost, btnPrimary, btnSecondary, selectClass, textareaClass } from "@/components/ui";
@@ -53,6 +53,7 @@ export type WorkTarget = Pick<
   | "type"
   | "priority"
   | "due_on"
+  | "work_instructions"
   | "assigned_to"
   | "assigned_at"
   | "completed_at"
@@ -128,6 +129,9 @@ export function RemediationCard({
   const [workerId, setWorkerId] = useState(record.assigned_to ?? "");
   const [priority, setPriority] = useState<RemediationPriority>(defaultPriority(record));
   const [dueOn, setDueOn] = useState(record.due_on ?? "");
+  // The brief the worker reads before going out. Required on the first
+  // assignment; an existing one is kept when the job moves to someone else.
+  const [instructions, setInstructions] = useState(record.work_instructions ?? "");
   const [closeNote, setCloseNote] = useState("");
   const [sendBackOpen, setSendBackOpen] = useState(false);
   const [sendBackReason, setSendBackReason] = useState("");
@@ -169,11 +173,17 @@ export function RemediationCard({
       setError(t("High priority work needs a due date."));
       return;
     }
+    if (!instructions.trim() && !record.work_instructions) {
+      setError(t("Tell the worker what to do."));
+      return;
+    }
 
     const ok = await run(api.assign, {
       p_assignee: workerId,
       p_priority: priority,
       p_due_on: dueOn || null,
+      // Null keeps whatever instruction is already stored (17_work_instructions.sql).
+      p_instructions: instructions.trim() || null,
     });
     if (ok) setEditing(false);
   }
@@ -270,6 +280,18 @@ export function RemediationCard({
         ) : null}
       </div>
 
+      {/* ---- What to do ------------------------------------------------------ */}
+      {record.work_instructions &&
+      !(isReviewer && editing && (stage === "unassigned" || stage === "assigned")) ? (
+        <div className="rounded-control border border-rule bg-panel px-3 py-2">
+          <p className="mb-1 flex items-center gap-1.5 text-[11px] font-medium text-muted">
+            <ClipboardList className="h-3.5 w-3.5" strokeWidth={1.8} />
+            {t("Instructions for the worker")}
+          </p>
+          <p className="whitespace-pre-wrap text-ink">{record.work_instructions}</p>
+        </div>
+      ) : null}
+
       {/* ---- The assignment form -------------------------------------------- */}
       {isReviewer && (stage === "unassigned" || stage === "assigned") ? (
         editing ? (
@@ -292,6 +314,22 @@ export function RemediationCard({
                     </option>
                   ))}
                 </select>
+              </label>
+
+              <label className="block sm:col-span-3">
+                <span className="mb-1 block text-[11px] font-medium text-muted">
+                  {t("Instructions for the worker")}
+                </span>
+                <textarea
+                  value={instructions}
+                  onChange={(event) => setInstructions(event.target.value)}
+                  rows={3}
+                  maxLength={600}
+                  className={textareaClass}
+                  placeholder={t(
+                    "What should the worker do? For example: bring sandbags and line the culvert edge before the rain."
+                  )}
+                />
               </label>
 
               <label className="block">

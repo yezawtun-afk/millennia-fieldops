@@ -157,6 +157,7 @@ export const ms: Record<string, string> = {
     "Penambahbaikan boleh diterima tanpa memasang semula aplikasi.",
   "In review": "Dalam semakan",
   "Incorrect phone number or password.": "Nombor telefon atau kata laluan salah.",
+  "Instructions": "Arahan",
   "Just now": "Baru sahaja",
   "just now": "baru sahaja",
   Keep: "Simpan",

@@ -139,6 +139,7 @@ export const zh: Record<string, string> = {
   "Improvements can arrive without reinstalling the app.": "无需重新安装应用即可获得改进。",
   "In review": "审核中",
   "Incorrect phone number or password.": "手机号码或密码错误。",
+  "Instructions": "指示",
   "Just now": "刚刚",
   "just now": "刚刚",
   Keep: "保留",

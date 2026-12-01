@@ -117,6 +117,14 @@ export const zh: Record<string, string> = {
   "Improvements can arrive without reinstalling the app.": "无需重新安装应用即可获得改进。",
   "In review": "审核中",
   "Incorrect phone number or password.": "手机号码或密码错误。",
+  "Instructions for the worker": "给外勤人员的指示",
+  "Tell the worker what to do.": "请说明外勤人员需要做什么。",
+  "Needed when you assign the task to someone.": "将任务指派给他人时必须填写。",
+  "Background for the board - what prompted this task.": "看板背景说明——为什么创建这项任务。",
+  "What should the worker do? For example: bring sandbags and line the culvert edge before the rain.":
+    "外勤人员需要做什么？例如：带上沙袋，在降雨前沿涵洞边缘摆放。",
+  "What should the worker do? For example: re-test the pH at the lake inlet and photograph the reading.":
+    "外勤人员需要做什么？例如：在湖泊入口重新检测 pH 值，并拍照记录读数。",
   "Just now": "刚刚",
   "just now": "刚刚",
   Keep: "保留",

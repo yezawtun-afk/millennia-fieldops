@@ -29,6 +29,7 @@ export function NewTaskForm({
   const [zoneId, setZoneId] = useState("");
   const [priority, setPriority] = useState<RemediationPriority>("medium");
   const [dueOn, setDueOn] = useState("");
+  const [instructions, setInstructions] = useState("");
   const [notes, setNotes] = useState("");
   const [assignee, setAssignee] = useState("");
   const [busy, setBusy] = useState(false);
@@ -40,6 +41,7 @@ export function NewTaskForm({
     setZoneId("");
     setPriority("medium");
     setDueOn("");
+    setInstructions("");
     setNotes("");
     setAssignee("");
     setError(null);
@@ -55,6 +57,11 @@ export function NewTaskForm({
       setError(t("High priority work needs a due date."));
       return;
     }
+    // Assigning without a brief is the thing this form exists to prevent.
+    if (assignee && !instructions.trim()) {
+      setError(t("Tell the worker what to do."));
+      return;
+    }
 
     setBusy(true);
     setError(null);
@@ -67,6 +74,7 @@ export function NewTaskForm({
       p_due_on: dueOn || null,
       p_notes: notes.trim() || null,
       p_assignee: assignee || null,
+      p_instructions: instructions.trim() || null,
     });
     setBusy(false);
 
@@ -170,6 +178,27 @@ export function NewTaskForm({
 
         <label className="block sm:col-span-2">
           <span className="mb-1 block text-[11px] font-medium text-muted">
+            {t("Instructions for the worker")}
+          </span>
+          <textarea
+            value={instructions}
+            onChange={(event) => setInstructions(event.target.value)}
+            rows={3}
+            maxLength={600}
+            className={textareaClass}
+            placeholder={t(
+              "What should the worker do? For example: re-test the pH at the lake inlet and photograph the reading."
+            )}
+          />
+          {assignee ? (
+            <span className="mt-1 block text-[11px] text-muted">
+              {t("Needed when you assign the task to someone.")}
+            </span>
+          ) : null}
+        </label>
+
+        <label className="block sm:col-span-2">
+          <span className="mb-1 block text-[11px] font-medium text-muted">
             {t("Due date")}
           </span>
           <input
@@ -189,7 +218,7 @@ export function NewTaskForm({
             onChange={(event) => setNotes(event.target.value)}
             rows={3}
             className={textareaClass}
-            placeholder={t("Anything the worker should know before they start.")}
+            placeholder={t("Background for the board - what prompted this task.")}
           />
         </label>
       </div>

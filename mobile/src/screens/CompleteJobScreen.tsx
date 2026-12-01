@@ -316,6 +316,16 @@ export function CompleteJobScreen({ route, navigation }: Props) {
             : `${t("Approved")} ${record.reviewed_at ? formatDate(record.reviewed_at) : ""}`}
         </Text>
 
+        {record.work_instructions ? (
+          <View style={styles.instructions}>
+            <View style={styles.instructionsHead}>
+              <Ionicons name="clipboard-outline" size={13} color={colors.primaryDark} />
+              <Text style={styles.instructionsLabel}>{t("Instructions")}</Text>
+            </View>
+            <Text style={styles.instructionsBody}>{record.work_instructions}</Text>
+          </View>
+        ) : null}
+
         {isTask && record.notes ? (
           <Text style={styles.feedback}>{record.notes}</Text>
         ) : null}
@@ -479,6 +489,16 @@ const makeStyles = ({ colors, type }: ThemeScale) =>
     rowLeft: { flexDirection: "row", gap: 6, alignItems: "center", flexWrap: "wrap" },
     title: { ...type.title, fontSize: 22, marginTop: spacing.md },
     meta: { ...type.subhead, marginTop: 3 },
+    instructions: {
+      marginTop: spacing.md,
+      backgroundColor: colors.primarySoft,
+      borderRadius: radius.sm,
+      padding: spacing.md,
+      gap: 4,
+    },
+    instructionsHead: { flexDirection: "row", alignItems: "center", gap: 5 },
+    instructionsLabel: { ...type.caption, color: colors.primaryDark },
+    instructionsBody: { fontSize: 14, color: colors.ink, lineHeight: 20 },
     feedback: {
       fontSize: 14,
       color: colors.ink,
