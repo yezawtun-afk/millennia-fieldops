@@ -456,8 +456,10 @@ export const ms: Record<string, string> = {
   "Password updated": "Kata laluan dikemas kini",
   "Could not change your password. Try again.":
     "Tidak dapat menukar kata laluan anda. Cuba lagi.",
-  "Ask an administrator to change your phone number or role.":
-    "Minta pentadbir menukar nombor telefon atau peranan anda.",
+  "Ask an administrator or supervisor to change your name, phone number or role.":
+    "Minta pentadbir atau penyelia menukar nama, nombor telefon atau peranan anda.",
+  "Your password is reset from the Accounts page on the web dashboard.":
+    "Kata laluan anda ditetapkan semula dari halaman Akaun pada papan pemuka web.",
 
   // Search and filters on My records.
   "Search title, species, notes": "Cari tajuk, spesies, nota",

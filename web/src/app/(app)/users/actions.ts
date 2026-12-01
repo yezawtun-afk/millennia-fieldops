@@ -2,7 +2,7 @@
 
 import { getProfile } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { normalizePhone, phoneEmail } from "@/lib/phone";
+import { normalizePhone, phoneEmail, isPlaceholderEmail } from "@/lib/phone";
 import type { UserRole } from "@/lib/types";
 
 export interface CreateUserInput {
@@ -222,6 +222,127 @@ export async function deleteUser(userId: string): Promise<ActionResult> {
 
   const { error } = await admin.auth.admin.deleteUser(userId);
   if (error) return { ok: false, error: error.message };
+
+  return { ok: true };
+}
+
+const MIN_PASSWORD = 8;
+
+// Changes the details a supervisor is allowed to correct: the name and the
+// phone number. An administrator may also set a new password in the same call.
+//
+// The phone number is also how people sign in, so a change goes through the
+// service role: when the account still uses the hidden placeholder address
+// (phoneEmail(oldPhone)), the Auth email is rewritten to match. Accounts with a
+// real email address keep it.
+export async function updateUserDetails(input: {
+  userId: string;
+  full_name: string;
+  phone: string;
+  password?: string;
+}): Promise<ActionResult> {
+  const profile = await getProfile();
+  if (!profile) return { ok: false, error: "Sign in again to continue." };
+  if (profile.role !== "admin" && profile.role !== "supervisor") {
+    return { ok: false, error: "Only administrators and supervisors can edit accounts." };
+  }
+  if (!input.userId) return { ok: false, error: "Pick an account first." };
+
+  const fullName = input.full_name.trim();
+  if (fullName.length < 2) {
+    return { ok: false, error: "Enter a name of at least 2 characters." };
+  }
+
+  const phone = normalizePhone(input.phone ?? "");
+  if (!phone) {
+    return { ok: false, error: "Enter a valid phone number, for example 012-345 6789." };
+  }
+
+  const password = input.password ?? "";
+  if (password) {
+    if (profile.role !== "admin") {
+      return { ok: false, error: "Only administrators can reset a password." };
+    }
+    if (password.length < MIN_PASSWORD) {
+      return { ok: false, error: "Choose a password of at least 8 characters." };
+    }
+  }
+
+  const admin = createAdminClient();
+  if (!admin) {
+    return {
+      ok: false,
+      error: "Server is missing SUPABASE_SERVICE_ROLE_KEY (see web/.env.local).",
+    };
+  }
+
+  const { data: target, error: targetError } = await admin
+    .from("profiles")
+    .select("id, full_name, role, email, phone")
+    .eq("id", input.userId)
+    .maybeSingle();
+
+  if (targetError) return { ok: false, error: targetError.message };
+  if (!target) return { ok: false, error: "That account no longer exists." };
+
+  if (profile.role === "supervisor" && target.role !== "field_worker") {
+    return { ok: false, error: "Supervisors can only edit field workers." };
+  }
+
+  const { data: clash, error: clashError } = await admin
+    .from("profiles")
+    .select("id")
+    .eq("phone", phone)
+    .neq("id", input.userId)
+    .maybeSingle();
+
+  if (clashError) return { ok: false, error: clashError.message };
+  if (clash) return { ok: false, error: "Another account already uses that phone number." };
+
+  let email = target.email;
+  // A phone-first account signs in with a hidden address derived from the
+  // number, so that address has to move with it. Accounts that added a real
+  // email keep it and can still sign in by phone.
+  if (isPlaceholderEmail(target.email) && target.phone !== phone) {
+    email = phoneEmail(phone);
+    const { error: authError } = await admin.auth.admin.updateUserById(input.userId, {
+      email,
+      email_confirm: true,
+    });
+    if (authError) {
+      return { ok: false, error: `Could not update the sign-in email: ${authError.message}` };
+    }
+  }
+
+  const { error: profileError } = await admin
+    .from("profiles")
+    .update({ full_name: fullName, phone, email })
+    .eq("id", input.userId);
+  if (profileError) return { ok: false, error: profileError.message };
+
+  if (password) {
+    const { error: passwordError } = await admin.auth.admin.updateUserById(input.userId, {
+      password,
+    });
+    if (passwordError) return { ok: false, error: passwordError.message };
+  }
+
+  await recordAudit(admin, {
+    actorId: profile.id,
+    actorName: profile.full_name,
+    action: "account.updated",
+    entityId: input.userId,
+    summary: `${profile.full_name} updated ${fullName}${
+      password ? " and reset the password" : ""
+    }`,
+    details: {
+      role: target.role,
+      previous_name: target.full_name,
+      previous_phone: target.phone,
+      phone,
+      password_reset: Boolean(password),
+    },
+  });
 
   return { ok: true };
 }

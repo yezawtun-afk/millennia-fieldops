@@ -33,7 +33,8 @@ param(
         "13_remediation.sql",
         "15_field_work.sql",
         "16_tasks.sql",
-        "17_work_instructions.sql"
+        "17_work_instructions.sql",
+        "18_profile_permissions.sql"
     )
 )
 

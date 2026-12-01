@@ -224,7 +224,7 @@ connection exists. This is what makes the app genuinely usable on the ridge with
   `assign_remediation`, `complete_record`, `verify_close` and `reopen_remediation` for
   records, and `create_task`, `assign_task`, `complete_task`, `verify_task` and
   `reopen_task` for tasks. `assign_*` refuses an assignment with no instruction.
-- Deployed SQL lives in numbered files `01_schema` through `17_work_instructions`
+- Deployed SQL lives in numbered files `01_schema` through `18_profile_permissions`
   (`07_demo_data`, `08_backfill_profiles` and `14_inti_campus` are optional/data scripts;
   `11_zone_control` is superseded), together with a generated one-paste bundle
   `setup_all.sql` (see `tools/bundle-db-sql.ps1`).
@@ -400,8 +400,8 @@ worker receives notification → admin exports hazard PDF.
   closed appears on the next launch. Real background delivery needs a Firebase project,
   an Expo push token and a server-side sender (see future work).
 - **Phone-first accounts have no self-service password reset** (reset mail needs a real
-  address). An administrator can set a new password from the Supabase dashboard; adding a
-  reset action to the Accounts page is listed under future work.
+  address). An administrator sets a new one from the web Accounts page; workers cannot
+  change it from the app.
 - Demo data must be cleared/re-run per demo (`07_demo_data.sql` deletes all records).
 - The field-work, task and instruction phases were checked with TypeScript, the production
   build, the i18n key check and the published bundle; there was no emulator or device
@@ -426,8 +426,6 @@ worker receives notification → admin exports hazard PDF.
    permission strings are configured in `app.json`; the only requirement is the paid
    Apple Developer Program (US$99/yr). The full runbook is in `docs/DEPLOY.md` ("iOS
    (optional)").
-8. Admin-initiated password reset for phone-only accounts (the Accounts page already has
-   the service-role plumbing).
 
 ---
 
@@ -454,7 +452,7 @@ millennia-fieldops-rewrite/
 │       ├── (app)/zones/       zone management
 │       ├── (app)/users/       user management
 │       └── api/export/     →  hazard PDF export (pdfkit)
-├── supabase/                  01_schema … 17_work_instructions, plus the optional
+├── supabase/                  01_schema … 18_profile_permissions, plus the optional
 │                              07_demo_data, 08_backfill_profiles, 14_inti_campus and the
 │                              generated setup_all.sql (gitignored)
 ├── tools/                     make-app-icons.ps1 · bundle-db-sql.ps1 · onedrive-links.ps1

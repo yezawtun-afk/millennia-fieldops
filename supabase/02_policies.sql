@@ -73,7 +73,7 @@ alter table public.notifications enable row level security;
 -- ---------------------------------------------------------------------------
 -- profiles
 --   read:   any signed-in user (names show up on records and the users page)
---   update: your own row, or an admin editing anyone
+--   update: admins on any row; supervisors on field-worker rows only
 --   insert/delete: handled by the Auth trigger / admins only
 -- ---------------------------------------------------------------------------
 drop policy if exists profiles_select on public.profiles;
@@ -81,17 +81,21 @@ create policy profiles_select on public.profiles
   for select to authenticated
   using (id = auth.uid() or public.is_active_user());
 
+-- No self-service update: the mobile app shows these details read-only.
 drop policy if exists profiles_update_own on public.profiles;
-create policy profiles_update_own on public.profiles
-  for update to authenticated
-  using (id = auth.uid())
-  with check (id = auth.uid());
-
 drop policy if exists profiles_update_admin on public.profiles;
-create policy profiles_update_admin on public.profiles
+drop policy if exists profiles_update_reviewer on public.profiles;
+
+create policy profiles_update_reviewer on public.profiles
   for update to authenticated
-  using (public.is_admin())
-  with check (public.is_admin());
+  using (
+    public.is_admin()
+    or (public.is_reviewer() and role = 'field_worker')
+  )
+  with check (
+    public.is_admin()
+    or (public.is_reviewer() and role = 'field_worker')
+  );
 
 -- ---------------------------------------------------------------------------
 -- zones

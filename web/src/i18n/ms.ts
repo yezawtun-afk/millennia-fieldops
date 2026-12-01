@@ -593,10 +593,23 @@ export const ms: Record<string, string> = {
   "What each role can do": "Apa yang boleh dilakukan setiap peranan",
   "Capture records in the app. Can delete their own record while it is still pending.":
     "Merekod rekod dalam aplikasi. Boleh memadam rekod sendiri selagi ia masih menunggu.",
-  "Everything a field worker can do, plus approve or reject any record with a comment.":
-    "Semua yang boleh dilakukan petugas lapangan, serta meluluskan atau menolak mana-mana rekod dengan komen.",
-  "Everything above, plus zones, accounts, and deleting any record from the site history.":
-    "Semua di atas, serta zon, akaun, dan memadam mana-mana rekod daripada sejarah tapak.",
+  "Everything a field worker can do, plus approve or reject any record and edit field worker names and phone numbers.":
+    "Semua yang boleh dilakukan petugas lapangan, serta meluluskan atau menolak mana-mana rekod dan mengedit nama serta nombor telefon petugas lapangan.",
+  "Everything above, plus zones, accounts, passwords, and deleting any record from the site history.":
+    "Semua di atas, serta zon, akaun, kata laluan, dan memadam mana-mana rekod daripada sejarah tapak.",
+
+  "Only administrators and supervisors can manage field worker accounts.":
+    "Hanya pentadbir dan penyelia boleh mengurus akaun petugas lapangan.",
+  "Field workers": "Petugas lapangan",
+  "Edit a field worker's name or phone number. An administrator handles roles, approvals and passwords.":
+    "Edit nama atau nombor telefon petugas lapangan. Pentadbir menguruskan peranan, kelulusan dan kata laluan.",
+  "Account details updated.": "Butiran akaun dikemas kini.",
+  "Edit account details": "Edit butiran akaun",
+  "Edit {name}": "Edit {name}",
+  "Reset password (optional)": "Set semula kata laluan (pilihan)",
+  "Leave blank to keep the current password.":
+    "Biarkan kosong untuk mengekalkan kata laluan semasa.",
+  Saving: "Menyimpan",
 
   "Only administrators can read the activity log.":
     "Hanya pentadbir boleh membaca log aktiviti.",

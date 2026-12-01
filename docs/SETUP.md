@@ -63,15 +63,19 @@ In the Supabase dashboard, open **SQL Editor -> New query**. Run these files fro
     bell.
 17. `17_work_instructions.sql` - **instructions on every assignment**: adds
     `work_instructions` to records and tasks and makes the assign functions require it.
+18. `18_profile_permissions.sql` - **reviewer-managed account details**: removes the
+    self-service profile update, lets supervisors change a field worker's name and phone,
+    and keeps roles, approval and activation for administrators only.
 
-The generated `setup_all.sql` bundles `01`-`06`, `09`, `10`, `12`, `13`, `15`, `16` and
-`17` in one paste; the optional files (`07`, `08`, `14`) are kept separate because they
+The generated `setup_all.sql` bundles `01`-`06`, `09`, `10`, `12`, `13`, `15`, `16`, `17`
+and `18` in one paste; the optional files (`07`, `08`, `14`) are kept separate because they
 change data, and `11` is superseded as described above.
 
 > **Already have a live database?** Re-run `01_schema.sql`, `02_policies.sql`,
 > `04_triggers.sql`, `09_delete_own_pending.sql`, `10_audit_logs.sql`,
-> `12_job_completion.sql`, `13_remediation.sql`, `15_field_work.sql`, `16_tasks.sql` and
-> `17_work_instructions.sql`. All ten are safe to run again.
+> `12_job_completion.sql`, `13_remediation.sql`, `15_field_work.sql`, `16_tasks.sql`,
+> `17_work_instructions.sql` and `18_profile_permissions.sql`. All eleven are safe to run
+> again.
 > `01` adds the new `profiles` columns (`phone`, `status`, the approval fields) to an
 > existing table; `02` makes every policy require an **approved and active** account
 > and gives supervisors the zone controls; `04` makes new sign-ups start as

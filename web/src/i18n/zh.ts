@@ -559,10 +559,22 @@ export const zh: Record<string, string> = {
   "What each role can do": "各角色的权限",
   "Capture records in the app. Can delete their own record while it is still pending.":
     "在应用中采集记录。可在记录仍待审核时删除自己的记录。",
-  "Everything a field worker can do, plus approve or reject any record with a comment.":
-    "外勤人员的所有权限，并可批准或拒绝任何记录（需填写备注）。",
-  "Everything above, plus zones, accounts, and deleting any record from the site history.":
-    "以上所有权限，以及区域、账号管理和删除任何记录。",
+  "Everything a field worker can do, plus approve or reject any record and edit field worker names and phone numbers.":
+    "外勤人员的所有权限，并可批准或拒绝任何记录，以及编辑外勤人员的姓名和手机号码。",
+  "Everything above, plus zones, accounts, passwords, and deleting any record from the site history.":
+    "以上所有权限，以及区域、账号、密码管理和删除任何记录。",
+
+  "Only administrators and supervisors can manage field worker accounts.":
+    "只有管理员和主管可以管理外勤人员账号。",
+  "Field workers": "外勤人员",
+  "Edit a field worker's name or phone number. An administrator handles roles, approvals and passwords.":
+    "编辑外勤人员的姓名或手机号码。角色、批准和密码由管理员处理。",
+  "Account details updated.": "账号资料已更新。",
+  "Edit account details": "编辑账号资料",
+  "Edit {name}": "编辑 {name}",
+  "Reset password (optional)": "重置密码（可选）",
+  "Leave blank to keep the current password.": "留空则保留当前密码。",
+  Saving: "正在保存",
 
   "Only administrators can read the activity log.": "只有管理员可以查看活动日志。",
   "An append-only history of field records and account changes. Newest first, last 200 entries.":

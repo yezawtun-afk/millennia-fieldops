@@ -63,7 +63,10 @@ Millennia FieldOps is one backend shared by two front ends.
   - Tasks: any active user may read the board, but only supervisors and admins may create,
     assign, verify or delete one - the table has no update policy, so the functions are the
     only way in.
-  - Deleting records, managing users and zones: only `admin`.
+  - Deleting records, managing accounts and resetting passwords: only `admin`.
+  - Editing a field worker's name or phone number: supervisors and admins. Nobody edits
+    their own profile row, so the mobile profile stays read-only.
+  - Managing zones: supervisors and admins.
   - Notifications: only your own.
 - Storage: the `record-photos` bucket is private. A signed-in user may read any photo,
   upload into their own folder, and delete their own photos (admins may delete any).

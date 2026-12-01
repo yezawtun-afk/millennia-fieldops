@@ -9,31 +9,46 @@ export default async function UsersPage() {
   const t = await getT();
   const profile = await getProfile();
   if (!profile) redirect("/login");
-  if (profile.role !== "admin") {
+
+  const isAdmin = profile.role === "admin";
+  if (!isAdmin && profile.role !== "supervisor") {
     return (
       <div>
         <PageHeader title={t("Users")} />
-        <p className="text-sm text-muted">{t("Only administrators can manage user accounts.")}</p>
+        <p className="text-sm text-muted">
+          {t("Only administrators and supervisors can manage field worker accounts.")}
+        </p>
       </div>
     );
   }
 
+  // A supervisor only ever sees field workers, and never the approval queue or
+  // the create form. The database enforces the same boundary (18_profile_permissions.sql).
   const users = await getUsers();
-  const waiting = users.filter((user) => user.status === "pending").length;
+  const visible = isAdmin ? users : users.filter((user) => user.role === "field_worker");
+  const waiting = visible.filter((user) => user.status === "pending").length;
 
   return (
     <div>
       <PageHeader
-        title={t("Accounts")}
+        title={isAdmin ? t("Accounts") : t("Field workers")}
         subtitle={
-          waiting > 0
-            ? t("Review {count} account requests, assign roles, deactivate or delete access.", {
-                count: waiting,
-              })
-            : t("Approve requests, assign roles, deactivate or delete access.")
+          isAdmin
+            ? waiting > 0
+              ? t("Review {count} account requests, assign roles, deactivate or delete access.", {
+                  count: waiting,
+                })
+              : t("Approve requests, assign roles, deactivate or delete access.")
+            : t(
+                "Edit a field worker's name or phone number. An administrator handles roles, approvals and passwords."
+              )
         }
       />
-      <UsersManager initialUsers={users} currentUserId={profile.id} />
+      <UsersManager
+        initialUsers={visible}
+        currentUserId={profile.id}
+        isAdmin={isAdmin}
+      />
     </div>
   );
 }

@@ -52,7 +52,7 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
   {
     label: "Administration",
     items: [
-      { href: "/users", label: "Accounts", icon: UsersIcon, roles: ["admin"] },
+      { href: "/users", label: "Accounts", icon: UsersIcon, roles: ["supervisor", "admin"] },
       { href: "/audit", label: "Activity log", icon: History, roles: ["admin"] },
     ],
   },

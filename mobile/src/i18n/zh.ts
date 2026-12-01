@@ -419,8 +419,10 @@ export const zh: Record<string, string> = {
   "Change password": "更改密码",
   "Password updated": "密码已更新",
   "Could not change your password. Try again.": "无法更改密码，请重试。",
-  "Ask an administrator to change your phone number or role.":
-    "请联系管理员更改电话号码或角色。",
+  "Ask an administrator or supervisor to change your name, phone number or role.":
+    "请联系管理员或主管更改姓名、电话号码或角色。",
+  "Your password is reset from the Accounts page on the web dashboard.":
+    "密码请在网页仪表板的“账号”页面重置。",
 
   // Search and filters on My records.
   "Search title, species, notes": "搜索标题、物种、备注",

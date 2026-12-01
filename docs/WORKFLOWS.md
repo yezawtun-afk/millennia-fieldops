@@ -216,7 +216,9 @@ sequenceDiagram
 | Verify & close work, or send it back (record or task) | No | Yes | Yes |
 | Delete a record | Yes (own, while pending) | No | Yes |
 | Manage zones (add, move, delete) | No | Yes | Yes |
+| Edit a field worker's name or phone number | No | Yes | Yes |
 | Manage users / roles / deactivation | No | No | Yes |
+| Reset a password | No | No | Yes |
 | Read the activity log | No | No | Yes |
 | Export CSV / PDF | No | Yes | Yes |
 

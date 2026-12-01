@@ -261,7 +261,8 @@ powershell -ExecutionPolicy Bypass -File tools\bundle-db-sql.ps1
 
 That writes `supabase\setup_all.sql` (every numbered setup file, `01`..`06` plus
 `09_delete_own_pending`, `10_audit_logs`, `12_job_completion`, `13_remediation`,
-`15_field_work`, `16_tasks` and `17_work_instructions`, in the right order).
+`15_field_work`, `16_tasks`, `17_work_instructions` and `18_profile_permissions`, in the
+right order).
 Open it in VS Code, select all, copy, then in Supabase go to **SQL Editor -> New query**,
 paste and click **Run**. It takes a few seconds and should say "Success. No rows returned".
 
@@ -269,16 +270,16 @@ paste and click **Run**. It takes a few seconds and should say "Success. No rows
 > files change. Prefer doing it by hand? Run `01_schema.sql`, `02_policies.sql`,
 > `03_storage.sql`, `04_triggers.sql`, `05_seed.sql`, `09_delete_own_pending.sql`,
 > `10_audit_logs.sql`, `12_job_completion.sql`, `13_remediation.sql`, `15_field_work.sql`,
-> `16_tasks.sql` and `17_work_instructions.sql` in
+> `16_tasks.sql`, `17_work_instructions.sql` and `18_profile_permissions.sql` in
 > that order, then the optional `06_severity_levels.sql`. See [SETUP.md](SETUP.md)
 > step 2 for details. `07_demo_data.sql`, `08_backfill_profiles.sql` and
 > `14_inti_campus.sql` are separate because they change data, and `11_zone_control.sql` is
 > superseded (its rules are already in `01` and `02`). **On a live database, re-run
 > `01_schema.sql`, `02_policies.sql`, `04_triggers.sql`, `09_delete_own_pending.sql`,
 > `10_audit_logs.sql`, `12_job_completion.sql`, `13_remediation.sql`, `15_field_work.sql`,
-> `16_tasks.sql` and `17_work_instructions.sql`** - all ten are
-> idempotent and add the phone / approval / job-completion / field-work / task /
-> instruction rules without touching data.
+> `16_tasks.sql`, `17_work_instructions.sql` and `18_profile_permissions.sql`** - all eleven
+> are idempotent and add the phone / approval / job-completion / field-work / task /
+> instruction / profile-permission rules without touching data.
 
 Then create your first admin account:
 

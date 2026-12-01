@@ -2,29 +2,18 @@
 //
 // A field worker wearing gloves, squinting into the sun, cannot always see the
 // toast that says "saved". A short vibration says it without a glance at the
-// screen. Every call here is fire-and-forget: a phone without a haptic engine,
-// or one where the person turned the buzz off, must never turn a successful
-// action into an error dialog.
+// screen. Every call here is fire-and-forget: a phone without a haptic engine
+// must never turn a successful action into an error dialog.
 //
-// The switch on the Profile screen flips this module's `enabled` flag, so the
-// screens below never need to read a preference just to say "done".
+// There is no in-app switch: the buzz is part of the app's feedback language.
+// Phones that silence it through the system setting stay silent.
 import { Platform } from "react-native";
 import * as Haptics from "expo-haptics";
-
-let enabled = true;
-
-export function setHapticsEnabled(next: boolean): void {
-  enabled = next;
-}
-
-export function isHapticsEnabled(): boolean {
-  return enabled;
-}
 
 // `expo-haptics` throws when the platform cannot buzz (simulators, some
 // Android tablets); swallowing keeps the promise out of the caller's way.
 function play(action: () => Promise<void>): void {
-  if (!enabled || Platform.OS === "web") return;
+  if (Platform.OS === "web") return;
   action().catch(() => undefined);
 }
 

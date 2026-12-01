@@ -61,7 +61,9 @@ Demo accounts and a full end-of-project snapshot live in
   draft or queued record still needs and the **leftovers** (shots from a form that was
   abandoned, or left behind when the app was killed mid-capture). One button deletes only
   the leftovers; the server copies are never touched. A photo leaves the phone by itself
-  as soon as its record uploads.
+  as soon as its record uploads. Account details on the same screen are **read-only**: an
+  administrator or supervisor changes the name and phone number from the web, and an
+  administrator resets the password there.
 - A **sync badge** on Home shows the truth at a glance: synced, syncing… (with the
   number left), offline (number queued), plus an amber **needs retry** state and a
   relative "last upload" time.
@@ -120,8 +122,10 @@ Demo accounts and a full end-of-project snapshot live in
   of their records is unread, and for supervisors/admins when records have arrived since
   they last opened the bell. The panel lists the news and can mark it all read.
 - **User management**: review account requests (approve / decline), create accounts, assign
-  roles, **deactivate/reactivate**, and **delete** an account permanently (refused for
-  anyone who already submitted field records - deactivate those instead).
+  roles, **deactivate/reactivate**, **reset a password**, and **delete** an account
+  permanently (refused for anyone who already submitted field records - deactivate those
+  instead). Supervisors open the same page to correct a field worker's **name or phone
+  number**; roles, approvals and passwords stay with administrators.
 - **Delete records**: administrators can remove a record permanently (bin icon in the
   records list or on the record page); its photos and notifications go with it.
 - Monitoring **zones**: draw a new one on the map; delete one from its popup (its records
@@ -146,14 +150,14 @@ Full step-by-step instructions are in [`docs/SETUP.md`](docs/SETUP.md). In short
 1. Create a free project at https://supabase.com.
 2. In the Supabase **SQL Editor**, run `supabase/setup_all.sql` — a generated
    one-paste bundle of the numbered setup files, `01_schema` through
-   `17_work_instructions` (regenerate it with `tools/bundle-db-sql.ps1`, or
+   `18_profile_permissions` (regenerate it with `tools/bundle-db-sql.ps1`, or
    paste the numbered files in order). `07_demo_data`, `08_backfill_profiles` and
    `14_inti_campus` are left out because they change data; `11_zone_control` is superseded
    and repeats rules already in `01` and `02`. Those extras are documented in
    `docs/DEPLOY.md`. Upgrading a live database instead? Run `02_policies.sql`,
    `09_delete_own_pending.sql`, `10_audit_logs.sql`, `12_job_completion.sql`,
-   `13_remediation.sql`, `15_field_work.sql`, `16_tasks.sql` and
-   `17_work_instructions.sql` again — all are safe to re-run.
+   `13_remediation.sql`, `15_field_work.sql`, `16_tasks.sql`,
+   `17_work_instructions.sql` and `18_profile_permissions.sql` again — all are safe to re-run.
 3. Copy your project URL and publishable/anon key into `web/.env.local` and
    `mobile/.env`. For cloud builds **and over-the-air updates**, also store them on
    EAS (the `env` block in `mobile/eas.json` covers builds; `eas env:set` covers

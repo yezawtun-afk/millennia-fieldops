@@ -3,8 +3,8 @@
 The schema lives in [`../supabase/01_schema.sql`](../supabase/01_schema.sql).
 Run the SQL files in `supabase/` in numeric order in the Supabase SQL Editor. The work
 loop is added later: `13_remediation.sql` and `15_field_work.sql` (records),
-`16_tasks.sql` (standalone tasks) and `17_work_instructions.sql` (the instruction that
-every assignment must carry).
+`16_tasks.sql` (standalone tasks), `17_work_instructions.sql` (the instruction that
+every assignment must carry) and `18_profile_permissions.sql` (who may edit an account).
 
 ## Entity-relationship diagram
 
@@ -208,6 +208,7 @@ notification, so the record page, the phone and any report read the same text.
 | Create, assign, verify a task | `16_tasks.sql` | supervisors and admins; there is no update policy at all, so a task can only be changed through its functions |
 | Delete a task | `16_tasks.sql` | supervisors and admins (a direct `PATCH` from the dashboard is refused) |
 | Read the activity log | `10_audit_logs.sql` | administrators only; entries are append-only |
+| Edit a profile | `18_profile_permissions.sql` | administrators may edit any row; supervisors may change a field worker's name and phone only. Nobody edits their own row, so the mobile profile is read-only |
 | Add or delete a zone | `02_policies.sql` | supervisors and admins; deleting a zone keeps its records, which lose the zone (`01_schema.sql` uses `on delete set null`) |
 
 Deleting a record cascades: its review notifications go with it

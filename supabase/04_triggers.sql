@@ -44,7 +44,9 @@ create trigger on_auth_user_created
 
 -- ---------------------------------------------------------------------------
 -- 2. Protect columns that must not be changed by the wrong role.
---    - A non-admin may not change their own role or active flag.
+--    - Administrators may change any profile column.
+--    - A supervisor may change a field worker's name and phone only.
+--    - Nobody edits their own profile row.
 --    - Only a reviewer may set status / feedback / reviewed_by / reviewed_at.
 --    - submitted_by can never change.
 -- ---------------------------------------------------------------------------
@@ -63,21 +65,29 @@ begin
     return new;
   end if;
 
-  -- profiles: block self-promotion
+  -- profiles: block self-promotion and reviewer overreach
   if tg_table_name = 'profiles' then
-    if not public.is_admin() then
-      new.role := old.role;
-      new.is_active := old.is_active;
-      -- Approval and login identities are decided by an administrator, never
-      -- by the account holder.
-      new.status := old.status;
-      new.phone := old.phone;
-      new.email := old.email;
-      new.requested_at := old.requested_at;
-      new.decided_by := old.decided_by;
-      new.decided_at := old.decided_at;
-      new.decision_note := old.decision_note;
+    if public.is_admin() then
+      return new;
     end if;
+
+    -- Role, approval and login identity are never a supervisor decision.
+    new.role := old.role;
+    new.is_active := old.is_active;
+    new.status := old.status;
+    new.email := old.email;
+    new.requested_at := old.requested_at;
+    new.decided_by := old.decided_by;
+    new.decided_at := old.decided_at;
+    new.decision_note := old.decision_note;
+
+    -- A supervisor may correct a field worker's name and number. Everyone
+    -- else keeps their own name as it is.
+    if not (public.is_reviewer() and old.role = 'field_worker') then
+      new.full_name := old.full_name;
+      new.phone := old.phone;
+    end if;
+
     return new;
   end if;
 
