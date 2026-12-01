@@ -48,7 +48,16 @@ function PhotoGrid({
   );
 }
 
-export function BeforeAfter({ before, after }: { before: string[]; after: string[] }) {
+export function BeforeAfter({
+  before,
+  after,
+  beforeEmpty,
+}: {
+  before: string[];
+  after: string[];
+  /** A standalone task has nothing to show before the work starts. */
+  beforeEmpty?: string;
+}) {
   const { t } = useI18n();
 
   return (
@@ -63,7 +72,7 @@ export function BeforeAfter({ before, after }: { before: string[]; after: string
         <PhotoGrid
           urls={before}
           label={t("Before")}
-          emptyLabel={t("No photo was attached to the report.")}
+          emptyLabel={beforeEmpty ?? t("No photo was attached to the report.")}
         />
       </div>
 

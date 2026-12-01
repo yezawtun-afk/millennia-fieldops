@@ -3,6 +3,7 @@ import { supabase, PHOTO_BUCKET } from "./supabase";
 import type {
   AppNotification,
   FieldRecord,
+  FieldTask,
   RecordStatus,
   RecordType,
   Zone,
@@ -65,7 +66,7 @@ export async function fetchSidebarSummary(userId: string): Promise<SidebarSummar
   const startOfDay = new Date();
   startOfDay.setHours(0, 0, 0, 0);
 
-  return ((data ?? []) as SummaryRow[]).reduce<SidebarSummary>(
+  const summary = ((data ?? []) as SummaryRow[]).reduce<SidebarSummary>(
     (acc, row) => {
       if (row.submitted_by === userId) {
         if (row.status === "pending") acc.waitingReview += 1;
@@ -85,12 +86,98 @@ export async function fetchSidebarSummary(userId: string): Promise<SidebarSummar
     },
     { capturedToday: 0, waitingReview: 0, assigned: 0 }
   );
+
+  // Standalone tasks are assigned work too. A project that has not run
+  // 16_tasks.sql has no table, so a failure here must not take the panel down.
+  const { data: taskRows } = await supabase
+    .from("tasks")
+    .select("completed_at")
+    .eq("assigned_to", userId)
+    .is("closed_at", null);
+
+  summary.assigned += (
+    (taskRows ?? []) as { completed_at: string | null }[]
+  ).filter((row) => !row.completed_at).length;
+
+  return summary;
 }
 
 export async function fetchRecord(id: string): Promise<FieldRecord | null> {
   const { data, error } = await supabase.from("records").select(RECORD_SELECT).eq("id", id).single();
   if (error) return null;
   return data as unknown as FieldRecord;
+}
+
+// ---- Standalone tasks -----------------------------------------------------
+// Work a supervisor wrote down with no record behind it. The phone reads and
+// finishes tasks; creating and verifying them happens on the website.
+const TASK_SELECT =
+  "*, zone:zones ( id, name ), assignee:profiles!tasks_assigned_to_fkey ( id, full_name )";
+
+// The tasks this worker holds and has not finished. Closed ones are left out:
+// they are history, and the phone has no archive screen.
+export async function fetchMyTasks(userId: string): Promise<FieldTask[]> {
+  const { data, error } = await supabase
+    .from("tasks")
+    .select(TASK_SELECT)
+    .eq("assigned_to", userId)
+    .is("closed_at", null)
+    .order("due_on", { ascending: true, nullsFirst: false });
+  if (error) {
+    // A project that has not run 16_tasks.sql yet has no table. The phone must
+    // still work, so an empty list is the honest answer.
+    if (error.code === "PGRST205" || error.code === "42P01") return [];
+    throw new Error(error.message);
+  }
+  return (data as unknown as FieldTask[]) ?? [];
+}
+
+export async function fetchTask(id: string): Promise<FieldTask | null> {
+  const { data, error } = await supabase.from("tasks").select(TASK_SELECT).eq("id", id).single();
+  if (error) return null;
+  return data as unknown as FieldTask;
+}
+
+export async function completeTask(
+  id: string,
+  note: string | null,
+  photoPaths: string[]
+): Promise<{ error?: string }> {
+  const { error } = await supabase.rpc("complete_task", {
+    p_task_id: id,
+    p_note: note,
+    p_photos: photoPaths,
+  });
+  return error ? { error: error.message } : {};
+}
+
+// The finish screen works on a record shape: a task already has the work
+// columns, so the empty record fields are filled with the honest defaults
+// (a task has no observation, no severity and no before photo).
+export function taskAsRecord(task: FieldTask): FieldRecord {
+  return {
+    ...task,
+    observed_date: task.created_at,
+    latitude: null,
+    longitude: null,
+    photos: [],
+    status: "approved",
+    supervisor_feedback: null,
+    species_name: null,
+    growth_stage: null,
+    health_condition: null,
+    estimated_count: null,
+    hazard_type: null,
+    severity: null,
+    reading_type: null,
+    reading_value: null,
+    reading_unit: null,
+    submitted_by: task.created_by,
+    reviewed_by: null,
+    reviewed_at: null,
+    completion_note: task.completion_note,
+    completion_photos: task.completion_photos,
+  };
 }
 
 // Every record for the site map. The database lets any active account read all

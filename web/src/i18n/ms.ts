@@ -877,6 +877,45 @@ export const ms: Record<string, string> = {
     "Kerja di lapangan, dan pembaikan yang menunggu keputusan anda",
   "Review fixes": "Semak pembaikan",
 
+  // ---- Standalone tasks (16_tasks.sql) ----
+  "Tasks": "Tugasan",
+  "New task": "Tugasan baharu",
+  "No tasks yet": "Belum ada tugasan",
+  "Work with no source record: a job a supervisor writes down and a worker carries out.":
+    "Kerja tanpa rekod sumber: tugasan yang ditulis oleh penyelia dan dilaksanakan oleh petugas.",
+  "{open} open · {count} waiting for verification": "{open} terbuka · {count} menunggu pengesahan",
+  "Use New task for work that is not tied to a report, such as clearing a drain or re-testing a pump.":
+    "Gunakan Tugasan baharu untuk kerja yang tidak terikat pada laporan, seperti membersihkan longkang atau menguji semula pam.",
+  "When a supervisor creates a task for you, it shows up here and on your phone.":
+    "Apabila penyelia mencipta tugasan untuk anda, ia muncul di sini dan pada telefon anda.",
+  "Task": "Tugasan",
+  "Assigned to": "Ditugaskan kepada",
+  "Due": "Tarikh akhir",
+  "Stage": "Peringkat",
+  "Closed tasks ({count})": "Tugasan ditutup ({count})",
+  "Nobody yet": "Belum ada",
+  "Give the task a title.": "Berikan tajuk pada tugasan.",
+  "For example: clear the drain at Block C.": "Contoh: bersihkan longkang di Blok C.",
+  "Assign to (optional)": "Tugaskan kepada (pilihan)",
+  "Notes (optional)": "Nota (pilihan)",
+  "Anything the worker should know before they start.":
+    "Apa-apa yang petugas perlu tahu sebelum bermula.",
+  "Create task": "Cipta tugasan",
+  "This task started without a photo.": "Tugasan ini bermula tanpa foto.",
+  "Created": "Dicipta",
+  "Created by": "Dicipta oleh",
+  "Assigned on": "Ditugaskan pada",
+  "Delete task": "Padam tugasan",
+  "1 task is waiting for verification": "1 tugasan menunggu pengesahan",
+  "{count} tasks are waiting for verification": "{count} tugasan menunggu pengesahan",
+  "Task created": "Tugasan dicipta",
+  "Task assigned": "Tugasan ditugaskan",
+  "Task completed": "Tugasan diselesaikan",
+  "Task verified and closed": "Tugasan disahkan dan ditutup",
+  "Task sent back": "Tugasan dipulangkan",
+  "Task edited": "Tugasan disunting",
+  "Task deleted": "Tugasan dipadam",
+
   // ---- Adding a record on the website ----
   "Add record": "Tambah rekod",
   "Add photos": "Tambah foto",

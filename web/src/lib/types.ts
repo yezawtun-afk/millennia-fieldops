@@ -113,6 +113,46 @@ export interface PreviousAttempt {
   reason: string | null;
 }
 
+// A standalone task (supabase/16_tasks.sql): work a supervisor writes down that
+// has no source record behind it, such as "clear the drain at Block C". It
+// carries the same assign -> finish -> verify loop as a record's work, but it
+// starts already approved because writing it is the decision.
+export interface FieldTask {
+  id: string;
+  title: string;
+  notes: string | null;
+  type: RecordType;
+  zone_id: string | null;
+  priority: RemediationPriority;
+  due_on: string | null;
+  created_by: string;
+  created_at: string;
+
+  assigned_to: string | null;
+  assigned_by: string | null;
+  assigned_at: string | null;
+
+  completed_at: string | null;
+  completed_by: string | null;
+  completion_note: string | null;
+  completion_photos: string[];
+
+  closed_at: string | null;
+  closed_by: string | null;
+  close_note: string | null;
+
+  reopened_at: string | null;
+  reopen_reason: string | null;
+  previous_attempts: PreviousAttempt[];
+
+  // Joined fields (filled by the query helpers).
+  zone?: { id: string; name: string } | null;
+  creator?: { id: string; full_name: string } | null;
+  assignee?: { id: string; full_name: string } | null;
+  completer?: { id: string; full_name: string } | null;
+  closer?: { id: string; full_name: string } | null;
+}
+
 // One row of the append-only activity log (supabase/10_audit_logs.sql).
 export interface AuditLog {
   id: number;
@@ -130,6 +170,7 @@ export interface Notification {
   id: string;
   user_id: string;
   record_id: string | null;
+  task_id?: string | null;
   message: string;
   kind: string;
   read_at: string | null;
@@ -141,6 +182,7 @@ export interface Notification {
 export interface WorkerNewsItem {
   id: string;
   recordId: string | null;
+  taskId: string | null;
   message: string;
   readAt: string | null;
   createdAt: string;

@@ -112,9 +112,9 @@ export function NewsBell({
     router.refresh();
   }
 
-  async function openWorkerItem(itemId: string, recordId: string | null) {
+  async function openWorkerItem(itemId: string, recordId: string | null, taskId: string | null) {
     setOpen(false);
-    if (!recordId) {
+    if (!recordId && !taskId) {
       router.refresh();
       return;
     }
@@ -123,7 +123,7 @@ export function NewsBell({
       .from("notifications")
       .update({ read_at: new Date().toISOString() })
       .eq("id", itemId);
-    router.push(`/records/${recordId}`);
+    router.push(taskId ? `/tasks/${taskId}` : `/records/${recordId}`);
   }
 
   const label =
@@ -199,7 +199,7 @@ export function NewsBell({
                       <li key={item.id} className="border-b border-rule last:border-b-0">
                         <button
                           type="button"
-                          onClick={() => openWorkerItem(item.id, item.recordId)}
+                          onClick={() => openWorkerItem(item.id, item.recordId, item.taskId)}
                           className="flex w-full items-start gap-2.5 px-4 py-3 text-left transition-colors hover:bg-panel"
                         >
                           <span

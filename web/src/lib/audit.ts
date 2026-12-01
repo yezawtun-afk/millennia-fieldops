@@ -10,6 +10,13 @@ export const AUDIT_ACTIONS = [
   "record.reopened",
   "record.updated",
   "record.deleted",
+  "task.created",
+  "task.assigned",
+  "task.completed",
+  "task.verified",
+  "task.reopened",
+  "task.updated",
+  "task.deleted",
   "account.created",
   "account.deleted",
   "account.role",
@@ -30,6 +37,13 @@ const LABELS: Record<string, string> = {
   "record.reopened": "Job sent back",
   "record.updated": "Record edited",
   "record.deleted": "Record deleted",
+  "task.created": "Task created",
+  "task.assigned": "Task assigned",
+  "task.completed": "Task completed",
+  "task.verified": "Task verified and closed",
+  "task.reopened": "Task sent back",
+  "task.updated": "Task edited",
+  "task.deleted": "Task deleted",
   "account.created": "Account created",
   "account.deleted": "Account deleted",
   "account.role": "Role changed",
@@ -46,8 +60,8 @@ export function auditActionLabel(action: string): string {
 
 // Colour family for the pill, matching the record status colours.
 export function auditTone(action: string): "ok" | "warn" | "danger" | "info" {
-  if (action === "record.completed" || action === "record.verified") return "ok";
-  if (action === "record.reopened") return "warn";
+  if (action.endsWith(".completed") || action.endsWith(".verified")) return "ok";
+  if (action.endsWith(".reopened")) return "warn";
   if (action.endsWith(".deleted") || action.endsWith(".declined") || action.endsWith(".deactivated")) {
     return "danger";
   }

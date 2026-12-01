@@ -55,6 +55,7 @@ export const ms: Record<string, string> = {
   "Approve this record?": "Luluskan rekod ini?",
   Approved: "Diluluskan",
   approved: "diluluskan",
+  rejected: "ditolak",
   "Approving...": "Meluluskan...",
   "At least 6 characters": "Sekurang-kurangnya 6 aksara",
   "Awaiting review by a supervisor.": "Menunggu semakan penyelia.",
@@ -309,6 +310,8 @@ export const ms: Record<string, string> = {
     "Telefon ini tidak dapat membuka pendail.",
   "This record could not be loaded. You may be offline.":
     "Rekod ini tidak dapat dimuatkan. Anda mungkin di luar talian.",
+  "This task could not be loaded. You may be offline.":
+    "Tugasan ini tidak dapat dimuatkan. Anda mungkin di luar talian.",
   "This record is kept as a draft on this phone. Open My records to finish it and submit it when you have signal.":
     "Rekod ini disimpan sebagai draf pada telefon ini. Buka Rekod saya untuk menyiapkannya dan hantar apabila ada isyarat.",
   Title: "Tajuk",
@@ -574,6 +577,8 @@ export const ms: Record<string, string> = {
   "AI needs a connection. Fill the form manually or save a draft.":
     "AI memerlukan sambungan. Isi borang secara manual atau simpan draf.",
   "Add a photo first.": "Tambah foto dahulu.",
+  "Add at least one photo of the finished work.":
+    "Tambah sekurang-kurangnya satu foto kerja yang telah siap.",
   "Analyzing photo...": "Menganalisis foto...",
   "Reading the flora photo...": "Membaca foto flora...",
   "Reading the hazard photo...": "Membaca foto bahaya...",
@@ -623,6 +628,8 @@ export const ms: Record<string, string> = {
 
   // The repair loop (13_remediation.sql): assign, fix, verify, close.
   "Assigned tasks": "Tugasan ditugaskan",
+  Task: "Tugasan",
+  Created: "Dicipta",
   "Assigned to {name}": "Ditugaskan kepada {name}",
   "Waiting for a supervisor to verify.": "Menunggu penyelia mengesahkan.",
   "Sent back: {reason}": "Dipulangkan: {reason}",

@@ -162,6 +162,10 @@ export function NotificationsScreen({ navigation }: Props) {
   }
 
   function openRecord(item: AppNotification) {
+    if (item.task_id) {
+      navigation.navigate("CompleteJob", { id: item.task_id, kind: "task" });
+      return;
+    }
     if (!item.record_id) return;
     navigation.navigate("RecordDetails", { id: item.record_id });
   }

@@ -100,10 +100,46 @@ export interface PreviousAttempt {
   reason: string | null;
 }
 
+// A standalone task (supabase/16_tasks.sql): work with no source record. The
+// phone only shows it and finishes it; supervisors create and verify tasks on
+// the website.
+export interface FieldTask {
+  id: string;
+  title: string;
+  notes: string | null;
+  type: RecordType;
+  zone_id: string | null;
+  priority: RemediationPriority;
+  due_on: string | null;
+  created_by: string;
+  created_at: string;
+
+  assigned_to: string | null;
+  assigned_by: string | null;
+  assigned_at: string | null;
+
+  completed_at: string | null;
+  completed_by: string | null;
+  completion_note: string | null;
+  completion_photos: string[];
+
+  closed_at: string | null;
+  closed_by: string | null;
+  close_note: string | null;
+
+  reopened_at: string | null;
+  reopen_reason: string | null;
+  previous_attempts: PreviousAttempt[];
+
+  zone?: { id: string; name: string } | null;
+  assignee?: { id: string; full_name: string } | null;
+}
+
 export interface AppNotification {
   id: string;
   user_id: string;
   record_id: string | null;
+  task_id?: string | null;
   message: string;
   kind: string;
   read_at: string | null;

@@ -4,7 +4,7 @@ import { useFocusEffect } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "../context/AuthContext";
 import { useSync } from "../context/SyncContext";
-import { countPendingReviews, fetchMyRecords } from "../lib/api";
+import { countPendingReviews, fetchMyRecords, fetchMyTasks } from "../lib/api";
 import { applyUpdate, checkForUpdate } from "../lib/updates";
 import {
   fetchSiteWeather,
@@ -20,7 +20,7 @@ import { SyncBadge } from "../components/SyncBadge";
 import { radius, spacing, type ThemeScale } from "../theme";
 import { useTheme, useThemedStyles } from "../lib/useTheme";
 import { ROLE_LABELS, PRIORITY_LABELS, STATUS_LABELS, formatDate } from "../lib/format";
-import type { FieldRecord, RecordType } from "../lib/types";
+import type { FieldRecord, FieldTask, RecordType, RemediationPriority } from "../lib/types";
 import type { TabScreenProps } from "../navigation/types";
 
 type Props = TabScreenProps<"Home">;
@@ -64,6 +64,8 @@ export function HomeScreen({ navigation }: Props) {
   } = useSync();
 
   const [records, setRecords] = useState<FieldRecord[]>([]);
+  // Standalone tasks assigned to this worker: work with no record behind it.
+  const [tasks, setTasks] = useState<FieldTask[]>([]);
   const [reviewCount, setReviewCount] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -144,15 +146,48 @@ export function HomeScreen({ navigation }: Props) {
 
   // Jobs a supervisor handed over that are still open. They come first on this
   // screen: someone else is waiting on this worker, which outranks their own
-  // paperwork.
-  const assignedJobs = profile
-    ? records.filter(
-        (record) =>
-          record.assigned_to === profile.id &&
-          record.status === "approved" &&
-          !record.completed_at &&
-          !record.closed_at
-      )
+  // paperwork. Standalone tasks join the same list, marked as tasks.
+  type Held = {
+    key: string;
+    kind: "record" | "task";
+    id: string;
+    title: string;
+    zone: string | null;
+    priority: RemediationPriority | null;
+    assignedAt: string | null;
+  };
+
+  const heldWork: Held[] = profile
+    ? [
+        ...records
+          .filter(
+            (record) =>
+              record.assigned_to === profile.id &&
+              record.status === "approved" &&
+              !record.completed_at &&
+              !record.closed_at
+          )
+          .map((record) => ({
+            key: `record-${record.id}`,
+            kind: "record" as const,
+            id: record.id,
+            title: record.title,
+            zone: record.zone?.name ?? null,
+            priority: record.priority ?? null,
+            assignedAt: record.assigned_at ?? null,
+          })),
+        ...tasks
+          .filter((task) => !task.completed_at && !task.closed_at)
+          .map((task) => ({
+            key: `task-${task.id}`,
+            kind: "task" as const,
+            id: task.id,
+            title: task.title,
+            zone: task.zone?.name ?? null,
+            priority: task.priority ?? null,
+            assignedAt: task.assigned_at ?? null,
+          })),
+      ].sort((a, b) => (b.assignedAt ?? "").localeCompare(a.assignedAt ?? ""))
     : [];
 
   const refresh = useCallback(async () => {
@@ -162,6 +197,11 @@ export function HomeScreen({ navigation }: Props) {
       setRecords(await fetchMyRecords(profile.id));
     } catch {
       // Offline: keep the records already loaded.
+    }
+    try {
+      setTasks(await fetchMyTasks(profile.id));
+    } catch {
+      // Offline, or tasks are not set up yet: keep what we have.
     }
     if (profile.role === "supervisor" || profile.role === "admin") {
       try {
@@ -307,31 +347,51 @@ export function HomeScreen({ navigation }: Props) {
         <StatCell label={t("Drafts")} value={drafts} last />
       </View>
 
-      {assignedJobs.length > 0 ? (
+      {heldWork.length > 0 ? (
         <>
           <SectionTitle>{t("Assigned tasks")}</SectionTitle>
           <Card>
-            {assignedJobs.map((record, index) => (
+            {heldWork.map((item, index) => (
               <ListRow
-                key={record.id}
-                title={record.title}
-                meta={record.zone?.name ?? t("No zone")}
-                last={index === assignedJobs.length - 1}
+                key={item.key}
+                title={item.title}
+                meta={
+                  item.kind === "task"
+                    ? `${item.zone ?? t("No zone")} · ${t("Task")}`
+                    : item.zone ?? t("No zone")
+                }
+                last={index === heldWork.length - 1}
                 right={
-                  record.priority ? (
+                  item.priority ? (
                     <Pill
-                      label={t(PRIORITY_LABELS[record.priority])}
-                      color={tones.priority[record.priority].fg}
-                      background={tones.priority[record.priority].bg}
+                      label={t(PRIORITY_LABELS[item.priority])}
+                      color={tones.priority[item.priority].fg}
+                      background={tones.priority[item.priority].bg}
                     />
                   ) : undefined
                 }
                 icon={
-                  <View style={[styles.captureIcon, { backgroundColor: colors.hazardSoft }]}>
-                    <Ionicons name="construct-outline" size={18} color={colors.hazard} />
+                  <View
+                    style={[
+                      styles.captureIcon,
+                      {
+                        backgroundColor:
+                          item.kind === "task" ? colors.primarySoft : colors.hazardSoft,
+                      },
+                    ]}
+                  >
+                    <Ionicons
+                      name={item.kind === "task" ? "clipboard-outline" : "construct-outline"}
+                      size={18}
+                      color={item.kind === "task" ? colors.primaryDark : colors.hazard}
+                    />
                   </View>
                 }
-                onPress={() => navigation.navigate("RecordDetails", { id: record.id })}
+                onPress={() =>
+                  item.kind === "task"
+                    ? navigation.navigate("CompleteJob", { id: item.id, kind: "task" })
+                    : navigation.navigate("RecordDetails", { id: item.id })
+                }
               />
             ))}
           </Card>

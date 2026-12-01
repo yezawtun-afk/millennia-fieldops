@@ -4,6 +4,7 @@
 // work itself was done. It writes a note and up to three "after" photos through
 // the complete_record() database function, which checks that the caller owns
 // the record, that it is approved, and that it is not already done.
+// A standalone task uses the same screen and complete_task() instead.
 // The review status is never changed here.
 import React, { useEffect, useRef, useState } from "react";
 import {
@@ -22,7 +23,7 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "../context/AuthContext";
 import { useI18n } from "../i18n";
-import { completeRecord, fetchRecord, signPhotoUrls } from "../lib/api";
+import { completeRecord, completeTask, fetchRecord, fetchTask, signPhotoUrls, taskAsRecord } from "../lib/api";
 import { captureFromCamera, deletePhoto, pickFromLibrary } from "../lib/photos";
 import { removeRecordPhotos, uploadRecordPhoto } from "../lib/upload";
 import { holdPhotos } from "../lib/storage";
@@ -52,7 +53,8 @@ const MAX_PHOTOS = 3;
 const MAX_NOTE = 800;
 
 export function CompleteJobScreen({ route, navigation }: Props) {
-  const { id } = route.params;
+  const { id, kind } = route.params;
+  const isTask = kind === "task";
   const { profile, session } = useAuth();
   const { t } = useI18n();
   const styles = useThemedStyles(makeStyles);
@@ -97,7 +99,11 @@ export function CompleteJobScreen({ route, navigation }: Props) {
   useEffect(() => {
     let active = true;
     (async () => {
-      const data = await fetchRecord(id);
+      // A task has no record behind it, so it is dressed in the record shape
+      // this screen already understands.
+      const data = isTask
+        ? await fetchTask(id).then((task) => (task ? taskAsRecord(task) : null))
+        : await fetchRecord(id);
       if (!active) return;
       setRecord(data);
       // The "before" photo is stored as a private path; sign it so the worker
@@ -111,7 +117,7 @@ export function CompleteJobScreen({ route, navigation }: Props) {
     return () => {
       active = false;
     };
-  }, [id]);
+  }, [id, isTask]);
 
   async function addPhoto(source: "camera" | "library") {
     if (picking || photos.length >= MAX_PHOTOS) return;
@@ -177,11 +183,15 @@ export function CompleteJobScreen({ route, navigation }: Props) {
       return;
     }
 
-    const result = await completeRecord(record.id, note.trim() || null, uploaded);
+    const result = isTask
+      ? await completeTask(record.id, note.trim() || null, uploaded)
+      : await completeRecord(record.id, note.trim() || null, uploaded);
     if (result.error) {
       // The call may have committed and only the reply was lost, especially on
       // a weak connection. Check before deleting files the row may now point at.
-      const current = await fetchRecord(record.id).catch(() => null);
+      const current = isTask
+        ? await fetchTask(record.id).catch(() => null)
+        : await fetchRecord(record.id).catch(() => null);
       if (current?.completed_at) {
         successHaptic();
         keepLocalPhotos.current = true;
@@ -224,7 +234,9 @@ export function CompleteJobScreen({ route, navigation }: Props) {
     return (
       <View style={styles.centered}>
         <Text style={styles.muted}>
-          {t("This record could not be loaded. You may be offline.")}
+          {isTask
+            ? t("This task could not be loaded. You may be offline.")
+            : t("This record could not be loaded. You may be offline.")}
         </Text>
       </View>
     );
@@ -276,10 +288,16 @@ export function CompleteJobScreen({ route, navigation }: Props) {
       >
         <View style={styles.rowLeft}>
           <Pill
-            label={t("Approved")}
-            color={colors.approvedInk}
-            background={colors.approvedSoft}
-            icon={<Ionicons name="checkmark-circle" size={13} color={colors.approvedInk} />}
+            label={isTask ? t("Task") : t("Approved")}
+            color={isTask ? colors.primaryDark : colors.approvedInk}
+            background={isTask ? colors.primarySoft : colors.approvedSoft}
+            icon={
+              <Ionicons
+                name={isTask ? "clipboard-outline" : "checkmark-circle"}
+                size={13}
+                color={isTask ? colors.primaryDark : colors.approvedInk}
+              />
+            }
           />
           {record.severity ? (
             <Pill
@@ -292,9 +310,15 @@ export function CompleteJobScreen({ route, navigation }: Props) {
 
         <Text style={styles.title}>{record.title}</Text>
         <Text style={styles.meta}>
-          {record.zone?.name ?? t("No zone")} · {t("Approved")}{" "}
-          {record.reviewed_at ? formatDate(record.reviewed_at) : ""}
+          {record.zone?.name ?? t("No zone")} ·{" "}
+          {isTask
+            ? `${t("Created")} ${formatDate(record.created_at)}`
+            : `${t("Approved")} ${record.reviewed_at ? formatDate(record.reviewed_at) : ""}`}
         </Text>
+
+        {isTask && record.notes ? (
+          <Text style={styles.feedback}>{record.notes}</Text>
+        ) : null}
 
         {record.assigned_to ? (
           <View style={styles.assignment}>
@@ -347,18 +371,20 @@ export function CompleteJobScreen({ route, navigation }: Props) {
           </View>
         ) : null}
 
-        <Card padded style={styles.cardSpacing}>
-          <SectionTitle>{t("Before")}</SectionTitle>
-          {beforePhotos.length > 0 ? (
-            <View style={styles.photoRow}>
-              {beforePhotos.map((uri) => (
-                <Image key={uri} source={{ uri }} style={styles.photo} />
-              ))}
-            </View>
-          ) : (
-            <Text style={styles.helper}>{t("No photo was attached to the report.")}</Text>
-          )}
-        </Card>
+        {!isTask ? (
+          <Card padded style={styles.cardSpacing}>
+            <SectionTitle>{t("Before")}</SectionTitle>
+            {beforePhotos.length > 0 ? (
+              <View style={styles.photoRow}>
+                {beforePhotos.map((uri) => (
+                  <Image key={uri} source={{ uri }} style={styles.photo} />
+                ))}
+              </View>
+            ) : (
+              <Text style={styles.helper}>{t("No photo was attached to the report.")}</Text>
+            )}
+          </Card>
+        ) : null}
 
         <Card padded style={styles.cardSpacing}>
           <SectionTitle>{t("What did you do?")}</SectionTitle>

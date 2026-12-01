@@ -1,7 +1,7 @@
 // Read helpers used by the dashboard pages.
 import "server-only";
 import { createClient } from "./supabase/server";
-import type { AuditLog, FieldRecord, News, Profile, Zone } from "./types";
+import type { AuditLog, FieldRecord, FieldTask, News, Profile, Zone } from "./types";
 
 const RECORD_SELECT = `
   *,
@@ -331,20 +331,34 @@ export async function getNews(profile: Profile): Promise<News> {
       .is("read_at", null),
     supabase
       .from("notifications")
-      .select("id, record_id, message, read_at, created_at")
+      .select("id, record_id, task_id, message, read_at, created_at")
       .eq("user_id", profile.id)
       .order("created_at", { ascending: false })
       .limit(4),
   ]);
 
-  const rows =
-    (latest.data as unknown as {
-      id: string;
-      record_id: string | null;
-      message: string;
-      read_at: string | null;
-      created_at: string;
-    }[]) ?? [];
+  // A project that has not run 16_tasks.sql yet has no task_id column. PostgREST
+  // answers with 42703 (undefined column); fall back to the old shape so the
+  // bell keeps working until the file is applied.
+  type FeedRow = {
+    id: string;
+    record_id: string | null;
+    task_id?: string | null;
+    message: string;
+    read_at: string | null;
+    created_at: string;
+  };
+
+  let rows = (latest.data as unknown as FeedRow[] | null) ?? [];
+  if (latest.error?.code === "42703") {
+    const fallback = await supabase
+      .from("notifications")
+      .select("id, record_id, message, read_at, created_at")
+      .eq("user_id", profile.id)
+      .order("created_at", { ascending: false })
+      .limit(4);
+    rows = (fallback.data as unknown as FeedRow[] | null) ?? [];
+  }
 
   return {
     kind: "worker",
@@ -352,6 +366,7 @@ export async function getNews(profile: Profile): Promise<News> {
     items: rows.map((row) => ({
       id: row.id,
       recordId: row.record_id,
+      taskId: row.task_id ?? null,
       message: row.message,
       readAt: row.read_at,
       createdAt: row.created_at,
@@ -387,4 +402,53 @@ export async function getAuditLogs(
     throw new Error(error.message);
   }
   return { rows: (data as unknown as AuditLog[]) ?? [], missingTable: false };
+}
+
+// ---------------------------------------------------------------------------
+// Standalone tasks (supabase/16_tasks.sql)
+//
+// Work with no source record. The column names mirror the work half of
+// records, so the same helpers read both.
+// ---------------------------------------------------------------------------
+const TASK_SELECT = `
+  *,
+  zone:zones ( id, name ),
+  creator:profiles!tasks_created_by_fkey ( id, full_name ),
+  assignee:profiles!tasks_assigned_to_fkey ( id, full_name ),
+  completer:profiles!tasks_completed_by_fkey ( id, full_name ),
+  closer:profiles!tasks_closed_by_fkey ( id, full_name )
+`;
+
+export async function getTasks(): Promise<FieldTask[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("tasks")
+    .select(TASK_SELECT)
+    .order("created_at", { ascending: false });
+  if (error) {
+    // A project that has not run 16_tasks.sql yet has no table. Show an empty
+    // board instead of a crashed page.
+    if (error.code === "PGRST205" || error.code === "42P01") return [];
+    throw new Error(error.message);
+  }
+  return (data as unknown as FieldTask[]) ?? [];
+}
+
+export async function getTask(id: string): Promise<FieldTask | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("tasks").select(TASK_SELECT).eq("id", id).single();
+  if (error) return null;
+  return data as unknown as FieldTask;
+}
+
+// Tasks the worker holds and has not finished. The phone shows the same list.
+export async function countTasksAwaitingVerification(): Promise<number> {
+  const supabase = await createClient();
+  const { count, error } = await supabase
+    .from("tasks")
+    .select("id", { count: "exact", head: true })
+    .not("completed_at", "is", null)
+    .is("closed_at", null);
+  if (error) return 0;
+  return count ?? 0;
 }

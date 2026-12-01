@@ -198,12 +198,13 @@ export type WorkStage = "unassigned" | "assigned" | "verify" | "closed" | "none"
 
 export function workStage(record: {
   type: RecordType;
-  status: RecordStatus;
+  /** A task has no review step: writing it is the approval. */
+  status?: RecordStatus | null;
   assigned_to?: string | null;
   completed_at?: string | null;
   closed_at?: string | null;
 }): WorkStage {
-  if (record.status !== "approved") return "none";
+  if (record.status && record.status !== "approved") return "none";
   if (record.closed_at) return "closed";
   if (record.completed_at) return "verify";
   if (record.assigned_to) return "assigned";

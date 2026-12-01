@@ -5,10 +5,10 @@
 // A supervisor assigns the work, the worker does it in the mobile app, then a
 // supervisor compares the before and after evidence and either closes the job
 // or sends it back. The same loop covers all three record types: a hazard is
-// repaired, a water record is re-tested, a flora record is surveyed. The
-// database functions enforce every rule (assign_remediation, verify_close,
-// reopen_remediation), so this component only presents them and never decides
-// who may do what.
+// repaired, a water record is re-tested, a flora record is surveyed. A
+// standalone task (supabase/16_tasks.sql) uses the same card with the task
+// functions. The database functions enforce every rule, so this component only
+// presents them and never decides who may do what.
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, RotateCcw, UserPlus } from "lucide-react";
@@ -25,7 +25,13 @@ import {
   isOverdue,
   workStage,
 } from "@/lib/format";
-import type { FieldRecord, Profile, RemediationPriority } from "@/lib/types";
+import type {
+  FieldRecord,
+  HazardSeverity,
+  Profile,
+  RecordStatus,
+  RemediationPriority,
+} from "@/lib/types";
 
 // A failed attempt that a supervisor sent back. The photos were signed on the
 // server before the page was rendered.
@@ -37,7 +43,53 @@ export interface AttemptView {
   photos: string[];
 }
 
-function defaultPriority(record: FieldRecord): RemediationPriority {
+// The card reads the work half of a row and nothing else, so a record and a
+// standalone task both fit. Everything it needs is here; the extra record
+// columns (species, reading, severity detail) are not used.
+export type WorkTarget = Pick<
+  FieldRecord,
+  | "id"
+  | "title"
+  | "type"
+  | "priority"
+  | "due_on"
+  | "assigned_to"
+  | "assigned_at"
+  | "completed_at"
+  | "closed_at"
+  | "completion_note"
+  | "close_note"
+  | "reopened_at"
+  | "reopen_reason"
+  | "assignee"
+  | "completer"
+  | "closer"
+> & {
+  status?: RecordStatus | null;
+  severity?: HazardSeverity | null;
+};
+
+// Which database functions back the three buttons. Records and tasks have the
+// same loop but separate tables, so only the names differ.
+export interface WorkApi {
+  assign: { fn: string; idParam: string };
+  verify: { fn: string; idParam: string };
+  reopen: { fn: string; idParam: string };
+}
+
+const RECORD_WORK: WorkApi = {
+  assign: { fn: "assign_remediation", idParam: "p_record_id" },
+  verify: { fn: "verify_close", idParam: "p_record_id" },
+  reopen: { fn: "reopen_remediation", idParam: "p_record_id" },
+};
+
+export const TASK_WORK: WorkApi = {
+  assign: { fn: "assign_task", idParam: "p_task_id" },
+  verify: { fn: "verify_task", idParam: "p_task_id" },
+  reopen: { fn: "reopen_task", idParam: "p_task_id" },
+};
+
+function defaultPriority(record: WorkTarget): RemediationPriority {
   if (record.priority) return record.priority;
   // Severity only exists on hazards; the other types start in the middle and
   // the supervisor moves them.
@@ -54,13 +106,18 @@ export function RemediationCard({
   after,
   attempts,
   isReviewer,
+  api = RECORD_WORK,
+  emptyBeforeLabel,
 }: {
-  record: FieldRecord;
+  record: WorkTarget;
   workers: Pick<Profile, "id" | "full_name">[];
   before: string[];
   after: string[];
   attempts: AttemptView[];
   isReviewer: boolean;
+  api?: WorkApi;
+  /** A task has no "before" photo, so the empty cell says something else. */
+  emptyBeforeLabel?: string;
 }) {
   const router = useRouter();
   const { t } = useI18n();
@@ -82,13 +139,16 @@ export function RemediationCard({
   if (stage === "none") return null;
 
   async function run(
-    fn: "assign_remediation" | "verify_close" | "reopen_remediation",
+    target: { fn: string; idParam: string },
     args: Record<string, string | null>
   ): Promise<boolean> {
     setBusy(true);
     setError(null);
     const supabase = createClient();
-    const { error: rpcError } = await supabase.rpc(fn, args);
+    const { error: rpcError } = await supabase.rpc(target.fn, {
+      [target.idParam]: record.id,
+      ...args,
+    });
     setBusy(false);
 
     if (rpcError) {
@@ -110,8 +170,7 @@ export function RemediationCard({
       return;
     }
 
-    const ok = await run("assign_remediation", {
-      p_record_id: record.id,
+    const ok = await run(api.assign, {
       p_assignee: workerId,
       p_priority: priority,
       p_due_on: dueOn || null,
@@ -120,7 +179,7 @@ export function RemediationCard({
   }
 
   async function closeJob() {
-    await run("verify_close", { p_record_id: record.id, p_note: closeNote.trim() || null });
+    await run(api.verify, { p_note: closeNote.trim() || null });
   }
 
   async function sendBack() {
@@ -128,8 +187,7 @@ export function RemediationCard({
       setError(t("Say what still needs fixing."));
       return;
     }
-    const ok = await run("reopen_remediation", {
-      p_record_id: record.id,
+    const ok = await run(api.reopen, {
       p_reason: sendBackReason.trim(),
     });
     if (ok) {
@@ -143,8 +201,7 @@ export function RemediationCard({
       setError(t("Say what still needs fixing."));
       return;
     }
-    const ok = await run("reopen_remediation", {
-      p_record_id: record.id,
+    const ok = await run(api.reopen, {
       p_reason: reopenReason.trim(),
     });
     if (ok) {
@@ -305,7 +362,7 @@ export function RemediationCard({
       {/* ---- After the fix: compare, then decide ---------------------------- */}
       {stage === "verify" || stage === "closed" ? (
         <>
-          <BeforeAfter before={before} after={after} />
+          <BeforeAfter before={before} after={after} beforeEmpty={emptyBeforeLabel} />
 
           {stage === "verify" ? (
             <p className="text-muted">

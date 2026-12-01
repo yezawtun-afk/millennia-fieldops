@@ -46,6 +46,7 @@ export const zh: Record<string, string> = {
   "Approve this record?": "批准这条记录？",
   Approved: "已批准",
   approved: "已批准",
+  rejected: "已拒绝",
   "Approving...": "正在批准……",
   "At least 6 characters": "至少 6 个字符",
   "Awaiting review by a supervisor.": "等待主管审核。",
@@ -281,6 +282,7 @@ export const zh: Record<string, string> = {
     "此账号已停用，请联系管理员重新启用。",
   "This phone could not open the dialler.": "此手机无法打开拨号程序。",
   "This record could not be loaded. You may be offline.": "无法加载此记录，你可能处于离线状态。",
+  "This task could not be loaded. You may be offline.": "无法加载此任务，你可能处于离线状态。",
   "This record is kept as a draft on this phone. Open My records to finish it and submit it when you have signal.":
     "此记录已作为草稿保存在手机上。请在“我的记录”中完成，并在有信号时提交。",
   Title: "标题",
@@ -523,6 +525,7 @@ export const zh: Record<string, string> = {
   "AI needs a connection. Fill the form manually or save a draft.":
     "AI 需要网络连接。请手动填写表单或保存草稿。",
   "Add a photo first.": "请先添加照片。",
+  "Add at least one photo of the finished work.": "请至少添加一张已完成工作的照片。",
   "Analyzing photo...": "正在分析照片……",
   "Reading the flora photo...": "正在读取植物照片……",
   "Reading the hazard photo...": "正在读取隐患照片……",
@@ -572,6 +575,8 @@ export const zh: Record<string, string> = {
 
   // The repair loop (13_remediation.sql): assign, fix, verify, close.
   "Assigned tasks": "指派的任务",
+  Task: "任务",
+  Created: "创建时间",
   "Assigned to {name}": "已指派给 {name}",
   "Waiting for a supervisor to verify.": "等待主管核实。",
   "Sent back: {reason}": "已退回：{reason}",

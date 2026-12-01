@@ -7,11 +7,11 @@ import { createClient } from "@/lib/supabase/client";
 import { useI18n } from "@/i18n";
 
 /**
- * Deletes a record. Administrators only - the database enforces this
- * (policy `records_delete_admin`), so hiding the button is just good manners.
+ * Deletes a record or a standalone task. Administrators only - the database
+ * policies enforce this, so hiding the button is just good manners.
  *
  * `compact` renders a trash icon for the records table; the default renders a
- * labelled button for the record detail page.
+ * labelled button for the detail page.
  */
 export function DeleteRecordButton({
   recordId,
@@ -19,13 +19,16 @@ export function DeleteRecordButton({
   photos = [],
   redirectTo,
   compact = false,
+  table = "records",
 }: {
   recordId: string;
   title: string;
   photos?: string[];
-  /** Where to go once the record is gone (used by the detail page). */
+  /** Where to go once the row is gone (used by the detail page). */
   redirectTo?: string;
   compact?: boolean;
+  /** Which table to delete from. Tasks borrow the same button. */
+  table?: "records" | "tasks";
 }) {
   const router = useRouter();
   const { t } = useI18n();
@@ -39,9 +42,9 @@ export function DeleteRecordButton({
     const supabase = createClient();
 
     // Delete the row first: if this fails, the photos are still referenced and
-    // nothing is lost. Removing the files first would leave a record pointing
-    // at objects that no longer exist.
-    const { error: deleteError } = await supabase.from("records").delete().eq("id", recordId);
+    // nothing is lost. Removing the files first would leave a row pointing at
+    // objects that no longer exist.
+    const { error: deleteError } = await supabase.from(table).delete().eq("id", recordId);
     if (deleteError) {
       setError(deleteError.message);
       setBusy(false);
@@ -87,7 +90,8 @@ export function DeleteRecordButton({
         onClick={() => setConfirming(true)}
         className="inline-flex h-9 items-center justify-center gap-2 rounded-control border border-control bg-sheet px-3.5 text-[13px] font-medium text-negative-ink transition-colors hover:border-negative/40 hover:bg-negative-soft"
       >
-        <Trash2 className="h-4 w-4" strokeWidth={1.7} /> {t("Delete record")}
+        <Trash2 className="h-4 w-4" strokeWidth={1.7} />{" "}
+        {table === "tasks" ? t("Delete task") : t("Delete record")}
       </button>
     );
   }

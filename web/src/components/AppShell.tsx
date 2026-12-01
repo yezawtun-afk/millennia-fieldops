@@ -8,6 +8,7 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
   Table2,
+  ListChecks,
   Map as MapIcon,
   Users as UsersIcon,
   History,
@@ -44,6 +45,7 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
     items: [
       { href: "/dashboard", label: "Overview", icon: LayoutDashboard, roles: ["field_worker", "supervisor", "admin"], end: true },
       { href: "/records", label: "Records", icon: Table2, roles: ["field_worker", "supervisor", "admin"] },
+      { href: "/tasks", label: "Tasks", icon: ListChecks, roles: ["field_worker", "supervisor", "admin"] },
       { href: "/map", label: "Site map", icon: MapIcon, roles: ["field_worker", "supervisor", "admin"] },
     ],
   },

@@ -4,6 +4,7 @@ import {
   countAwaitingVerification,
   countRecords,
   countRemediation,
+  countTasksAwaitingVerification,
   getPendingQueue,
   getUrgentQueue,
   getVerificationQueue,
@@ -140,6 +141,7 @@ export default async function DashboardPage({
     repairs,
     verification,
     awaitingCount,
+    taskAwaiting,
   ] = await Promise.all([
     getT(),
     getLocale(),
@@ -154,6 +156,7 @@ export default async function DashboardPage({
     countRemediation(),
     getVerificationQueue(3),
     countAwaitingVerification(),
+    countTasksAwaitingVerification(),
   ]);
 
   const isReviewer = profile?.role === "supervisor" || profile?.role === "admin";
@@ -698,6 +701,19 @@ export default async function DashboardPage({
               </ul>
             </FreshRows>
           )}
+
+          {taskAwaiting > 0 ? (
+            <div className="border-t border-rule px-4 py-2.5">
+              <Link
+                href="/tasks"
+                className="text-[12px] font-medium text-accent hover:underline"
+              >
+                {taskAwaiting === 1
+                  ? t("1 task is waiting for verification")
+                  : t("{count} tasks are waiting for verification", { count: taskAwaiting })}
+              </Link>
+            </div>
+          ) : null}
         </section>
       </div>
 
