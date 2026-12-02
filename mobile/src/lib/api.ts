@@ -43,12 +43,14 @@ export async function fetchMyRecords(userId: string): Promise<FieldRecord[]> {
 export interface SidebarSummary {
   capturedToday: number;
   waitingReview: number;
+  completedToday: number;
   assigned: number;
 }
 
 interface SummaryRow {
   submitted_by: string | null;
   assigned_to: string | null;
+  completed_by: string | null;
   status: RecordStatus;
   type: RecordType;
   created_at: string;
@@ -56,10 +58,19 @@ interface SummaryRow {
   closed_at: string | null;
 }
 
+interface TaskSummaryRow {
+  assigned_to: string | null;
+  completed_by: string | null;
+  completed_at: string | null;
+  closed_at: string | null;
+}
+
 export async function fetchSidebarSummary(userId: string): Promise<SidebarSummary> {
   const { data, error } = await supabase
     .from("records")
-    .select("submitted_by, assigned_to, status, type, created_at, completed_at, closed_at")
+    .select(
+      "submitted_by, assigned_to, completed_by, status, type, created_at, completed_at, closed_at"
+    )
     .or(`submitted_by.eq.${userId},assigned_to.eq.${userId}`);
   if (error) throw new Error(error.message);
 
@@ -82,22 +93,30 @@ export async function fetchSidebarSummary(userId: string): Promise<SidebarSummar
       ) {
         acc.assigned += 1;
       }
+      // Work this person finished today, whichever job it was.
+      if (row.completed_by === userId && row.completed_at) {
+        if (new Date(row.completed_at) >= startOfDay) acc.completedToday += 1;
+      }
       return acc;
     },
-    { capturedToday: 0, waitingReview: 0, assigned: 0 }
+    { capturedToday: 0, waitingReview: 0, completedToday: 0, assigned: 0 }
   );
 
   // Standalone tasks are assigned work too. A project that has not run
   // 16_tasks.sql has no table, so a failure here must not take the panel down.
   const { data: taskRows } = await supabase
     .from("tasks")
-    .select("completed_at")
-    .eq("assigned_to", userId)
-    .is("closed_at", null);
+    .select("assigned_to, completed_by, completed_at, closed_at")
+    .or(`assigned_to.eq.${userId},completed_by.eq.${userId}`);
 
-  summary.assigned += (
-    (taskRows ?? []) as { completed_at: string | null }[]
-  ).filter((row) => !row.completed_at).length;
+  for (const row of (taskRows ?? []) as TaskSummaryRow[]) {
+    if (row.assigned_to === userId && !row.completed_at && !row.closed_at) {
+      summary.assigned += 1;
+    }
+    if (row.completed_by === userId && row.completed_at) {
+      if (new Date(row.completed_at) >= startOfDay) summary.completedToday += 1;
+    }
+  }
 
   return summary;
 }

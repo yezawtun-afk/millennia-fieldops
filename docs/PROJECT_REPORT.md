@@ -172,9 +172,9 @@ connection exists. This is what makes the app genuinely usable on the ridge with
   a job is verified or sent back, **announced on the phone within about 20 seconds while
   the app is open** (the notification tab also carries an unread badge). Tapping a task
   notification opens the task, not a record.
-- **In-app updates** (expo-updates / EAS Update): the Home screen's App card shows the
-  installed version and a manual check, and JavaScript improvements can be published to
-  installed phones without a new APK.
+- **In-app updates** (expo-updates / EAS Update): the **Version** row in the side panel
+  shows the installed version and checks on demand (the app also checks on launch), and
+  JavaScript improvements can be published to installed phones without a new APK.
 
 ### 4.2 Web dashboard (supervisors & admins)
 

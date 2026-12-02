@@ -658,11 +658,16 @@ export const ms: Record<string, string> = {
   'Your work on "{title}" was sent back: {reason}':
     'Kerja anda pada "{title}" telah dipulangkan: {reason}',
 
-  // The side panel: today's numbers, drafts and the phone's photo storage.
+  // The side panel: today's numbers, the work on this phone, and who to call.
   "Today's activity": "Aktiviti hari ini",
   "Captured today": "Direkod hari ini",
   "Waiting review": "Menunggu semakan",
-  "My offline drafts": "Draf luar talian saya",
+  "Completed today": "Selesai hari ini",
+  "FIELD OPERATIONS": "OPERASI LAPANGAN",
+  "My assigned tasks": "Tugasan saya",
+  "Offline drafts & queue": "Draf & baris gilir luar talian",
+  "PREFERENCES": "KEUTAMAAN",
+  "SAFETY & EMERGENCY": "KESELAMATAN & KECEMASAN",
   "Not available offline": "Tidak tersedia di luar talian",
   "Call {number} now? This dials the national emergency line. Use it only for a real emergency.":
     "Hubungi {number} sekarang? Ini menghubungi talian kecemasan kebangsaan. Gunakan hanya untuk kecemasan sebenar.",
@@ -687,11 +692,4 @@ export const ms: Record<string, string> = {
   "These photos are not attached to any record. The copies on the server are not touched.":
     "Foto ini tidak dilampirkan pada mana-mana rekod. Salinan pada pelayan tidak disentuh.",
   "Freed {size}.": "{size} telah dilepaskan.",
-
-  // Side panel: which JavaScript is running (see lib/updates.ts).
-  Bundle: "Bendel",
-  "Built-in": "Terbina dalam",
-  "Updates off": "Kemas kini dimatikan",
-  "Update {when}": "Kemas kini {when}",
-  "Downloaded update": "Kemas kini dimuat turun",
 };

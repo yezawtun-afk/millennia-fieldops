@@ -110,6 +110,13 @@ function MainTabs({ navigation }: NativeStackScreenProps<RootStackParamList, "Ta
     navigation.navigate("Tabs", { screen: "Records" });
   }
 
+  // Assigned work is the first section of Home, so the panel sends the worker
+  // to the tab that already lists it rather than duplicating the list.
+  function openAssigned() {
+    setPanelOpen(false);
+    navigation.navigate("Tabs", { screen: "Home" });
+  }
+
   return (
     <>
       <Tabs.Navigator
@@ -143,6 +150,7 @@ function MainTabs({ navigation }: NativeStackScreenProps<RootStackParamList, "Ta
         onOpenReview={openReview}
         onOpenProfile={openProfile}
         onOpenDrafts={openDrafts}
+        onOpenAssigned={openAssigned}
       />
 
       <LanguageSheet visible={languageOpen} onClose={() => setLanguageOpen(false)} />

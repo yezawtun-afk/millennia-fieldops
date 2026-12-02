@@ -85,11 +85,11 @@ Demo accounts and a full end-of-project snapshot live in
 - **Notifications** tell the worker when a record is approved or rejected, when work is
   assigned to them and when a job is verified or sent back - announced on the phone within
   ~20 seconds while the app is open, with an unread badge on the tab.
-- **Updates from inside the app**: the Home screen has an "App" card
-  (expo-updates / EAS Update), so JavaScript improvements can be published without
-  reinstalling the APK. It shows whether the app is running the bundle from the APK or a
-  downloaded update, and the app offers a restart when a new one is waiting. (The build
-  that introduced this had to be installed once - after that, updates are over the air.)
+- **Updates from inside the app**: expo-updates / EAS Update, so JavaScript improvements
+  can be published without reinstalling the APK. The app checks on launch, and the
+  **Version** row at the bottom of the side panel checks on demand and offers a restart
+  when a new one is waiting. (The build that introduced this had to be installed once -
+  after that, updates are over the air.)
   A published update never changes the version number: `2.2.0` identifies the native
   build, not the JavaScript running inside it.
   The Supabase values must exist as EAS environment variables for `preview`/`production`

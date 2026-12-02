@@ -1,10 +1,10 @@
-// The side panel: who you are, today's numbers, the one job that is not a tab
-// (the review queue), drafts, language, who to call, sync, version and log out.
+// The side panel: who you are, today's numbers, the work waiting on this phone
+// (assigned jobs and the upload queue), the review queue for reviewers,
+// preferences, who to call, sync, version and log out.
 //
 // It deliberately does NOT repeat Home / Map / New / My records /
 // Notifications: those are one tap away in the bottom bar, so a second copy
-// here would only add noise. For the same reason the sync queue is not a row
-// of its own - the sync card in the footer already owns that number.
+// here would only add noise.
 //
 // Built from Modal + Animated, not @react-navigation/drawer, so it needs no
 // native module and can ship over the air to the installed build.
@@ -39,7 +39,7 @@ import {
   cacheSupervisors,
   readCachedSupervisors,
 } from "../lib/contacts";
-import { appVersion, applyUpdate, bundleState, checkForUpdate } from "../lib/updates";
+import { appVersion, applyUpdate, checkForUpdate } from "../lib/updates";
 import { LOCALES, useI18n } from "../i18n";
 import { ROLE_LABELS } from "../lib/format";
 import { useReduceMotion } from "../lib/useReduceMotion";
@@ -56,6 +56,7 @@ export function Sidebar({
   onOpenReview,
   onOpenProfile,
   onOpenDrafts,
+  onOpenAssigned,
 }: {
   open: boolean;
   onClose: () => void;
@@ -63,6 +64,7 @@ export function Sidebar({
   onOpenReview: () => void;
   onOpenProfile: () => void;
   onOpenDrafts: () => void;
+  onOpenAssigned: () => void;
 }) {
   const { profile, signOut } = useAuth();
   const { locale, t } = useI18n();
@@ -91,10 +93,6 @@ export function Sidebar({
   const [supervisors, setSupervisors] = useState<SupervisorContact[]>([]);
   const [checking, setChecking] = useState(false);
 
-  // Read once per render: which JavaScript is running, for the row under the
-  // version. Cheap (no I/O), so it needs no state.
-  const bundle = bundleState();
-
   const isReviewer = profile?.role === "supervisor" || profile?.role === "admin";
   const initial = profile?.full_name?.trim().charAt(0).toUpperCase() || "?";
   const role = profile ? t(ROLE_LABELS[profile.role]) : "";
@@ -107,7 +105,12 @@ export function Sidebar({
   const unknownLabel = t("Not available offline");
   const capturedToday = summary ? String(summary.capturedToday) : "—";
   const waitingReview = summary ? String(summary.waitingReview) : "—";
-  const assignedJobs = summary ? String(summary.assigned) : "—";
+  const completedToday = summary ? String(summary.completedToday) : "—";
+
+  // The drafts row covers everything waiting to reach the server: unfinished
+  // drafts plus the upload queue, so it answers the same question as the sync
+  // card below it.
+  const offlineCount = drafts + remaining;
 
   useEffect(() => {
     if (open) {
@@ -389,13 +392,13 @@ export function Sidebar({
                   style={styles.statWrap}
                   accessible
                   accessibilityRole="text"
-                  accessibilityLabel={`${t("Assigned")}: ${
-                    summary ? summary.assigned : unknownLabel
+                  accessibilityLabel={`${t("Completed today")}: ${
+                    summary ? summary.completedToday : unknownLabel
                   }`}
                 >
                   <StatCell
-                    label={t("Assigned")}
-                    value={assignedJobs}
+                    label={t("Completed today")}
+                    value={completedToday}
                     labelHeight={28}
                     last
                   />
@@ -403,6 +406,9 @@ export function Sidebar({
               </View>
             </View>
 
+            <Text style={styles.sectionLabel} accessibilityRole="header">
+              {t("FIELD OPERATIONS")}
+            </Text>
             <View style={styles.card}>
               {isReviewer ? (
                 <MenuRow
@@ -419,17 +425,36 @@ export function Sidebar({
                 />
               ) : null}
               <MenuRow
-                icon="document-text-outline"
-                label={t("My offline drafts")}
+                icon="clipboard-outline"
+                label={t("My assigned tasks")}
                 value={
-                  drafts > 0 ? (
+                  summary && summary.assigned > 0 ? (
                     <View style={styles.countPill}>
-                      <Text style={styles.countText}>{drafts}</Text>
+                      <Text style={styles.countText}>{summary.assigned}</Text>
+                    </View>
+                  ) : undefined
+                }
+                onPress={onOpenAssigned}
+              />
+              <MenuRow
+                icon="document-text-outline"
+                label={t("Offline drafts & queue")}
+                value={
+                  offlineCount > 0 ? (
+                    <View style={styles.countPill}>
+                      <Text style={styles.countText}>{offlineCount}</Text>
                     </View>
                   ) : undefined
                 }
                 onPress={onOpenDrafts}
+                last
               />
+            </View>
+
+            <Text style={styles.sectionLabel} accessibilityRole="header">
+              {t("PREFERENCES")}
+            </Text>
+            <View style={styles.card}>
               <MenuRow
                 icon="language-outline"
                 label={t("Language")}
@@ -461,7 +486,10 @@ export function Sidebar({
 
             {/* Who to call. Kept apart from the rows above: those open screens,
                 these start a phone call. */}
-            <View style={[styles.card, styles.safetyCard]}>
+            <Text style={styles.sectionLabel} accessibilityRole="header">
+              {t("SAFETY & EMERGENCY")}
+            </Text>
+            <View style={styles.card}>
               {supervisors.length === 0 ? (
                 <MenuRow
                   icon="shield-checkmark-outline"
@@ -525,23 +553,6 @@ export function Sidebar({
                 </Text>
                 <Ionicons name="chevron-forward" size={15} color={colors.faint} />
               </Pressable>
-              <View style={styles.hairline} />
-              {/* The version above cannot say which JavaScript is running - it
-                  is the same before and after an over-the-air update. This row
-                  can, so "my update did not arrive" becomes visible. */}
-              <View style={styles.footerRow}>
-                <Ionicons name="cube-outline" size={18} color={colors.muted} />
-                <Text style={styles.footerLabel}>{t("Bundle")}</Text>
-                <Text style={styles.footerValue} numberOfLines={1}>
-                  {bundle.kind === "dev"
-                    ? t("Updates off")
-                    : bundle.kind === "builtin"
-                      ? t("Built-in")
-                      : bundle.when
-                        ? t("Update {when}", { when: bundle.when })
-                        : t("Downloaded update")}
-                </Text>
-              </View>
               <View style={styles.hairline} />
               <Pressable
                 onPress={confirmLogout}
@@ -695,19 +706,31 @@ const makeStyles = ({ colors, type }: ThemeScale) =>
       borderCurve: "continuous",
       overflow: "hidden",
       paddingTop: spacing.md,
-      marginBottom: spacing.md,
+      marginBottom: 0,
     },
     statsTitle: { ...type.label, fontSize: 12, paddingHorizontal: spacing.md },
     statsRow: { flexDirection: "row", marginTop: 2 },
     statWrap: { flex: 1 },
-  
+
+    // Section label above a group of cards: small, quiet, and marked as a
+    // heading so a screen reader can jump between the groups.
+    sectionLabel: {
+      ...type.label,
+      fontSize: 11,
+      letterSpacing: 0.8,
+      textTransform: "uppercase",
+      color: colors.muted,
+      marginTop: spacing.lg,
+      marginBottom: 6,
+      marginLeft: 2,
+    },
+
     card: {
       backgroundColor: colors.card,
       borderRadius: radius.md,
       borderCurve: "continuous",
       overflow: "hidden",
     },
-    safetyCard: { marginTop: spacing.md },
     row: {
       flexDirection: "row",
       alignItems: "center",

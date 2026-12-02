@@ -72,9 +72,9 @@ eas update --channel preview --message "what changed"
 ```
 
 - The phone picks the update up on its next launch. Users can also pull it in manually:
-  **Home -> App -> Check for update**, and the app offers a restart when it finds one.
+  **side panel -> Version**, and the app offers a restart when it finds one.
 - A published update does **not** change the version number. `2.2.0` is the *runtime*
-  version (the native build); the update only replaces the JavaScript bundle. If the card
+  version (the native build); the update only replaces the JavaScript bundle. If the check
   says "You are on the latest version", no newer bundle has been published for that
   channel and runtime yet — publish one with `eas update` above.
 - The build listens on the channel named in `mobile/eas.json` (`preview` for the APK,
@@ -351,7 +351,7 @@ photo assist reports "AI is not set up yet" and workers fill the form by hand.
 | Vercel build fails with "No Next.js version detected" | The **Root Directory** is not set to `web`. |
 | Deployed site loads but every page errors | Missing environment variables on Vercel. Add them and **Redeploy**. |
 | "Create user" in the web Users page fails with 401 | `SUPABASE_SERVICE_ROLE_KEY` on Vercel is wrong or missing. Users can also self-register from the mobile app. |
-| App says "Check for update" is unavailable / the Home card says the build cannot update itself | That APK was built before `expo-updates` was added, so it cannot receive over-the-air bundles. Install the newest APK once; every APK built from then on can update itself. |
+| App says "Check for update" is unavailable / the Version row says the build cannot update itself | That APK was built before `expo-updates` was added, so it cannot receive over-the-air bundles. Install the newest APK once; every APK built from then on can update itself. |
 | "Check for update" says you are on the latest version, but the design is still the old one | Nothing newer was published. `eas update` publishes the *current working tree*, so commit your changes first, then publish on the build's channel (`eas update --channel preview --environment preview`). The version row stays `2.2.0` on purpose - it is the native build, not the JavaScript bundle. |
 | `eas update` says "Published!" but the installed APK never changes, and every update is invisible | The `updates.url` baked into that APK points at the wrong Expo project. The preview APK built on 27 Oct carries `u.expo.dev/51abb8a6-…`, which now answers `There is no app with ID "…"`; the current project is `663bf788-…`. A build only ever talks to the project it was built with, so no update can reach it. Check with `git show <build-commit>:mobile/app.json`, then install a newly built APK once — the URL is native, an update cannot fix it. |
 | `eas update` fails with "channel not found" or "no compatible runtime" | The build profile has no `channel` (it does now: `preview` / `production`) or `expo.version` in `app.json` was bumped after the APK was built. Bump the version only together with a new APK, then update on the matching channel. |

@@ -605,11 +605,16 @@ export const zh: Record<string, string> = {
   'Your work on "{title}" was sent back: {reason}':
     '你对“{title}”的工作已被退回：{reason}',
 
-  // The side panel: today's numbers, drafts and who to call.
+  // The side panel: today's numbers, the work on this phone, and who to call.
   "Today's activity": "今日活动",
   "Captured today": "今日记录",
   "Waiting review": "等待审核",
-  "My offline drafts": "我的离线草稿",
+  "Completed today": "今日完成",
+  "FIELD OPERATIONS": "外勤工作",
+  "My assigned tasks": "我的任务",
+  "Offline drafts & queue": "离线草稿与队列",
+  "PREFERENCES": "偏好设置",
+  "SAFETY & EMERGENCY": "安全与紧急",
   "Not available offline": "离线时不可用",
   "Call {number} now? This dials the national emergency line. Use it only for a real emergency.":
     "现在拨打 {number}？此号码为国家紧急热线，仅在真正紧急时使用。",
@@ -633,11 +638,4 @@ export const zh: Record<string, string> = {
   "These photos are not attached to any record. The copies on the server are not touched.":
     "这些照片不属于任何记录，服务器上的副本不会受到影响。",
   "Freed {size}.": "已释放 {size}。",
-
-  // Side panel: which JavaScript is running (see lib/updates.ts).
-  Bundle: "更新包",
-  "Built-in": "内置",
-  "Updates off": "更新已关闭",
-  "Update {when}": "更新 {when}",
-  "Downloaded update": "已下载的更新",
 };
