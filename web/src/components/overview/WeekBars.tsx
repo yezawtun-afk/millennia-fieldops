@@ -92,14 +92,19 @@ export function WeekBars({
                     maxWidth: barMax,
                   }}
                 >
-                  <span
-                    aria-hidden="true"
-                    className={`num absolute -top-4 left-1/2 -translate-x-1/2 leading-none ${
-                      dense ? "text-[9px]" : "text-[10px]"
-                    } ${day.today ? "font-semibold text-ink" : "text-muted"}`}
-                  >
-                    {day.value}
-                  </span>
+                  {/* Thirty counts above thirty thin bars become a wall of
+                      digits, so the month keeps only today's number; every bar
+                      still carries its reading in the tooltip and the label. */}
+                  {!dense || day.today ? (
+                    <span
+                      aria-hidden="true"
+                      className={`num absolute -top-4 left-1/2 -translate-x-1/2 leading-none ${
+                        dense ? "text-[9px]" : "text-[10px]"
+                      } ${day.today ? "font-semibold text-ink" : "text-muted"}`}
+                    >
+                      {day.value}
+                    </span>
+                  ) : null}
                   {day.value === 0 ? (
                     // A zero day keeps its slot: a faint dashed stub on the
                     // baseline says "measured, nothing here" instead of leaving

@@ -67,6 +67,7 @@ export function SectionCard({
   title,
   hint,
   action,
+  footer,
   children,
   className = "",
   bodyClassName = "p-4",
@@ -74,6 +75,8 @@ export function SectionCard({
   title: string;
   hint?: string;
   action?: ReactNode;
+  /** A strip below the body, across the full width (a legend, a link). */
+  footer?: ReactNode;
   children: ReactNode;
   className?: string;
   bodyClassName?: string;
@@ -88,6 +91,7 @@ export function SectionCard({
         {action ? <div className="shrink-0">{action}</div> : null}
       </header>
       <div className={bodyClassName}>{children}</div>
+      {footer ? <div className="border-t border-rule">{footer}</div> : null}
     </section>
   );
 }
@@ -144,15 +148,15 @@ export function Kpi({
     </>
   );
 
-  const shell = "block rounded-xl border border-line bg-sheet px-4 py-3.5 sm:px-5";
+  // The strip draws the hairlines between cells, so a cell carries no border
+  // and no radius of its own: four separate rounded cards inside a rounded
+  // panel read as a doubled frame.
+  const shell = "block bg-sheet px-4 py-3.5 sm:px-5";
 
   if (!href) return <div className={shell}>{body}</div>;
 
   return (
-    <Link
-      href={href}
-      className={`${shell} transition-[transform,border-color,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:border-accent hover:shadow-sm motion-reduce:transition-none motion-reduce:hover:transform-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40`}
-    >
+    <Link href={href} className={`${shell} transition-colors hover:bg-panel focus-visible:outline-offset-[-3px]`}>
       {body}
     </Link>
   );

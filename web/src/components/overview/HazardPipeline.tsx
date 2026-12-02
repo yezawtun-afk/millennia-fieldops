@@ -144,7 +144,7 @@ export function HazardPipeline({
         })}
       </div>
 
-      <div className="grid grid-cols-1 gap-2 px-4 pb-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-2 px-4 pb-4 sm:grid-cols-3 xl:grid-cols-5">
         {rows.map((row) => (
           <TypeCard key={row.key} row={row} t={t} />
         ))}
@@ -209,22 +209,20 @@ function TypeCard({ row, t }: { row: PipelineTypeRow; t: ServerTranslate }) {
         ) : null}
       </span>
 
-      <span
-        className="mt-1 flex min-w-0 items-baseline gap-1 text-[11px] leading-4 text-faint"
-        title={detail}
-      >
-        {row.open === 0 ? (
-          <span className="truncate">{t("No open hazards")}</span>
-        ) : (
-          <>
-            {/* The severity never truncates; the zone name gives way instead. */}
-            <span className="shrink-0">
-              {row.worst ? t(SEVERITY_LABELS[row.worst]) : t("No severity")}
-            </span>
-            {where ? <span className="truncate">· {where}</span> : null}
-          </>
-        )}
-      </span>
+      {/* A card with nothing open already says so above; the detail line would
+          only repeat it. */}
+      {row.open === 0 ? null : (
+        <span
+          className="mt-1 flex min-w-0 items-baseline gap-1 text-[11px] leading-4 text-faint"
+          title={detail}
+        >
+          {/* The severity never truncates; the zone name gives way instead. */}
+          <span className="shrink-0">
+            {row.worst ? t(SEVERITY_LABELS[row.worst]) : t("No severity")}
+          </span>
+          {where ? <span className="truncate">· {where}</span> : null}
+        </span>
+      )}
 
       <span className="mt-auto block pt-3">
         <span className="flex items-baseline justify-between gap-2 text-[10px] leading-4 text-faint">

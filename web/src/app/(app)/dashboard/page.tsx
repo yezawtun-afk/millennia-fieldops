@@ -582,22 +582,33 @@ export default async function DashboardPage({
         {/* The one block with a job in it: its rows stretch to close the row.
             Each row carries the action that retires it, so a fix can be closed
             and a pending record reviewed without opening anything else. */}
-        <section className="flex h-full flex-col rounded-card border border-line bg-sheet">
-          <header className="flex items-start justify-between gap-3 border-b border-rule px-4 py-3">
-            <div className="min-w-0">
-              <h2 className="text-[14px] font-semibold leading-5 text-ink">{t("Waiting on you")}</h2>
-              <p className="mt-0.5 text-[12px] leading-snug text-muted">{waitingHint}</p>
-            </div>
-            {pending > 0 || repairs.awaiting > 0 ? (
+        <SectionCard
+          title={t("Waiting on you")}
+          hint={waitingHint}
+          className="flex h-full flex-col"
+          bodyClassName="flex flex-1 flex-col p-0"
+          action={
+            pending > 0 || repairs.awaiting > 0 ? (
               <Link
                 href={pending > 0 ? "/records?status=pending" : "/records?completion=verify"}
                 className="shrink-0 whitespace-nowrap text-[12px] font-medium text-accent hover:underline"
               >
                 {t("View all")}
               </Link>
-            ) : null}
-          </header>
-
+            ) : undefined
+          }
+          footer={
+            taskAwaiting > 0 ? (
+              <div className="px-4 py-2.5">
+                <Link href="/tasks" className="text-[12px] font-medium text-accent hover:underline">
+                  {taskAwaiting === 1
+                    ? t("1 task is waiting for verification")
+                    : t("{count} tasks are waiting for verification", { count: taskAwaiting })}
+                </Link>
+              </div>
+            ) : undefined
+          }
+        >
           {waiting.length === 0 ? (
             <div className="flex flex-1 items-center px-4 py-6">
               <p className="text-[13px] text-muted">
@@ -701,20 +712,7 @@ export default async function DashboardPage({
               </ul>
             </FreshRows>
           )}
-
-          {taskAwaiting > 0 ? (
-            <div className="border-t border-rule px-4 py-2.5">
-              <Link
-                href="/tasks"
-                className="text-[12px] font-medium text-accent hover:underline"
-              >
-                {taskAwaiting === 1
-                  ? t("1 task is waiting for verification")
-                  : t("{count} tasks are waiting for verification", { count: taskAwaiting })}
-              </Link>
-            </div>
-          ) : null}
-        </section>
+        </SectionCard>
       </div>
 
       {/* The pipeline replaces both the old category donut and the three-number
@@ -742,14 +740,12 @@ export default async function DashboardPage({
       </div>
 
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <section className="flex h-full flex-col rounded-card border border-line bg-sheet">
-          <header className="flex items-start justify-between gap-3 border-b border-rule px-4 py-3">
-            <div className="min-w-0">
-              <h2 className="text-[14px] font-semibold leading-5 text-ink">{t("Site map")}</h2>
-              <p className="mt-0.5 text-[12px] leading-snug text-muted">
-                {t("{zones} zones and {pins} pins", { zones: mapZones.length, pins: mapMarkers.length })}
-              </p>
-            </div>
+        <SectionCard
+          title={t("Site map")}
+          hint={t("{zones} zones and {pins} pins", { zones: mapZones.length, pins: mapMarkers.length })}
+          className="flex h-full flex-col"
+          bodyClassName="relative min-h-[240px] flex-1 overflow-hidden p-0"
+          action={
             <Link
               href="/map"
               className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[12px] font-medium text-accent hover:underline"
@@ -757,29 +753,30 @@ export default async function DashboardPage({
               {t("Open map")}
               <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.8} />
             </Link>
-          </header>
-          <div className="relative min-h-[240px] flex-1 overflow-hidden">
-            <div className="absolute inset-0">
-              <MapView
-                markers={mapMarkers}
-                zones={mapZones}
-                height="100%"
-                fitZones
-                scrollWheelZoom={false}
+          }
+          footer={
+            <p className="flex items-center gap-2 px-4 py-2 text-[11px] text-muted">
+              <span
+                className="h-2 w-2 rounded-full"
+                style={{ background: SEVERITY_CHART_COLORS.critical }}
+                aria-hidden="true"
               />
-            </div>
-          </div>
-          <p className="flex items-center gap-2 border-t border-rule px-4 py-2 text-[11px] text-muted">
-            <span
-              className="h-2 w-2 rounded-full"
-              style={{ background: SEVERITY_CHART_COLORS.critical }}
-              aria-hidden="true"
+              {pulsingOnMap === 1
+                ? t("1 open critical hazard pulses on the map")
+                : t("{count} open critical hazards pulse on the map", { count: pulsingOnMap })}
+            </p>
+          }
+        >
+          <div className="absolute inset-0">
+            <MapView
+              markers={mapMarkers}
+              zones={mapZones}
+              height="100%"
+              fitZones
+              scrollWheelZoom={false}
             />
-            {pulsingOnMap === 1
-              ? t("1 open critical hazard pulses on the map")
-              : t("{count} open critical hazards pulse on the map", { count: pulsingOnMap })}
-          </p>
-        </section>
+          </div>
+        </SectionCard>
 
         <SectionCard
           title={t("How the score reads")}
