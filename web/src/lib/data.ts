@@ -13,6 +13,40 @@ const RECORD_SELECT = `
   closer:profiles!records_closed_by_fkey ( id, full_name )
 `;
 
+// The overview reads every record for its rates and charts, so it asks for the
+// columns those sums need and nothing else. The four profile joins and the
+// notes, photos and audit columns on RECORD_SELECT more than double the payload
+// for data this page never renders.
+const OVERVIEW_SELECT = `
+  id, type, title, status, severity, created_at, reviewed_at,
+  completed_at, closed_at, assigned_to, zone_id, hazard_type,
+  latitude, longitude, reading_type, reading_value, reading_unit,
+  zone:zones ( id, name )
+`;
+
+export type OverviewRecord = Pick<
+  FieldRecord,
+  | "id"
+  | "type"
+  | "title"
+  | "status"
+  | "severity"
+  | "created_at"
+  | "reviewed_at"
+  | "completed_at"
+  | "closed_at"
+  | "assigned_to"
+  | "zone_id"
+  | "hazard_type"
+  | "latitude"
+  | "longitude"
+  | "reading_type"
+  | "reading_value"
+  | "reading_unit"
+> & {
+  zone?: { id: string; name: string } | null;
+};
+
 export interface RecordFilters {
   q?: string;
   type?: string;
@@ -86,6 +120,19 @@ export async function queryRecords(filters: RecordFilters = {}): Promise<FieldRe
   const { data, error } = await query.limit(1000);
   if (error) throw new Error(error.message);
   return (data as unknown as FieldRecord[]) ?? [];
+}
+
+// The same cap, a narrower row: the overview's rates, charts, map pins and
+// zone counts all work from these fields.
+export async function queryOverviewRecords(): Promise<OverviewRecord[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("records")
+    .select(OVERVIEW_SELECT)
+    .order("created_at", { ascending: false })
+    .limit(1000);
+  if (error) throw new Error(error.message);
+  return (data as unknown as OverviewRecord[]) ?? [];
 }
 
 // Exact counts, so the dashboard figures do not depend on the 1000-row cap.

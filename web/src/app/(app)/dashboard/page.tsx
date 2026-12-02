@@ -9,7 +9,8 @@ import {
   getUrgentQueue,
   getVerificationQueue,
   getZones,
-  queryRecords,
+  queryOverviewRecords,
+  type OverviewRecord,
 } from "@/lib/data";
 import { getProfile } from "@/lib/supabase/server";
 import { signPhotoUrls, stripBucket } from "@/lib/photos";
@@ -33,7 +34,7 @@ import {
 import { HealthBreakdown } from "@/components/overview/HealthBreakdown";
 import { MarkFixedButton } from "@/components/overview/MarkFixedButton";
 import { ScoreInfo } from "@/components/overview/ScoreInfo";
-import { WeekBars } from "@/components/overview/WeekBars";
+import { SubmissionsChart } from "@/components/overview/SubmissionsChart";
 import { ZoneBoard, type ZoneRow } from "@/components/overview/ZoneBoard";
 import {
   HAZARD_TYPES,
@@ -43,7 +44,6 @@ import {
 } from "@/lib/format";
 import { HEALTH_BAND_LABELS, WATER_THRESHOLDS, scoreVillage } from "@/lib/health";
 import { getLocale, getT, type ServerTranslate } from "@/i18n/server";
-import type { FieldRecord } from "@/lib/types";
 
 const BUCKET = "record-photos";
 const WEEK_DAYS = 7;
@@ -95,7 +95,7 @@ function ageLabel(t: ServerTranslate, iso: string): string {
 // An open issue is anything a reviewer still has to act on: a record waiting for
 // a decision, or an approved hazard job that has not been closed. A fixed but
 // unverified job is still open: the score does not move until it is closed.
-function isOpenIssue(record: FieldRecord): boolean {
+function isOpenIssue(record: OverviewRecord): boolean {
   if (record.status === "pending") return true;
   return record.type === "hazard" && record.status === "approved" && !record.closed_at;
 }
@@ -118,15 +118,7 @@ function deltaLabel(t: ServerTranslate, current: number, previous: number): stri
   return t("{count} fewer than last week", { count: previous - current });
 }
 
-export default async function DashboardPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ span?: string }>;
-}) {
-  const params = await searchParams;
-  // The chart's period. A plain URL parameter keeps the whole page
-  // server-rendered: no chart library and no client state to keep in sync.
-  const span = params.span === "month" ? "month" : "week";
+export default async function DashboardPage() {
   const [
     t,
     locale,
@@ -149,7 +141,7 @@ export default async function DashboardPage({
     countRecords({ status: "pending" }),
     countRecords({ status: "pending", severity: "critical" }),
     getZones(),
-    queryRecords(),
+    queryOverviewRecords(),
     getPendingQueue(3),
     getUrgentQueue(3),
     getProfile(),
@@ -211,10 +203,6 @@ export default async function DashboardPage({
       today: index === MONTH_DAYS - 1,
     };
   });
-  const last30 = month.reduce((sum, day) => sum + day.value, 0);
-
-  const series = span === "month" ? month : week;
-  const seriesTotal = span === "month" ? last30 : thisWeek;
   // ---- Zones ------------------------------------------------------------------
   const quietCutoff = Date.now() - QUIET_DAYS * 86_400_000;
   const zoneRows: ZoneRow[] = zones
@@ -246,7 +234,7 @@ export default async function DashboardPage({
 
   // Which stage of the loop a hazard is in. Closed wins over everything: a job
   // that was fixed and closed has left the pipeline even if it was never assigned.
-  const stageOf = (record: FieldRecord): PipelineStage => {
+  const stageOf = (record: OverviewRecord): PipelineStage => {
     if (record.status === "pending") return "pending";
     if (record.closed_at) return "closed";
     if (record.completed_at) return "verify";
@@ -276,7 +264,7 @@ export default async function DashboardPage({
   // but not in the cards until a supervisor accepts them.
   const summarizeType = (
     name: string,
-    inType: FieldRecord[],
+    inType: OverviewRecord[],
     uncategorised = false
   ): PipelineTypeRow => {
     const openRows = inType.filter(
@@ -527,57 +515,22 @@ export default async function DashboardPage({
       </KpiStrip>
 
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
-        <SectionCard
+        <SubmissionsChart
           title={t("Submissions")}
-          hint={t("Records received in the last {days} days", {
-            days: span === "month" ? MONTH_DAYS : WEEK_DAYS,
+          hintWeek={t("Records received in the last {days} days", { days: WEEK_DAYS })}
+          hintMonth={t("Records received in the last {days} days", { days: MONTH_DAYS })}
+          weekly={t("Weekly")}
+          monthly={t("Monthly")}
+          weekLabel={t("this week")}
+          monthLabel={t("in {days} days", { days: MONTH_DAYS })}
+          unit={t("records")}
+          emptyWeek={t("Nothing has been submitted in the last seven days.")}
+          emptyMonth={t("Nothing has been submitted in the last {days} days.", {
+            days: MONTH_DAYS,
           })}
-          action={
-            <div className="flex items-center gap-2">
-              <span className="whitespace-nowrap num text-[12px] text-muted">
-                {seriesTotal}
-                <span className="ml-1.5 font-sans text-[11px] text-faint">
-                  {span === "month" ? t("in {days} days", { days: MONTH_DAYS }) : t("this week")}
-                </span>
-              </span>
-              <div className="flex divide-x divide-line overflow-hidden rounded-full border border-control">
-                <Link
-                  href="/dashboard"
-                  scroll={false}
-                  aria-current={span === "week" ? "page" : undefined}
-                  className={`flex h-7 items-center px-2.5 text-[11px] font-medium transition-colors ${
-                    span === "week" ? "bg-accent-soft text-accent" : "text-muted hover:text-ink"
-                  }`}
-                >
-                  {t("Weekly")}
-                </Link>
-                <Link
-                  href="/dashboard?span=month"
-                  scroll={false}
-                  aria-current={span === "month" ? "page" : undefined}
-                  className={`flex h-7 items-center px-2.5 text-[11px] font-medium transition-colors ${
-                    span === "month" ? "bg-accent-soft text-accent" : "text-muted hover:text-ink"
-                  }`}
-                >
-                  {t("Monthly")}
-                </Link>
-              </div>
-            </div>
-          }
-        >
-          <WeekBars
-            data={series}
-            height={168}
-            unit={t("records")}
-            dense={span === "month"}
-            labelEvery={span === "month" ? 5 : 1}
-            emptyLabel={
-              span === "month"
-                ? t("Nothing has been submitted in the last {days} days.", { days: MONTH_DAYS })
-                : t("Nothing has been submitted in the last seven days.")
-            }
-          />
-        </SectionCard>
+          week={week}
+          month={month}
+        />
 
         {/* The one block with a job in it: its rows stretch to close the row.
             Each row carries the action that retires it, so a fix can be closed

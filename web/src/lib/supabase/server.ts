@@ -1,5 +1,6 @@
 // Server-side Supabase client (used by server components, route handlers and
 // server actions). It reads and writes the auth cookies.
+import { cache } from "react";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import type { Profile } from "../types";
@@ -29,8 +30,10 @@ export async function createClient() {
   );
 }
 
-// Returns the signed-in profile, or null when not signed in.
-export async function getProfile(): Promise<Profile | null> {
+// Returns the signed-in profile, or null when not signed in. Cached for the
+// request: the layout and the page both need it, so this is one auth check and
+// one profile read instead of two.
+export const getProfile = cache(async (): Promise<Profile | null> => {
   const supabase = await createClient();
   const {
     data: { user },
@@ -44,4 +47,4 @@ export async function getProfile(): Promise<Profile | null> {
     .single();
 
   return (data as Profile) ?? null;
-}
+});

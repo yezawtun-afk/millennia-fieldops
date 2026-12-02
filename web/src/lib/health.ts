@@ -5,7 +5,20 @@
 // hazard would sink a site to zero simply because it has more records, so a big
 // clean village would score worse than a small dirty one. Everything here is
 // pure and testable — no React, no database.
-import type { FieldRecord } from "./types";
+import type { HazardSeverity, RecordStatus, RecordType } from "./types";
+
+// Only the fields the score looks at, so the overview can pass a narrow row
+// (no photos, notes or profile joins) without casting it to a whole record.
+export interface HealthRecord {
+  type: RecordType;
+  status: RecordStatus;
+  severity: HazardSeverity | null;
+  closed_at?: string | null;
+  reading_type: string | null;
+  reading_unit: string | null;
+  reading_value: number | null;
+  created_at: string;
+}
 
 // How much of the score each signal can take away. They add up to 100, so a site
 // that is worst in every way scores 0 and a spotless one scores 100.
@@ -97,7 +110,7 @@ function ratio(part: number, whole: number): number {
   return whole > 0 ? part / whole : 0;
 }
 
-export function scoreVillage(records: FieldRecord[], now = Date.now()): HealthScore {
+export function scoreVillage(records: HealthRecord[], now = Date.now()): HealthScore {
   const live = records.filter((record) => record.status !== "rejected");
 
   const hazards = live.filter((record) => record.type === "hazard");
