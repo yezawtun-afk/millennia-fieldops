@@ -13,6 +13,20 @@ const RECORD_SELECT = `
   closer:profiles!records_closed_by_fkey ( id, full_name )
 `;
 
+// The records table prints a fixed handful of columns, so it asks for those and
+// the three people it can name. The full row carries notes, audit ids, every
+// photo path and two more profile joins the list never renders - multiplied by
+// 50 rows every ten seconds.
+const RECORD_LIST_SELECT = `
+  id, type, title, status, severity, observed_date, due_on,
+  completed_at, closed_at, assigned_to, species_name, hazard_type,
+  reading_type, reading_value, reading_unit, photos, completion_photos,
+  previous_attempts,
+  zone:zones ( id, name ),
+  submitter:profiles!records_submitted_by_fkey ( id, full_name ),
+  assignee:profiles!records_assigned_to_fkey ( id, full_name )
+`;
+
 // The overview reads every record for its rates and charts, so it asks for the
 // columns those sums need and nothing else. The four profile joins and the
 // notes, photos and audit columns on RECORD_SELECT more than double the payload
@@ -47,6 +61,38 @@ export type OverviewRecord = Pick<
   zone?: { id: string; name: string } | null;
 };
 
+// One row of the records table (lib/data.ts RECORD_LIST_SELECT).
+export type RecordListRow = Pick<
+  FieldRecord,
+  | "id"
+  | "type"
+  | "title"
+  | "status"
+  | "severity"
+  | "observed_date"
+  | "due_on"
+  | "completed_at"
+  | "closed_at"
+  | "assigned_to"
+  | "species_name"
+  | "hazard_type"
+  | "reading_type"
+  | "reading_value"
+  | "reading_unit"
+  | "photos"
+  | "completion_photos"
+  | "previous_attempts"
+> & {
+  zone?: { id: string; name: string } | null;
+  submitter?: { id: string; full_name: string } | null;
+  assignee?: { id: string; full_name: string } | null;
+};
+
+// The records table shows this many rows at a time. A page keeps the server
+// render, the ten-second refresh and the browser small no matter how long the
+// log gets.
+export const RECORD_PAGE_SIZE = 50;
+
 export interface RecordFilters {
   q?: string;
   type?: string;
@@ -78,35 +124,46 @@ function quoteFilterValue(value: string): string {
   return `"${value.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
 }
 
-// Builds the shared query used by the records table and the export files.
-export async function queryRecords(filters: RecordFilters = {}): Promise<FieldRecord[]> {
-  const supabase = await createClient();
-  let query = supabase.from("records").select(RECORD_SELECT).order("created_at", { ascending: false });
+// Every record query applies the same URL filters. Keeping the builder in one
+// place stops the list, the count and the export disagreeing about what a
+// filter means. The types are only the methods used here: PostgREST's builder
+// is generic per column, and the result keeps its own type through the cast.
+type RecordQuery = {
+  eq: (column: string, value: string) => RecordQuery;
+  is: (column: string, value: null) => RecordQuery;
+  not: (column: string, operator: "is", value: null) => RecordQuery;
+  gte: (column: string, value: string) => RecordQuery;
+  lte: (column: string, value: string) => RecordQuery;
+  or: (filter: string) => RecordQuery;
+};
+
+function applyRecordFilters<T>(query: T, filters: RecordFilters): T {
+  let next = query as unknown as RecordQuery;
 
   if (isWorkStage(filters.completion)) {
     // A work stage belongs to an approved record of any type, so the status
     // filter is implied. The type filter still narrows it (for example "flora
     // surveys still to do").
-    query = query.eq("status", "approved");
-    if (filters.type) query = query.eq("type", filters.type);
+    next = next.eq("status", "approved");
+    if (filters.type) next = next.eq("type", filters.type);
     if (filters.completion === "open") {
-      query = query.is("completed_at", null).is("closed_at", null);
+      next = next.is("completed_at", null).is("closed_at", null);
     } else if (filters.completion === "verify") {
-      query = query.not("completed_at", "is", null).is("closed_at", null);
+      next = next.not("completed_at", "is", null).is("closed_at", null);
     } else {
-      query = query.not("closed_at", "is", null);
+      next = next.not("closed_at", "is", null);
     }
   } else {
-    if (filters.type) query = query.eq("type", filters.type);
-    if (filters.status) query = query.eq("status", filters.status);
+    if (filters.type) next = next.eq("type", filters.type);
+    if (filters.status) next = next.eq("status", filters.status);
   }
-  if (filters.severity) query = query.eq("severity", filters.severity);
-  if (filters.zoneId) query = query.eq("zone_id", filters.zoneId);
-  if (filters.dateFrom) query = query.gte("observed_date", filters.dateFrom);
-  if (filters.dateTo) query = query.lte("observed_date", filters.dateTo);
+  if (filters.severity) next = next.eq("severity", filters.severity);
+  if (filters.zoneId) next = next.eq("zone_id", filters.zoneId);
+  if (filters.dateFrom) next = next.gte("observed_date", filters.dateFrom);
+  if (filters.dateTo) next = next.lte("observed_date", filters.dateTo);
   if (filters.q) {
     const term = quoteFilterValue(`%${filters.q}%`);
-    query = query.or(
+    next = next.or(
       [
         `title.ilike.${term}`,
         `species_name.ilike.${term}`,
@@ -117,9 +174,46 @@ export async function queryRecords(filters: RecordFilters = {}): Promise<FieldRe
     );
   }
 
-  const { data, error } = await query.limit(1000);
+  return next as unknown as T;
+}
+
+// Builds the shared query used by the export files and the map.
+export async function queryRecords(filters: RecordFilters = {}): Promise<FieldRecord[]> {
+  const supabase = await createClient();
+  const query = applyRecordFilters(
+    supabase.from("records").select(RECORD_SELECT),
+    filters
+  )
+    .order("created_at", { ascending: false })
+    .limit(1000);
+
+  const { data, error } = await query;
   if (error) throw new Error(error.message);
   return (data as unknown as FieldRecord[]) ?? [];
+}
+
+// One page of the records table, plus the exact total behind the pager. The
+// order follows observed_date because that is the date the table prints; the
+// submission time only breaks ties.
+export async function queryRecordList(
+  filters: RecordFilters = {},
+  page = 1
+): Promise<{ rows: RecordListRow[]; total: number }> {
+  const supabase = await createClient();
+  const from = (page - 1) * RECORD_PAGE_SIZE;
+  const { data, error, count } = await applyRecordFilters(
+    supabase.from("records").select(RECORD_LIST_SELECT, { count: "exact" }),
+    filters
+  )
+    .order("observed_date", { ascending: false })
+    .order("created_at", { ascending: false })
+    // A final tiebreaker keeps a page boundary stable when two records share a
+    // day and a second.
+    .order("id", { ascending: true })
+    .range(from, from + RECORD_PAGE_SIZE - 1);
+
+  if (error) throw new Error(error.message);
+  return { rows: (data as unknown as RecordListRow[]) ?? [], total: count ?? 0 };
 }
 
 // The same cap, a narrower row: the overview's rates, charts, map pins and
@@ -138,26 +232,10 @@ export async function queryOverviewRecords(): Promise<OverviewRecord[]> {
 // Exact counts, so the dashboard figures do not depend on the 1000-row cap.
 export async function countRecords(filters: RecordFilters = {}): Promise<number> {
   const supabase = await createClient();
-  let query = supabase.from("records").select("id", { count: "exact", head: true });
-
-  if (isWorkStage(filters.completion)) {
-    query = query.eq("status", "approved");
-    if (filters.type) query = query.eq("type", filters.type);
-    if (filters.completion === "open") {
-      query = query.is("completed_at", null).is("closed_at", null);
-    } else if (filters.completion === "verify") {
-      query = query.not("completed_at", "is", null).is("closed_at", null);
-    } else {
-      query = query.not("closed_at", "is", null);
-    }
-  } else {
-    if (filters.type) query = query.eq("type", filters.type);
-    if (filters.status) query = query.eq("status", filters.status);
-  }
-  if (filters.severity) query = query.eq("severity", filters.severity);
-  if (filters.zoneId) query = query.eq("zone_id", filters.zoneId);
-  if (filters.dateFrom) query = query.gte("observed_date", filters.dateFrom);
-  if (filters.dateTo) query = query.lte("observed_date", filters.dateTo);
+  const query = applyRecordFilters(
+    supabase.from("records").select("id", { count: "exact", head: true }),
+    filters
+  );
 
   const { count, error } = await query;
   if (error) throw new Error(error.message);

@@ -994,4 +994,11 @@ export const ms: Record<string, string> = {
   "Lower NTU means clearer water.": "NTU lebih rendah bermaksud air lebih jernih.",
   "Water or soil temperature at the sample point.": "Suhu air atau tanah pada titik sampel.",
   "Depth of the soil profile at the sample point.": "Kedalaman profil tanah pada titik sampel.",
+  "Status and completion clear each other.":
+    "Status dan peringkat siap saling mengosongkan.",
+  "Nothing has been filed at this site yet.":
+    "Belum ada apa-apa difailkan di tapak ini.",
+  "Previous page": "Halaman sebelumnya",
+  "Next page": "Halaman seterusnya",
+  "{count} records": "{count} rekod",
 };

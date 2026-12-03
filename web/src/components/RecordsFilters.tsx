@@ -91,6 +91,9 @@ export function RecordsFilters({ zones }: { zones: Zone[] }) {
       if (value) params.set(key, value);
       else params.delete(key);
     }
+    // Any change reopens the list at page one, so a filter never lands the
+    // reader on an empty page five.
+    params.delete("page");
     const query = params.toString();
     router.push(query ? `${pathname}?${query}` : pathname);
   }
@@ -260,30 +263,7 @@ export function RecordsFilters({ zones }: { zones: Zone[] }) {
           ) : null}
         </form>
 
-        <div className="flex h-9 items-center gap-1 rounded-control border border-control bg-sheet px-2 text-[12px] text-muted">
-          <span className="shrink-0">{t("From")}</span>
-          <input
-            type="date"
-            value={fromDate}
-            max={toDate || undefined}
-            onChange={(event) => changeFrom(event.target.value)}
-            aria-label={t("From date")}
-            className="h-7 w-[112px] rounded-[4px] bg-transparent px-1 text-[12px] text-ink focus:outline-none"
-          />
-          <span className="text-control" aria-hidden="true">
-            –
-          </span>
-          <input
-            type="date"
-            value={toDate}
-            min={fromDate || undefined}
-            onChange={(event) => changeTo(event.target.value)}
-            aria-label={t("To date")}
-            className="h-7 w-[112px] rounded-[4px] bg-transparent px-1 text-[12px] text-ink focus:outline-none"
-          />
-        </div>
-
-        <div className="flex items-center gap-1.5 lg:ml-auto">
+        <div className="flex h-9 items-center gap-1.5 lg:ml-auto">
           <div className="relative" ref={panelRef}>
             <button
               ref={buttonRef}
@@ -407,6 +387,40 @@ export function RecordsFilters({ zones }: { zones: Zone[] }) {
                         </option>
                       ))}
                     </select>
+                  </label>
+
+                  {/* The two are one choice, not two: a work stage implies an
+                      approved review, so picking either clears the other. */}
+                  <p className="text-[11px] leading-snug text-muted sm:pt-5">
+                    {t("Status and completion clear each other.")}
+                  </p>
+
+                  <label className="block">
+                    <span className="mb-1 block text-[11px] font-medium text-muted">
+                      {t("From")}
+                    </span>
+                    <input
+                      type="date"
+                      value={fromDate}
+                      max={toDate || undefined}
+                      onChange={(event) => changeFrom(event.target.value)}
+                      aria-label={t("From date")}
+                      className="h-9 w-full rounded-control border border-control bg-sheet px-2 text-[12px] text-ink focus:border-accent focus:outline-none"
+                    />
+                  </label>
+
+                  <label className="block">
+                    <span className="mb-1 block text-[11px] font-medium text-muted">
+                      {t("To")}
+                    </span>
+                    <input
+                      type="date"
+                      value={toDate}
+                      min={fromDate || undefined}
+                      onChange={(event) => changeTo(event.target.value)}
+                      aria-label={t("To date")}
+                      className="h-9 w-full rounded-control border border-control bg-sheet px-2 text-[12px] text-ink focus:border-accent focus:outline-none"
+                    />
                   </label>
                 </div>
 

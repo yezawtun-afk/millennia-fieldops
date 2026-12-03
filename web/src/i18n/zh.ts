@@ -945,4 +945,9 @@ export const zh: Record<string, string> = {
   "Lower NTU means clearer water.": "NTU 越低，水质越清澈。",
   "Water or soil temperature at the sample point.": "采样点的水温或土温。",
   "Depth of the soil profile at the sample point.": "采样点的土壤剖面深度。",
+  "Status and completion clear each other.": "状态与完成阶段会互相清除。",
+  "Nothing has been filed at this site yet.": "此站点尚未归档任何记录。",
+  "Previous page": "上一页",
+  "Next page": "下一页",
+  "{count} records": "{count} 条记录",
 };

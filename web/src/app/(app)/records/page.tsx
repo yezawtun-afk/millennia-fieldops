@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { redirect } from "next/navigation";
+import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { getProfile } from "@/lib/supabase/server";
-import { getZones, queryRecords } from "@/lib/data";
-import { EmptyState, PageHeader, btnPrimary, tdClass, thClass } from "@/components/ui";
+import { RECORD_PAGE_SIZE, getZones, queryRecordList } from "@/lib/data";
+import { EmptyState, PageHeader, btnPrimary, btnSecondary, tdClass, thClass } from "@/components/ui";
 import { SeverityBadge, StatusBadge, TypePill, WorkPill } from "@/components/Pills";
 import {
   daysUntilDue,
@@ -27,7 +28,15 @@ type SearchParams = Promise<{
   dateTo?: string;
   severity?: string;
   zone?: string;
+  page?: string;
 }>;
+
+// The pager's two buttons: same shape as the small toolbar controls, one live
+// and one at the end of the list.
+const pagerLink =
+  "inline-flex h-7 w-7 items-center justify-center rounded-control border border-control text-muted transition-colors hover:border-accent hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+const pagerOff =
+  "inline-flex h-7 w-7 items-center justify-center rounded-control border border-control text-muted opacity-40";
 
 export default async function RecordsPage({ searchParams }: { searchParams: SearchParams }) {
   const t = await getT();
@@ -43,8 +52,13 @@ export default async function RecordsPage({ searchParams }: { searchParams: Sear
     zoneId: params.zone,
   };
 
-  const [records, zones, profile] = await Promise.all([
-    queryRecords(filters),
+  // ?page= is a position in the list, not a filter. Anything that is not a
+  // whole number above zero falls back to the first page.
+  const requested = Number(params.page ?? "1");
+  const page = Number.isInteger(requested) && requested > 0 ? requested : 1;
+
+  const [{ rows, total }, zones, profile] = await Promise.all([
+    queryRecordList(filters, page),
     getZones(),
     getProfile(),
   ]);
@@ -64,14 +78,50 @@ export default async function RecordsPage({ searchParams }: { searchParams: Sear
     }).filter(([, v]) => v)
   ).toString();
 
-  const pendingShown = records.filter((record) => record.status === "pending").length;
+  // A bookmarked page can outlive the list it pointed at (records deleted, or a
+  // filter added). Send the reader to the last real page rather than an empty
+  // table under a pager that says the total is fine.
+  const pageCount = Math.max(1, Math.ceil(total / RECORD_PAGE_SIZE));
+  if (total > 0 && page > pageCount) {
+    const next = new URLSearchParams();
+    for (const [key, value] of Object.entries(params)) {
+      if (value && key !== "page") next.set(key, value);
+    }
+    next.set("page", String(pageCount));
+    redirect(`/records?${next.toString()}`);
+  }
+
+  const hasFilters = Boolean(
+    params.q ||
+      params.type ||
+      params.status ||
+      params.completion ||
+      params.dateFrom ||
+      params.dateTo ||
+      params.severity ||
+      params.zone
+  );
 
   const subtitle =
-    records.length === 0
-      ? t("No records match the current filters.")
-      : `${t("{count} records shown", { count: records.length })}${
-          pendingShown > 0 ? t(", {count} still waiting review", { count: pendingShown }) : ""
-        }.`;
+    total === 0
+      ? hasFilters
+        ? t("No records match the current filters.")
+        : t("No records yet")
+      : t("{count} records", { count: total });
+
+  // The pager keeps every filter and only rewrites the page.
+  function pageHref(target: number) {
+    const next = new URLSearchParams();
+    for (const [key, value] of Object.entries(params)) {
+      if (value && key !== "page") next.set(key, value);
+    }
+    if (target > 1) next.set("page", String(target));
+    const query = next.toString();
+    return query ? `/records?${query}` : "/records";
+  }
+
+  const first = (page - 1) * RECORD_PAGE_SIZE + 1;
+  const last = Math.min(page * RECORD_PAGE_SIZE, total);
 
   return (
     <div>
@@ -91,13 +141,31 @@ export default async function RecordsPage({ searchParams }: { searchParams: Sear
 
       <RecordsFilters zones={zones} />
 
-      {records.length === 0 ? (
-        <EmptyState
-          title={t("No records match those filters")}
-          hint={t(
-            "Clear the search box, or pick another type, status, completion, date range or zone."
-          )}
-        />
+      {total === 0 ? (
+        hasFilters ? (
+          <EmptyState
+            title={t("No records match those filters")}
+            hint={t(
+              "Clear the search box, or pick another type, status, completion, date range or zone."
+            )}
+            action={
+              <Link href="/records" className={btnSecondary}>
+                {t("Clear all")}
+              </Link>
+            }
+          />
+        ) : (
+          <EmptyState
+            title={t("No records yet")}
+            hint={t("Nothing has been filed at this site yet.")}
+            action={
+              <Link href="/records/new" className={btnPrimary}>
+                <Plus className="h-4 w-4" strokeWidth={2} />
+                {t("Add record")}
+              </Link>
+            }
+          />
+        )
       ) : (
         <div className="overflow-hidden rounded-card border border-line bg-sheet">
           <div className="overflow-x-auto">
@@ -106,15 +174,19 @@ export default async function RecordsPage({ searchParams }: { searchParams: Sear
                 <tr className="border-b border-rule">
                   <th className={thClass}>{t("Record")}</th>
                   <th className={thClass}>{t("Type")}</th>
-                  <th className={thClass}>{t("Zone")}</th>
-                  <th className={`${thClass} text-right`}>{t("Observed")}</th>
+                  {/* Zone and the observed date fold into the record cell on a
+                      phone, where four columns would force a sideways scroll. */}
+                  <th className={`${thClass} hidden md:table-cell`}>{t("Zone")}</th>
+                  <th className={`${thClass} hidden text-right md:table-cell`}>
+                    {t("Observed")}
+                  </th>
                   <th className={thClass}>{t("Status")}</th>
                   <th className={`${thClass} hidden 2xl:table-cell`}>{t("Submitted by")}</th>
                   {isAdmin ? <th className={`${thClass} text-right`}>{t("Actions")}</th> : null}
                 </tr>
               </thead>
               <tbody>
-                {records.map((record) => {
+                {rows.map((record) => {
                   const stage = workStage(record);
                   const overdue = isOverdue(record);
                   const days = daysUntilDue(record.due_on);
@@ -137,6 +209,11 @@ export default async function RecordsPage({ searchParams }: { searchParams: Sear
                           <SeverityBadge severity={record.severity as HazardSeverity | null} />
                         ) : null}
                       </span>
+                      <span className="mt-0.5 flex items-center gap-1.5 text-[11px] leading-4 text-faint md:hidden">
+                        <span className="truncate">{record.zone?.name ?? "-"}</span>
+                        <span aria-hidden="true">·</span>
+                        <span className="shrink-0">{formatDate(record.observed_date)}</span>
+                      </span>
                       {record.type === "hazard" && (stage === "assigned" || stage === "verify") ? (
                         <span className="mt-0.5 block truncate text-[11px] leading-4 text-faint">
                           {t("Assigned to {name}", {
@@ -156,8 +233,12 @@ export default async function RecordsPage({ searchParams }: { searchParams: Sear
                     <td className={tdClass}>
                       <TypePill type={record.type} />
                     </td>
-                    <td className={`${tdClass} text-muted`}>{record.zone?.name ?? "-"}</td>
-                    <td className={`${tdClass} whitespace-nowrap text-right tabular-nums text-muted`}>
+                    <td className={`${tdClass} hidden text-muted md:table-cell`}>
+                      {record.zone?.name ?? "-"}
+                    </td>
+                    <td
+                      className={`${tdClass} hidden whitespace-nowrap text-right tabular-nums text-muted md:table-cell`}
+                    >
                       {formatDate(record.observed_date)}
                     </td>
                     <td className={tdClass}>
@@ -191,6 +272,43 @@ export default async function RecordsPage({ searchParams }: { searchParams: Sear
               </tbody>
             </table>
           </div>
+
+          {pageCount > 1 ? (
+            <div className="flex items-center justify-between gap-3 border-t border-rule px-4 py-2">
+              <p className="num text-[12px] text-muted">
+                {first}–{last}
+                <span className="ml-1 font-sans text-[11px] text-faint">/ {total}</span>
+              </p>
+              <div className="flex items-center gap-1">
+                {page > 1 ? (
+                  <Link
+                    href={pageHref(page - 1)}
+                    aria-label={t("Previous page")}
+                    className={pagerLink}
+                  >
+                    <ChevronLeft className="h-3.5 w-3.5" strokeWidth={2} />
+                  </Link>
+                ) : (
+                  <span className={pagerOff} aria-hidden="true">
+                    <ChevronLeft className="h-3.5 w-3.5" strokeWidth={2} />
+                  </span>
+                )}
+                {page < pageCount ? (
+                  <Link
+                    href={pageHref(page + 1)}
+                    aria-label={t("Next page")}
+                    className={pagerLink}
+                  >
+                    <ChevronRight className="h-3.5 w-3.5" strokeWidth={2} />
+                  </Link>
+                ) : (
+                  <span className={pagerOff} aria-hidden="true">
+                    <ChevronRight className="h-3.5 w-3.5" strokeWidth={2} />
+                  </span>
+                )}
+              </div>
+            </div>
+          ) : null}
         </div>
       )}
 
