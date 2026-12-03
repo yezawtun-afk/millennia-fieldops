@@ -290,7 +290,7 @@ export function RecordsFilters({ zones }: { zones: Zone[] }) {
               <div
                 role="dialog"
                 aria-label={t("Filters")}
-                className="absolute right-0 z-40 mt-1.5 w-[min(420px,calc(100vw-2rem))] rounded-card border border-line bg-sheet p-3 shadow-[0_18px_48px_rgb(20_24_27_/_0.16)]"
+                className="absolute left-0 z-40 mt-1.5 max-h-[calc(100vh-12rem)] w-[min(420px,calc(100vw-2rem))] overflow-y-auto rounded-card border border-line bg-sheet p-3 shadow-[0_18px_48px_rgb(20_24_27_/_0.16)] lg:left-auto lg:right-0"
               >
                 <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                   <label className="block">

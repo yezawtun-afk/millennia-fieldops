@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { getProfile } from "@/lib/supabase/server";
-import { RECORD_PAGE_SIZE, getZones, queryRecordList } from "@/lib/data";
+import { RECORD_PAGE_SIZE, getZones, queryRecordList, type RecordListRow } from "@/lib/data";
 import { EmptyState, PageHeader, btnPrimary, btnSecondary, tdClass, thClass } from "@/components/ui";
 import { SeverityBadge, StatusBadge, TypePill, WorkPill } from "@/components/Pills";
 import {
@@ -16,7 +16,7 @@ import {
 import { RecordsFilters } from "@/components/RecordsFilters";
 import { ExportButtons } from "@/components/ExportButtons";
 import { DeleteRecordButton } from "@/components/DeleteRecordButton";
-import { getT } from "@/i18n/server";
+import { getT, type ServerTranslate } from "@/i18n/server";
 import type { HazardSeverity } from "@/lib/types";
 
 type SearchParams = Promise<{
@@ -168,18 +168,18 @@ export default async function RecordsPage({ searchParams }: { searchParams: Sear
         )
       ) : (
         <div className="overflow-hidden rounded-card border border-line bg-sheet">
-          <div className="overflow-x-auto">
+          <RecordCards rows={rows} t={t} isAdmin={isAdmin} />
+          <div className="hidden overflow-x-auto md:block">
             <table className="min-w-full">
               <thead>
                 <tr className="border-b border-rule">
                   <th className={thClass}>{t("Record")}</th>
                   <th className={thClass}>{t("Type")}</th>
-                  {/* Zone and the observed date fold into the record cell on a
-                      phone, where four columns would force a sideways scroll. */}
-                  <th className={`${thClass} hidden md:table-cell`}>{t("Zone")}</th>
-                  <th className={`${thClass} hidden text-right md:table-cell`}>
-                    {t("Observed")}
-                  </th>
+                  {/* Zone folds under the title until xl: with six columns the
+                      table would otherwise scroll sideways inside its own box
+                      on a tablet. */}
+                  <th className={`${thClass} hidden xl:table-cell`}>{t("Zone")}</th>
+                  <th className={`${thClass} text-right`}>{t("Observed")}</th>
                   <th className={thClass}>{t("Status")}</th>
                   <th className={`${thClass} hidden 2xl:table-cell`}>{t("Submitted by")}</th>
                   {isAdmin ? <th className={`${thClass} text-right`}>{t("Actions")}</th> : null}
@@ -209,10 +209,8 @@ export default async function RecordsPage({ searchParams }: { searchParams: Sear
                           <SeverityBadge severity={record.severity as HazardSeverity | null} />
                         ) : null}
                       </span>
-                      <span className="mt-0.5 flex items-center gap-1.5 text-[11px] leading-4 text-faint md:hidden">
-                        <span className="truncate">{record.zone?.name ?? "-"}</span>
-                        <span aria-hidden="true">·</span>
-                        <span className="shrink-0">{formatDate(record.observed_date)}</span>
+                      <span className="mt-0.5 block truncate text-[11px] leading-4 text-faint xl:hidden">
+                        {record.zone?.name ?? "-"}
                       </span>
                       {record.type === "hazard" && (stage === "assigned" || stage === "verify") ? (
                         <span className="mt-0.5 block truncate text-[11px] leading-4 text-faint">
@@ -233,11 +231,11 @@ export default async function RecordsPage({ searchParams }: { searchParams: Sear
                     <td className={tdClass}>
                       <TypePill type={record.type} />
                     </td>
-                    <td className={`${tdClass} hidden text-muted md:table-cell`}>
+                    <td className={`${tdClass} hidden text-muted xl:table-cell`}>
                       {record.zone?.name ?? "-"}
                     </td>
                     <td
-                      className={`${tdClass} hidden whitespace-nowrap text-right tabular-nums text-muted md:table-cell`}
+                      className={`${tdClass} whitespace-nowrap text-right tabular-nums text-muted`}
                     >
                       {formatDate(record.observed_date)}
                     </td>
@@ -328,5 +326,91 @@ export default async function RecordsPage({ searchParams }: { searchParams: Sear
         </p>
       ) : null}
     </div>
+  );
+}
+
+// Phone: one card per record. Even with Zone and Observed folded away, the
+// remaining four columns still wanted more width than a phone has, so the
+// table turns into a list below md.
+function RecordCards({
+  rows,
+  t,
+  isAdmin,
+}: {
+  rows: RecordListRow[];
+  t: ServerTranslate;
+  isAdmin: boolean;
+}) {
+  return (
+    <ul className="divide-y divide-rule md:hidden">
+      {rows.map((record) => {
+        const stage = workStage(record);
+        const overdue = isOverdue(record);
+
+        return (
+          <li key={record.id} className="px-4 py-3">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0 flex-1">
+                <Link
+                  href={`/records/${record.id}`}
+                  className="block text-[14px] font-medium leading-5 text-ink hover:text-accent"
+                >
+                  {record.title}
+                </Link>
+                <span className="mt-0.5 flex items-center gap-2 text-[12px] text-muted">
+                  <span className="truncate">{recordSubtitle(record)}</span>
+                  {record.type === "hazard" ? (
+                    <SeverityBadge severity={record.severity as HazardSeverity | null} />
+                  ) : null}
+                </span>
+                <span className="mt-0.5 flex items-center gap-1.5 text-[11px] leading-4 text-faint">
+                  <span className="truncate">{record.zone?.name ?? "-"}</span>
+                  <span aria-hidden="true">·</span>
+                  <span className="shrink-0 tabular-nums">
+                    {formatDate(record.observed_date)}
+                  </span>
+                </span>
+              </div>
+              {isAdmin ? (
+                <DeleteRecordButton
+                  compact
+                  recordId={record.id}
+                  title={record.title}
+                  photos={[
+                    ...(record.photos ?? []),
+                    ...(record.completion_photos ?? []),
+                    ...(record.previous_attempts ?? []).flatMap((attempt) => attempt.photos ?? []),
+                  ]}
+                />
+              ) : null}
+            </div>
+
+            <div className="mt-2 flex flex-wrap items-center gap-1.5">
+              <TypePill type={record.type} />
+              <StatusBadge status={record.status} />
+              <WorkPill stage={stage} />
+            </div>
+
+            {record.type === "hazard" && (stage === "assigned" || stage === "verify") ? (
+              <p className="mt-1.5 text-[11px] leading-4 text-faint">
+                {t("Assigned to {name}", {
+                  name: record.assignee?.full_name ?? t("a field worker"),
+                })}
+                {stage === "assigned" && record.due_on ? (
+                  <span className={overdue ? " text-negative-ink" : ""}>
+                    {" · "}
+                    {overdue
+                      ? t("{count}d overdue", {
+                          count: Math.abs(daysUntilDue(record.due_on) ?? 0),
+                        })
+                      : t("Due {date}", { date: formatDueDate(record.due_on) })}
+                  </span>
+                ) : null}
+              </p>
+            ) : null}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
