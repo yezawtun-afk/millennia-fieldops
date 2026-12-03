@@ -316,17 +316,18 @@ export async function getProfileNames(ids: string[]): Promise<Record<string, str
 
 // Only an active, approved field worker can be handed remediation work: the
 // database function enforces the same rule, so the picker and the rule agree.
-export async function getFieldWorkers(): Promise<Profile[]> {
+// The pickers and the work card print a name and nothing else.
+export async function getFieldWorkers(): Promise<Pick<Profile, "id" | "full_name">[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("profiles")
-    .select("*")
+    .select("id, full_name")
     .eq("role", "field_worker")
     .eq("is_active", true)
     .eq("status", "approved")
     .order("full_name");
   if (error) throw new Error(error.message);
-  return (data as Profile[]) ?? [];
+  return (data as Pick<Profile, "id" | "full_name">[]) ?? [];
 }
 
 // The supervisor's repair queue: finished work waiting for a decision, oldest
@@ -544,11 +545,38 @@ const TASK_SELECT = `
   closer:profiles!tasks_closed_by_fkey ( id, full_name )
 `;
 
-export async function getTasks(): Promise<FieldTask[]> {
+// The board prints a title, a note, a type, a zone, a name, a due date and a
+// stage. The full row also carries completion notes, the attempt log and three
+// more profile joins that the board never draws.
+const TASK_LIST_SELECT = `
+  id, title, notes, type, zone_id, assigned_to, due_on,
+  completed_at, closed_at, created_at,
+  zone:zones ( id, name ),
+  assignee:profiles!tasks_assigned_to_fkey ( id, full_name )
+`;
+
+export type TaskListRow = Pick<
+  FieldTask,
+  | "id"
+  | "title"
+  | "notes"
+  | "type"
+  | "zone_id"
+  | "assigned_to"
+  | "due_on"
+  | "completed_at"
+  | "closed_at"
+  | "created_at"
+> & {
+  zone?: { id: string; name: string } | null;
+  assignee?: { id: string; full_name: string } | null;
+};
+
+export async function getTasks(): Promise<TaskListRow[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("tasks")
-    .select(TASK_SELECT)
+    .select(TASK_LIST_SELECT)
     .order("created_at", { ascending: false });
   if (error) {
     // A project that has not run 16_tasks.sql yet has no table. Show an empty
@@ -556,7 +584,7 @@ export async function getTasks(): Promise<FieldTask[]> {
     if (error.code === "PGRST205" || error.code === "42P01") return [];
     throw new Error(error.message);
   }
-  return (data as unknown as FieldTask[]) ?? [];
+  return (data as unknown as TaskListRow[]) ?? [];
 }
 
 export async function getTask(id: string): Promise<FieldTask | null> {
