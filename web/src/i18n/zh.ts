@@ -570,6 +570,9 @@ export const zh: Record<string, string> = {
   "Edit a field worker's name or phone number. An administrator handles roles, approvals and passwords.":
     "编辑外勤人员的姓名或手机号码。角色、批准和密码由管理员处理。",
   "Account details updated.": "账号资料已更新。",
+  "Role updated.": "角色已更新。",
+  "Account settings updated.": "账号设置已更新。",
+  "You cannot change your own role": "不能更改自己的角色",
   "Edit account details": "编辑账号资料",
   "Edit {name}": "编辑 {name}",
   "Reset password (optional)": "重置密码（可选）",

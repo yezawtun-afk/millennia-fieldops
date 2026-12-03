@@ -604,6 +604,9 @@ export const ms: Record<string, string> = {
   "Edit a field worker's name or phone number. An administrator handles roles, approvals and passwords.":
     "Edit nama atau nombor telefon petugas lapangan. Pentadbir menguruskan peranan, kelulusan dan kata laluan.",
   "Account details updated.": "Butiran akaun dikemas kini.",
+  "Role updated.": "Peranan dikemas kini.",
+  "Account settings updated.": "Tetapan akaun dikemas kini.",
+  "You cannot change your own role": "Anda tidak boleh menukar peranan sendiri",
   "Edit account details": "Edit butiran akaun",
   "Edit {name}": "Edit {name}",
   "Reset password (optional)": "Set semula kata laluan (pilihan)",

@@ -63,6 +63,7 @@ export function UsersManager({
     const supabase = createClient();
     const { error } = await supabase.from("profiles").update({ role }).eq("id", user.id);
     if (error) return setMessage({ kind: "error", text: error.message });
+    setMessage({ kind: "ok", text: t("Role updated.") });
     startTransition(() => router.refresh());
   }
 
@@ -73,6 +74,7 @@ export function UsersManager({
       .update({ is_active: !user.is_active })
       .eq("id", user.id);
     if (error) return setMessage({ kind: "error", text: error.message });
+    setMessage({ kind: "ok", text: t("Account settings updated.") });
     startTransition(() => router.refresh());
   }
 
@@ -168,6 +170,209 @@ export function UsersManager({
     setMessage({ kind: "ok", text: t("Account details updated.") });
     setEditingId(null);
     router.refresh();
+  }
+
+  // ---- Row pieces ----------------------------------------------------------
+  // The table and the phone cards draw the same status, role control, actions
+  // and edit form, so these return them once and both layouts stay in step.
+
+  function statusPill(user: Profile) {
+    const status = accountStatus(user);
+    if (status === "pending") {
+      return (
+        <span className="inline-flex items-center rounded-full bg-warning-soft px-2 py-0.5 text-[11px] font-medium text-warning-ink">
+          {t("Waiting approval")}
+        </span>
+      );
+    }
+    if (status === "declined") {
+      return (
+        <span className="inline-flex items-center rounded-full bg-negative-soft px-2 py-0.5 text-[11px] font-medium text-negative-ink">
+          {t("Declined")}
+        </span>
+      );
+    }
+    return (
+      <span
+        className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ${
+          user.is_active
+            ? "bg-positive-soft text-positive-ink"
+            : "bg-negative-soft text-negative-ink"
+        }`}
+      >
+        {user.is_active ? t("Active") : t("Deactivated")}
+      </span>
+    );
+  }
+
+  function roleControl(user: Profile) {
+    if (!isAdmin) {
+      return <span className="text-[12px] text-ink">{t(ROLE_LABELS[user.role])}</span>;
+    }
+    const isSelf = user.id === currentUserId;
+    return (
+      <select
+        value={user.role}
+        disabled={isSelf || pending}
+        onChange={(event) => changeRole(user, event.target.value as UserRole)}
+        aria-label={`${t("Role")}: ${user.full_name}`}
+        title={isSelf ? t("You cannot change your own role") : undefined}
+        className="h-8 rounded-control border border-control bg-sheet px-2 text-[12px] text-ink focus:border-accent focus:outline-none disabled:opacity-60"
+      >
+        {ROLES.map((role) => (
+          <option key={role} value={role}>
+            {t(ROLE_LABELS[role])}
+          </option>
+        ))}
+      </select>
+    );
+  }
+
+  function actionButtons(user: Profile) {
+    const isSelf = user.id === currentUserId;
+    const status = accountStatus(user);
+    const editing = editingId === user.id;
+
+    return (
+      <div className="inline-flex flex-wrap items-center gap-1.5 md:flex-nowrap">
+        <button
+          type="button"
+          onClick={() => (editing ? setEditingId(null) : startEdit(user))}
+          title={t("Edit account details")}
+          aria-label={t("Edit {name}", { name: user.full_name })}
+          className="inline-flex h-8 w-8 items-center justify-center rounded-control border border-control text-muted transition-colors hover:border-accent hover:text-accent"
+        >
+          <Pencil className="h-3.5 w-3.5" strokeWidth={1.8} />
+        </button>
+        {isAdmin ? (
+          <>
+            {status === "pending" ? (
+              <>
+                <button
+                  type="button"
+                  disabled={pending}
+                  onClick={() => decide(user, "approved")}
+                  className="h-8 rounded-control border border-control px-2.5 text-[12px] font-medium text-ink transition-colors hover:border-accent hover:text-accent disabled:opacity-50"
+                >
+                  {t("Approve")}
+                </button>
+                <button
+                  type="button"
+                  disabled={pending}
+                  onClick={() => decide(user, "declined")}
+                  className="h-8 rounded-control border border-control px-2.5 text-[12px] font-medium text-ink transition-colors hover:border-negative hover:text-negative disabled:opacity-50"
+                >
+                  {t("Decline")}
+                </button>
+              </>
+            ) : status === "declined" ? (
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() => decide(user, "approved")}
+                className="h-8 rounded-control border border-control px-2.5 text-[12px] font-medium text-ink transition-colors hover:border-accent hover:text-accent disabled:opacity-50"
+              >
+                {t("Approve")}
+              </button>
+            ) : (
+              <button
+                type="button"
+                disabled={isSelf || pending}
+                onClick={() => toggleActive(user)}
+                className="h-8 rounded-control border border-control px-2.5 text-[12px] font-medium text-ink transition-colors hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {user.is_active ? t("Deactivate") : t("Reactivate")}
+              </button>
+            )}
+            <button
+              type="button"
+              disabled={isSelf || pending}
+              onClick={() => remove(user)}
+              title={
+                isSelf ? t("You cannot delete your own account") : t("Delete this account")
+              }
+              aria-label={t("Delete {name}", { name: user.full_name })}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-control border border-control text-muted transition-colors hover:border-negative hover:text-negative disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <Trash2 className="h-3.5 w-3.5" strokeWidth={1.8} />
+            </button>
+          </>
+        ) : null}
+      </div>
+    );
+  }
+
+  function accountEditForm() {
+    return (
+      <form onSubmit={saveEdit} className="space-y-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <Field label={t("Full name")}>
+            <input
+              required
+              value={editForm.full_name}
+              onChange={(event) =>
+                setEditForm({ ...editForm, full_name: event.target.value })
+              }
+              className={inputClass}
+            />
+          </Field>
+          <Field label={t("Phone number")}>
+            <input
+              type="tel"
+              required
+              value={editForm.phone}
+              onChange={(event) => setEditForm({ ...editForm, phone: event.target.value })}
+              placeholder="012-345 6789"
+              className={inputClass}
+            />
+          </Field>
+        </div>
+
+        {isAdmin ? (
+          <Field label={t("Reset password (optional)")}>
+            <span className="relative block">
+              <input
+                type={showEditPassword ? "text" : "password"}
+                minLength={8}
+                value={editForm.password}
+                onChange={(event) =>
+                  setEditForm({ ...editForm, password: event.target.value })
+                }
+                className={inputClass}
+                style={{ paddingRight: 40 }}
+              />
+              <span className="absolute right-0.5 top-1/2 -translate-y-1/2">
+                <PasswordEye
+                  visible={showEditPassword}
+                  onToggle={() => setShowEditPassword((on) => !on)}
+                />
+              </span>
+            </span>
+            <span className="mt-1 block text-[11px] font-normal text-faint">
+              {t("Leave blank to keep the current password.")}
+            </span>
+          </Field>
+        ) : null}
+
+        <div className="flex items-center gap-2">
+          <button
+            type="submit"
+            disabled={savingEdit}
+            className="inline-flex h-8 items-center rounded-control bg-primary px-3 text-[12px] font-medium text-sheet transition-colors hover:bg-primary-hover disabled:opacity-50"
+          >
+            {savingEdit ? t("Saving") : t("Save changes")}
+          </button>
+          <button
+            type="button"
+            disabled={savingEdit}
+            onClick={() => setEditingId(null)}
+            className="h-8 rounded-control border border-control px-3 text-[12px] font-medium text-ink transition-colors hover:border-accent hover:text-accent disabled:opacity-50"
+          >
+            {t("Cancel")}
+          </button>
+        </div>
+      </form>
+    );
   }
 
   return (
@@ -278,12 +483,12 @@ export function UsersManager({
       <div
         className={
           isAdmin
-            ? "grid grid-cols-1 gap-4 lg:grid-cols-[380px_minmax(0,1fr)]"
+            ? "grid grid-cols-1 gap-4 2xl:grid-cols-[380px_minmax(0,1fr)]"
             : "grid grid-cols-1 gap-4"
         }
       >
         {isAdmin ? (
-        <Card className="h-fit p-4">
+        <Card className="order-2 h-fit p-4 2xl:order-1">
           <h2 className="text-[14px] font-semibold text-ink">{t("Create an account")}</h2>
           <p className="mt-0.5 text-[12px] text-muted">
             {t(
@@ -358,7 +563,7 @@ export function UsersManager({
         </Card>
         ) : null}
 
-        <Card className="h-fit overflow-hidden">
+        <Card className="order-1 h-fit overflow-hidden 2xl:order-2">
           <div className="flex items-center justify-between border-b border-rule px-4 py-3">
             <h2 className="text-[14px] font-semibold text-ink">{t("Accounts")}</h2>
             <span className="text-[12px] text-muted">
@@ -366,7 +571,45 @@ export function UsersManager({
             </span>
           </div>
 
-          <div className="overflow-x-auto">
+          {/* Phone: one card per person. A four-column table with a role select
+              and up to four controls cannot fit, so it folds here. */}
+          <ul className="divide-y divide-rule md:hidden">
+            {initialUsers.map((user) => {
+              const editing = editingId === user.id;
+              return (
+                <li key={user.id} className="px-4 py-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[14px] font-medium leading-5 text-ink">
+                        {user.full_name}
+                        {user.id === currentUserId ? (
+                          <span className="ml-1.5 text-[12px] font-normal text-muted">
+                            {t("you")}
+                          </span>
+                        ) : null}
+                      </p>
+                      <p className="mt-0.5 truncate text-[12px] text-muted">
+                        {user.phone ?? t("No phone")}
+                        {visibleEmail(user.email) ? ` · ${visibleEmail(user.email)}` : ""}
+                      </p>
+                    </div>
+                    {statusPill(user)}
+                  </div>
+
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    {roleControl(user)}
+                    <div className="ml-auto">{actionButtons(user)}</div>
+                  </div>
+
+                  {editing ? (
+                    <div className="mt-3 border-t border-rule pt-3">{accountEditForm()}</div>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+
+          <div className="hidden overflow-x-auto md:block">
             <table className="min-w-full">
               <thead>
                 <tr className="border-b border-rule">
@@ -379,7 +622,6 @@ export function UsersManager({
               <tbody>
                 {initialUsers.map((user) => {
                   const isSelf = user.id === currentUserId;
-                  const status = accountStatus(user);
                   const editing = editingId === user.id;
                   return (
                     <Fragment key={user.id}>
@@ -394,189 +636,16 @@ export function UsersManager({
                             {visibleEmail(user.email) ? ` · ${visibleEmail(user.email)}` : ""}
                           </span>
                         </td>
-                        <td className={tdClass}>
-                          {isAdmin ? (
-                            <select
-                              value={user.role}
-                              disabled={isSelf}
-                              onChange={(event) => changeRole(user, event.target.value as UserRole)}
-                              aria-label={`${t("Role")}: ${user.full_name}`}
-                              className="h-8 rounded-control border border-control bg-sheet px-2 text-[12px] text-ink focus:border-accent focus:outline-none disabled:opacity-60"
-                            >
-                              {ROLES.map((role) => (
-                                <option key={role} value={role}>
-                                  {t(ROLE_LABELS[role])}
-                                </option>
-                              ))}
-                            </select>
-                          ) : (
-                            <span className="text-[12px] text-ink">{t(ROLE_LABELS[user.role])}</span>
-                          )}
-                        </td>
-                        <td className={tdClass}>
-                          {status === "pending" ? (
-                            <span className="inline-flex items-center rounded-full bg-warning-soft px-2 py-0.5 text-[11px] font-medium text-warning-ink">
-                              {t("Waiting approval")}
-                            </span>
-                          ) : status === "declined" ? (
-                            <span className="inline-flex items-center rounded-full bg-negative-soft px-2 py-0.5 text-[11px] font-medium text-negative-ink">
-                              {t("Declined")}
-                            </span>
-                          ) : (
-                            <span
-                              className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ${
-                                user.is_active
-                                  ? "bg-positive-soft text-positive-ink"
-                                  : "bg-negative-soft text-negative-ink"
-                              }`}
-                            >
-                              {user.is_active ? t("Active") : t("Deactivated")}
-                            </span>
-                          )}
-                        </td>
+                        <td className={tdClass}>{roleControl(user)}</td>
+                        <td className={tdClass}>{statusPill(user)}</td>
                         <td className={`${tdClass} text-right`}>
-                          <div className="inline-flex items-center gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => (editing ? setEditingId(null) : startEdit(user))}
-                              title={t("Edit account details")}
-                              aria-label={t("Edit {name}", { name: user.full_name })}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-control border border-control text-muted transition-colors hover:border-accent hover:text-accent"
-                            >
-                              <Pencil className="h-3.5 w-3.5" strokeWidth={1.8} />
-                            </button>
-                            {isAdmin ? (
-                              <>
-                                {status === "pending" ? (
-                                  <>
-                                    <button
-                                      type="button"
-                                      disabled={pending}
-                                      onClick={() => decide(user, "approved")}
-                                      className="h-8 rounded-control border border-control px-2.5 text-[12px] font-medium text-ink transition-colors hover:border-accent hover:text-accent disabled:opacity-50"
-                                    >
-                                      {t("Approve")}
-                                    </button>
-                                    <button
-                                      type="button"
-                                      disabled={pending}
-                                      onClick={() => decide(user, "declined")}
-                                      className="h-8 rounded-control border border-control px-2.5 text-[12px] font-medium text-ink transition-colors hover:border-negative hover:text-negative disabled:opacity-50"
-                                    >
-                                      {t("Decline")}
-                                    </button>
-                                  </>
-                                ) : status === "declined" ? (
-                                  <button
-                                    type="button"
-                                    disabled={pending}
-                                    onClick={() => decide(user, "approved")}
-                                    className="h-8 rounded-control border border-control px-2.5 text-[12px] font-medium text-ink transition-colors hover:border-accent hover:text-accent disabled:opacity-50"
-                                  >
-                                    {t("Approve")}
-                                  </button>
-                                ) : (
-                                  <button
-                                    type="button"
-                                    disabled={isSelf}
-                                    onClick={() => toggleActive(user)}
-                                    className="h-8 rounded-control border border-control px-2.5 text-[12px] font-medium text-ink transition-colors hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-50"
-                                  >
-                                    {user.is_active ? t("Deactivate") : t("Reactivate")}
-                                  </button>
-                                )}
-                                <button
-                                  type="button"
-                                  disabled={isSelf || pending}
-                                  onClick={() => remove(user)}
-                                  title={
-                                    isSelf
-                                      ? t("You cannot delete your own account")
-                                      : t("Delete this account")
-                                  }
-                                  aria-label={t("Delete {name}", { name: user.full_name })}
-                                  className="inline-flex h-8 w-8 items-center justify-center rounded-control border border-control text-muted transition-colors hover:border-negative hover:text-negative disabled:cursor-not-allowed disabled:opacity-40"
-                                >
-                                  <Trash2 className="h-3.5 w-3.5" strokeWidth={1.8} />
-                                </button>
-                              </>
-                            ) : null}
-                          </div>
+                          {actionButtons(user)}
                         </td>
                       </tr>
                       {editing ? (
                         <tr className="border-b border-rule bg-panel last:border-b-0">
                           <td colSpan={4} className="px-4 py-4">
-                            <form onSubmit={saveEdit} className="space-y-3">
-                              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                                <Field label={t("Full name")}>
-                                  <input
-                                    required
-                                    value={editForm.full_name}
-                                    onChange={(event) =>
-                                      setEditForm({ ...editForm, full_name: event.target.value })
-                                    }
-                                    className={inputClass}
-                                  />
-                                </Field>
-                                <Field label={t("Phone number")}>
-                                  <input
-                                    type="tel"
-                                    required
-                                    value={editForm.phone}
-                                    onChange={(event) =>
-                                      setEditForm({ ...editForm, phone: event.target.value })
-                                    }
-                                    placeholder="012-345 6789"
-                                    className={inputClass}
-                                  />
-                                </Field>
-                              </div>
-
-                              {isAdmin ? (
-                                <Field label={t("Reset password (optional)")}>
-                                  <span className="relative block">
-                                    <input
-                                      type={showEditPassword ? "text" : "password"}
-                                      minLength={8}
-                                      value={editForm.password}
-                                      onChange={(event) =>
-                                        setEditForm({ ...editForm, password: event.target.value })
-                                      }
-                                      className={inputClass}
-                                      style={{ paddingRight: 40 }}
-                                    />
-                                    <span className="absolute right-0.5 top-1/2 -translate-y-1/2">
-                                      <PasswordEye
-                                        visible={showEditPassword}
-                                        onToggle={() => setShowEditPassword((on) => !on)}
-                                      />
-                                    </span>
-                                  </span>
-                                  <span className="mt-1 block text-[11px] font-normal text-faint">
-                                    {t("Leave blank to keep the current password.")}
-                                  </span>
-                                </Field>
-                              ) : null}
-
-                              <div className="flex items-center gap-2">
-                                <button
-                                  type="submit"
-                                  disabled={savingEdit}
-                                  className="inline-flex h-8 items-center rounded-control bg-primary px-3 text-[12px] font-medium text-sheet transition-colors hover:bg-primary-hover disabled:opacity-50"
-                                >
-                                  {savingEdit ? t("Saving") : t("Save changes")}
-                                </button>
-                                <button
-                                  type="button"
-                                  disabled={savingEdit}
-                                  onClick={() => setEditingId(null)}
-                                  className="h-8 rounded-control border border-control px-3 text-[12px] font-medium text-ink transition-colors hover:border-accent hover:text-accent disabled:opacity-50"
-                                >
-                                  {t("Cancel")}
-                                </button>
-                              </div>
-                            </form>
+                            {accountEditForm()}
                           </td>
                         </tr>
                       ) : null}

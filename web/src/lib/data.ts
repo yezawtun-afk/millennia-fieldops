@@ -286,9 +286,15 @@ export async function getZones(): Promise<Zone[]> {
   return (data as Zone[]) ?? [];
 }
 
+// The account directory prints a name, a contact line, a role, a status and the
+// request dates. It never reads the decision note or the reviewer id, so the
+// page asks for the columns it draws instead of the whole profile.
 export async function getUsers(): Promise<Profile[]> {
   const supabase = await createClient();
-  const { data, error } = await supabase.from("profiles").select("*").order("created_at");
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("id, full_name, email, role, is_active, created_at, phone, status, requested_at")
+    .order("created_at");
   if (error) throw new Error(error.message);
   return (data as Profile[]) ?? [];
 }
