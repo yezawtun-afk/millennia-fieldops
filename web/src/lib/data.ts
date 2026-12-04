@@ -177,7 +177,7 @@ function applyRecordFilters<T>(query: T, filters: RecordFilters): T {
   return next as unknown as T;
 }
 
-// Builds the shared query used by the export files and the map.
+// Builds the shared query used by the export files.
 export async function queryRecords(filters: RecordFilters = {}): Promise<FieldRecord[]> {
   const supabase = await createClient();
   const query = applyRecordFilters(
@@ -190,6 +190,49 @@ export async function queryRecords(filters: RecordFilters = {}): Promise<FieldRe
   const { data, error } = await query;
   if (error) throw new Error(error.message);
   return (data as unknown as FieldRecord[]) ?? [];
+}
+
+// The site map draws a dot, a colour and a popup, then filters the dots in the
+// browser. It never opens a photo, a repair attempt or a review trail, so the
+// full RECORD_SELECT (notes, every photo path, four profile joins) is payload
+// the map throws away on every ten-second refresh.
+const MAP_SELECT = `
+  id, type, title, status, severity, zone_id, observed_date,
+  completed_at, closed_at, latitude, longitude,
+  species_name, hazard_type, reading_type, notes,
+  zone:zones ( id, name )
+`;
+
+export type MapRecord = Pick<
+  FieldRecord,
+  | "id"
+  | "type"
+  | "title"
+  | "status"
+  | "severity"
+  | "zone_id"
+  | "observed_date"
+  | "completed_at"
+  | "closed_at"
+  | "latitude"
+  | "longitude"
+  | "species_name"
+  | "hazard_type"
+  | "reading_type"
+  | "notes"
+> & {
+  zone?: { id: string; name: string } | null;
+};
+
+export async function queryMapRecords(filters: RecordFilters = {}): Promise<MapRecord[]> {
+  const supabase = await createClient();
+  const query = applyRecordFilters(supabase.from("records").select(MAP_SELECT), filters)
+    .order("created_at", { ascending: false })
+    .limit(1000);
+
+  const { data, error } = await query;
+  if (error) throw new Error(error.message);
+  return (data as unknown as MapRecord[]) ?? [];
 }
 
 // One page of the records table, plus the exact total behind the pager. The

@@ -1,4 +1,4 @@
-import { getZones, queryRecords } from "@/lib/data";
+import { getZones, queryMapRecords } from "@/lib/data";
 import { getProfile } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/ui";
 import { MapExplorer } from "@/components/MapExplorer";
@@ -8,7 +8,7 @@ import type { MapMarker } from "@/components/MapView";
 
 export default async function MapPage() {
   const t = await getT();
-  const [records, zones, profile] = await Promise.all([queryRecords(), getZones(), getProfile()]);
+  const [records, zones, profile] = await Promise.all([queryMapRecords(), getZones(), getProfile()]);
 
   const markers: MapMarker[] = records
     .filter((r) => r.latitude != null && r.longitude != null)
