@@ -627,6 +627,9 @@ export const ms: Record<string, string> = {
   Apply: "Guna",
   Clear: "Kosongkan",
   "Nothing recorded yet": "Belum ada yang direkodkan",
+  "No activity for this filter": "Tiada aktiviti untuk penapis ini",
+  "Try another activity type, or clear the filter to see everything.":
+    "Cuba jenis aktiviti lain, atau kosongkan penapis untuk melihat semuanya.",
   "Submit a record from the mobile app or change an account, and it will appear here.":
     "Hantar rekod dari aplikasi mudah alih atau ubah akaun, dan ia akan muncul di sini.",
   When: "Bila",
@@ -705,6 +708,9 @@ export const ms: Record<string, string> = {
   "After photo {number}": "Foto selepas {number}",
   "the field worker": "petugas lapangan",
   "Job completed": "Kerja selesai",
+  "Remediation assigned": "Kerja pembaikan ditugaskan",
+  "Fix verified and closed": "Pembaikan disahkan dan ditutup",
+  "Job sent back": "Kerja dipulangkan",
 
   // Overview redesign: the health score, the charts and the review dialog.
   Close: "Tutup",

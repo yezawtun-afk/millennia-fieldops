@@ -53,7 +53,10 @@ export default async function AuditPage({ searchParams }: { searchParams: Search
       ) : (
         <>
           <form method="get" className="mb-3 flex flex-wrap items-center gap-2">
-            <label htmlFor="action" className="text-[13px] text-muted">
+            <label
+              htmlFor="action"
+              className="sr-only text-[13px] text-muted sm:not-sr-only"
+            >
               {t("Show")}
             </label>
             <select
@@ -83,12 +86,19 @@ export default async function AuditPage({ searchParams }: { searchParams: Search
           </form>
 
           {rows.length === 0 ? (
-            <EmptyState
-              title={t("Nothing recorded yet")}
-              hint={t(
-                "Submit a record from the mobile app or change an account, and it will appear here."
-              )}
-            />
+            action ? (
+              <EmptyState
+                title={t("No activity for this filter")}
+                hint={t("Try another activity type, or clear the filter to see everything.")}
+              />
+            ) : (
+              <EmptyState
+                title={t("Nothing recorded yet")}
+                hint={t(
+                  "Submit a record from the mobile app or change an account, and it will appear here."
+                )}
+              />
+            )
           ) : (
             <div className="overflow-hidden rounded-card border border-line">
               {/* Phone: one card per entry. The long summary and the actor are

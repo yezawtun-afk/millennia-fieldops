@@ -591,6 +591,9 @@ export const zh: Record<string, string> = {
   Apply: "应用",
   Clear: "清除",
   "Nothing recorded yet": "暂无记录",
+  "No activity for this filter": "此筛选条件下没有活动",
+  "Try another activity type, or clear the filter to see everything.":
+    "请尝试其他活动类型，或清除筛选以查看全部内容。",
   "Submit a record from the mobile app or change an account, and it will appear here.":
     "从手机应用提交记录或更改账号后，就会显示在这里。",
   When: "时间",
@@ -668,6 +671,9 @@ export const zh: Record<string, string> = {
   "After photo {number}": "完成后照片 {number}",
   "the field worker": "外勤人员",
   "Job completed": "工作已完成",
+  "Remediation assigned": "已指派整改",
+  "Fix verified and closed": "修复已验证并关闭",
+  "Job sent back": "工作已退回",
 
   // Overview redesign: the health score, the charts and the review dialog.
   Close: "关闭",
