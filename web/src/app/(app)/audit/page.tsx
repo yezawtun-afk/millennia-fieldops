@@ -90,42 +90,70 @@ export default async function AuditPage({ searchParams }: { searchParams: Search
               )}
             />
           ) : (
-            <div className="overflow-x-auto rounded-card border border-line">
-              <table className="w-full border-collapse">
-                <thead className="border-b border-rule bg-panel/60">
-                  <tr>
-                    <th className={thClass}>{t("When")}</th>
-                    <th className={thClass}>{t("Who")}</th>
-                    <th className={thClass}>{t("Activity")}</th>
-                    <th className={thClass}>{t("Details")}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((row) => {
-                    const tone = auditTone(row.action);
-                    return (
+            <div className="overflow-hidden rounded-card border border-line">
+              {/* Phone: one card per entry. The long summary and the actor are
+                  easier to read stacked than in four squeezed columns. */}
+              <ul className="divide-y divide-rule md:hidden">
+                {rows.map((row) => (
+                  <li key={row.id} className="px-4 py-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <ActionPill
+                        action={row.action}
+                        label={t(auditActionLabel(row.action))}
+                      />
+                      <span className="text-[11px] tabular-nums text-faint">
+                        {formatDateTime(row.created_at)}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-[12px] text-muted">{row.actor_name}</p>
+                    <p className="mt-0.5 text-[13px] leading-relaxed text-ink">{row.summary}</p>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="hidden overflow-x-auto md:block">
+                <table className="w-full border-collapse">
+                  <thead className="border-b border-rule bg-panel/60">
+                    <tr>
+                      <th className={thClass}>{t("When")}</th>
+                      <th className={thClass}>{t("Who")}</th>
+                      <th className={thClass}>{t("Activity")}</th>
+                      <th className={thClass}>{t("Details")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rows.map((row) => (
                       <tr key={row.id} className="border-b border-rule last:border-0">
                         <td className={`${tdClass} whitespace-nowrap text-[13px] text-muted`}>
                           {formatDateTime(row.created_at)}
                         </td>
                         <td className={`${tdClass} whitespace-nowrap`}>{row.actor_name}</td>
                         <td className={tdClass}>
-                          <span
-                            className={`inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium leading-5 ${TONE_STYLES[tone]}`}
-                          >
-                            {t(auditActionLabel(row.action))}
-                          </span>
+                          <ActionPill
+                            action={row.action}
+                            label={t(auditActionLabel(row.action))}
+                          />
                         </td>
                         <td className={`${tdClass} text-[13px] text-muted`}>{row.summary}</td>
                       </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
         </>
       )}
     </div>
+  );
+}
+
+function ActionPill({ action, label }: { action: string; label: string }) {
+  return (
+    <span
+      className={`inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium leading-5 ${TONE_STYLES[auditTone(action)]}`}
+    >
+      {label}
+    </span>
   );
 }

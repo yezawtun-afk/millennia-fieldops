@@ -554,15 +554,23 @@ export interface AuditQuery {
   limit?: number;
 }
 
+// The log draws a time, a name, an action pill and a summary. The `details`
+// JSON and the entity ids can be large and are never rendered, so the page does
+// not pay for them.
+export type AuditListRow = Pick<
+  AuditLog,
+  "id" | "actor_name" | "action" | "summary" | "created_at"
+>;
+
 // Newest first. Returns a setup flag instead of throwing when the audit table
 // has not been created yet, so the page can explain what to run.
 export async function getAuditLogs(
   options: AuditQuery = {}
-): Promise<{ rows: AuditLog[]; missingTable: boolean }> {
+): Promise<{ rows: AuditListRow[]; missingTable: boolean }> {
   const supabase = await createClient();
   let query = supabase
     .from("audit_logs")
-    .select("id, actor_id, actor_name, action, entity, entity_id, summary, details, created_at")
+    .select("id, actor_name, action, summary, created_at")
     .order("created_at", { ascending: false })
     .limit(options.limit ?? 200);
 
@@ -576,7 +584,7 @@ export async function getAuditLogs(
     }
     throw new Error(error.message);
   }
-  return { rows: (data as unknown as AuditLog[]) ?? [], missingTable: false };
+  return { rows: (data as unknown as AuditListRow[]) ?? [], missingTable: false };
 }
 
 // ---------------------------------------------------------------------------
