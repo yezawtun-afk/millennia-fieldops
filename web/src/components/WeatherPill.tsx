@@ -45,10 +45,11 @@ export function WeatherPill({ weather }: { weather: SiteWeather | null }) {
           })
       : t("{temp}°C · Rain unlikely", { temp: weather.tempC });
 
-  // Between md and xl the header is busy, so only the two numbers that change a
+  // Between lg and xl the header is busy, so only the two numbers that change a
   // decision stay; the full sentence returns on wide screens. The percentage is
   // dropped when there is nothing to plan around - "5%" beside a sun reads as a
-  // warning about nothing.
+  // warning about nothing. Below lg the pill steps out entirely: at that width
+  // the search box and the live signal are the two things worth the room.
   const compact =
     weather.rainChance >= 20
       ? `${weather.tempC}°C · ${weather.rainChance}%`
@@ -61,7 +62,7 @@ export function WeatherPill({ weather }: { weather: SiteWeather | null }) {
 
   return (
     <span
-      className="hidden shrink-0 items-center gap-1.5 rounded-full border border-line bg-sheet py-1 pl-2 pr-2.5 md:inline-flex"
+      className="hidden shrink-0 items-center gap-1.5 rounded-full border border-line bg-sheet py-1 pl-2 pr-2.5 lg:inline-flex"
       title={label}
     >
       <Icon

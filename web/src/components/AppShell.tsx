@@ -278,7 +278,9 @@ export function AppShell({
           <span className="truncate text-[13px] font-medium text-ink lg:hidden">
             {pageTitle(t, pathname)}
           </span>
-          <span className="hidden min-w-0 items-center gap-2 text-[12px] text-muted lg:flex">
+          {/* The sidebar already names the scope from lg up; the breadcrumb only
+              returns when the window is wide enough to print it whole. */}
+          <span className="hidden min-w-0 items-center gap-2 text-[12px] text-muted xl:flex">
             <span className="truncate font-medium text-ink">{t("Millennia Village")}</span>
             <span className="text-control" aria-hidden="true">
               /
