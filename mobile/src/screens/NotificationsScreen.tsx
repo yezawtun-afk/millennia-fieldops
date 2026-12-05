@@ -1,5 +1,5 @@
-﻿import React, { useCallback, useMemo, useState } from "react";
-import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+﻿import React, { memo, useCallback, useMemo, useState } from "react";
+import { Alert, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 import { supabase } from "../lib/supabase";
@@ -67,6 +67,160 @@ function accentForMessage(
   return { bg: colors.primarySoft, fg: colors.primary, icon: "notifications" };
 }
 
+// One flat run of cells: the sections are built once and the list only mounts
+// what is on screen, so a long history does not cost anything until it is
+// scrolled to. Each row is memoized on its notification, so marking one read
+// re-renders that row and nothing else.
+type Cell =
+  | { kind: "empty"; key: string }
+  | { kind: "attentionHead"; key: string; count: number }
+  | { kind: "attention"; key: string; item: AppNotification; last: boolean }
+  | { kind: "recentHead"; key: string }
+  | { kind: "day"; key: string; title: string }
+  | { kind: "recent"; key: string; item: AppNotification; first: boolean; last: boolean };
+
+const AttentionCard = memo(function AttentionCard({
+  item,
+  last,
+  opening,
+  onOpen,
+  onResubmit,
+}: {
+  item: AppNotification;
+  last: boolean;
+  opening: boolean;
+  onOpen: (item: AppNotification) => void;
+  onResubmit: (item: AppNotification) => void;
+}) {
+  const { t } = useI18n();
+  const styles = useThemedStyles(makeStyles);
+  const comment = item.supervisor_feedback?.trim();
+  return (
+    <View style={{ marginBottom: last ? 0 : spacing.sm }}>
+      <Card padded style={styles.attentionCard}>
+        <View style={styles.attentionHead}>
+          <View style={styles.attentionTitleWrap}>
+            <Text style={styles.attentionTitle} numberOfLines={2}>
+              {item.record_title ?? t("Rejected record")}
+            </Text>
+            <Text style={styles.attentionMeta}>
+              {t("Sent back")} · {relativeTime(t, item.created_at)}
+            </Text>
+          </View>
+        </View>
+
+        {comment ? (
+          <View style={styles.quote}>
+            <Text style={styles.quoteText}>{comment}</Text>
+          </View>
+        ) : null}
+
+        <View style={styles.rowActions}>
+          <Button
+            title={opening ? t("Opening...") : t("Resubmit")}
+            onPress={() => onResubmit(item)}
+            loading={opening}
+            style={{ flex: 1 }}
+          />
+          <Button
+            title={t("Open record")}
+            variant="secondary"
+            onPress={() => onOpen(item)}
+            style={{ flex: 1 }}
+          />
+        </View>
+      </Card>
+    </View>
+  );
+});
+
+const RecentRow = memo(function RecentRow({
+  item,
+  first,
+  last,
+  onOpen,
+}: {
+  item: AppNotification;
+  first: boolean;
+  last: boolean;
+  onOpen: (item: AppNotification) => void;
+}) {
+  const { t } = useI18n();
+  const styles = useThemedStyles(makeStyles);
+  const { colors } = useTheme();
+  const { bg, fg, icon } = accentForMessage(colors, item.message);
+
+  const body = (
+    <>
+      <View style={[styles.rowIcon, { backgroundColor: bg }]}>
+        <Ionicons name={icon} size={15} color={fg} />
+      </View>
+      <View style={styles.rowBody}>
+        <View style={styles.rowTitleLine}>
+          <Text
+            style={[styles.rowTitle, !item.read_at ? styles.rowTitleUnread : null]}
+            numberOfLines={1}
+          >
+            {item.record_title ?? t("Update")}
+          </Text>
+          {!item.read_at ? <View style={styles.dot} /> : null}
+        </View>
+        <Text style={styles.rowText} numberOfLines={2}>
+          {translateNotification(t, item.message)}
+        </Text>
+      </View>
+      <Text style={styles.rowTime}>{relativeTime(t, item.created_at)}</Text>
+    </>
+  );
+
+  const chrome = [
+    styles.rowCard,
+    first ? styles.rowCardFirst : null,
+    last ? styles.rowCardLast : null,
+    last ? styles.rowGroupEnd : null,
+  ];
+
+  if (!item.record_id) {
+    return (
+      <View style={chrome}>
+        <View style={[styles.row, last ? styles.rowLast : null]}>{body}</View>
+      </View>
+    );
+  }
+
+  return (
+    <View style={chrome}>
+      <Pressable
+        onPress={() => onOpen(item)}
+        accessibilityRole="button"
+        accessibilityLabel={item.record_title ?? t("Update")}
+        style={({ pressed }) => [
+          styles.row,
+          last ? styles.rowLast : null,
+          pressed ? styles.rowPressed : null,
+        ]}
+      >
+        {body}
+      </Pressable>
+    </View>
+  );
+});
+
+function EmptyNotifications() {
+  const { t } = useI18n();
+  const styles = useThemedStyles(makeStyles);
+  const { colors } = useTheme();
+  return (
+    <Card padded>
+      <Ionicons name="notifications-off-outline" size={26} color={colors.muted} />
+      <Text style={styles.emptyTitle}>{t("No notifications yet")}</Text>
+      <Text style={styles.muted}>
+        {t("You will be alerted here when a supervisor approves or rejects one of your records.")}
+      </Text>
+    </Card>
+  );
+}
+
 export function NotificationsScreen({ navigation }: Props) {
   const { profile, session } = useAuth();
   const { t } = useI18n();
@@ -120,21 +274,21 @@ export function NotificationsScreen({ navigation }: Props) {
     return map;
   }, [recent, t]);
 
-  async function onRefresh() {
+  const onRefresh = useCallback(async () => {
     setRefreshing(true);
     await load();
     setRefreshing(false);
-  }
+  }, [load]);
 
-  async function markRead() {
+  const markRead = useCallback(async () => {
     if (!userId) return;
     setBusy(true);
     await markAllRead(userId);
     await load();
     setBusy(false);
-  }
+  }, [userId, load]);
 
-  async function markOneRead(item: AppNotification) {
+  const markOneRead = useCallback(async (item: AppNotification) => {
     try {
       await supabase
         .from("notifications")
@@ -146,9 +300,9 @@ export function NotificationsScreen({ navigation }: Props) {
     setItems((current) =>
       current.map((i) => (i.id === item.id ? { ...i, read_at: new Date().toISOString() } : i))
     );
-  }
+  }, []);
 
-  async function enableAlerts() {
+  const enableAlerts = useCallback(async () => {
     const granted = await ensureNotificationPermission();
     setAlertsAllowed(granted);
     if (!granted) {
@@ -159,71 +313,161 @@ export function NotificationsScreen({ navigation }: Props) {
       return;
     }
     if (userId) await presentUnreadNotifications(userId);
-  }
+  }, [t, userId]);
 
-  function openRecord(item: AppNotification) {
-    if (item.task_id) {
-      navigation.navigate("CompleteJob", { id: item.task_id, kind: "task" });
-      return;
-    }
-    if (!item.record_id) return;
-    navigation.navigate("RecordDetails", { id: item.record_id });
-  }
+  const openRecord = useCallback(
+    (item: AppNotification) => {
+      if (item.task_id) {
+        navigation.navigate("CompleteJob", { id: item.task_id, kind: "task" });
+        return;
+      }
+      if (!item.record_id) return;
+      navigation.navigate("RecordDetails", { id: item.record_id });
+    },
+    [navigation]
+  );
 
   // A rejected record cannot be edited in place, so this starts a fresh report
   // from the old answers. The photos are deliberately left behind: a retake is
   // usually the whole point of a rejection.
-  async function resubmit(item: AppNotification) {
-    if (!item.record_id) return;
-    setOpeningId(item.id);
-    const record = await fetchRecord(item.record_id);
-    setOpeningId(null);
-    if (!record) {
-      Alert.alert(
-        t("Could not open the record"),
-        t("Check your connection and try again.")
-      );
-      return;
-    }
-    if (!item.read_at) await markOneRead(item);
-    navigation.navigate("New", {
-      prefill: {
-        type: record.type,
-        title: record.title,
-        notes: record.notes,
-        zoneId: record.zone_id,
-        latitude: record.latitude,
-        longitude: record.longitude,
-        speciesName: record.species_name,
-        growthStage: record.growth_stage,
-        healthCondition: record.health_condition,
-        estimatedCount: record.estimated_count,
-        hazardType: record.hazard_type,
-        severity: record.severity,
-        readingType: record.reading_type,
-        readingValue: record.reading_value,
-        readingUnit: record.reading_unit,
-        feedback: record.supervisor_feedback,
-      },
-    });
-  }
+  const resubmit = useCallback(
+    async (item: AppNotification) => {
+      if (!item.record_id) return;
+      setOpeningId(item.id);
+      const record = await fetchRecord(item.record_id);
+      setOpeningId(null);
+      if (!record) {
+        Alert.alert(
+          t("Could not open the record"),
+          t("Check your connection and try again.")
+        );
+        return;
+      }
+      if (!item.read_at) await markOneRead(item);
+      navigation.navigate("New", {
+        prefill: {
+          type: record.type,
+          title: record.title,
+          notes: record.notes,
+          zoneId: record.zone_id,
+          latitude: record.latitude,
+          longitude: record.longitude,
+          speciesName: record.species_name,
+          growthStage: record.growth_stage,
+          healthCondition: record.health_condition,
+          estimatedCount: record.estimated_count,
+          hazardType: record.hazard_type,
+          severity: record.severity,
+          readingType: record.reading_type,
+          readingValue: record.reading_value,
+          readingUnit: record.reading_unit,
+          feedback: record.supervisor_feedback,
+        },
+      });
+    },
+    [t, navigation, markOneRead]
+  );
 
   const unread = items.filter((i) => !i.read_at).length;
 
-  return (
-    <ScrollView
-      style={styles.screen}
-      contentContainerStyle={styles.content}
-      refreshControl={
-        <RefreshControl
-          refreshing={refreshing}
-          onRefresh={onRefresh}
-          tintColor={colors.primary}
-          colors={[colors.primary]}
-          progressBackgroundColor={colors.card}
-        />
+  const cells = useMemo<Cell[]>(() => {
+    const out: Cell[] = [];
+    if (items.length === 0) {
+      out.push({ kind: "empty", key: "empty" });
+    }
+    if (needsAttention.length > 0) {
+      out.push({ kind: "attentionHead", key: "attention-head", count: needsAttention.length });
+      needsAttention.forEach((item, index) =>
+        out.push({
+          kind: "attention",
+          key: `att-${item.id}`,
+          item,
+          last: index === needsAttention.length - 1,
+        })
+      );
+    }
+    if (recent.length > 0) {
+      out.push({ kind: "recentHead", key: "recent-head" });
+      Array.from(grouped.entries()).forEach(([title, rows], groupIndex) => {
+        out.push({ kind: "day", key: `day-${groupIndex}`, title });
+        rows.forEach((item, index) =>
+          out.push({
+            kind: "recent",
+            key: `n-${item.id}`,
+            item,
+            first: index === 0,
+            last: index === rows.length - 1,
+          })
+        );
+      });
+    }
+    return out;
+  }, [items.length, needsAttention, recent, grouped]);
+
+  const renderItem = useCallback(
+    ({ item }: { item: Cell }) => {
+      switch (item.kind) {
+        case "empty":
+          return <EmptyNotifications />;
+        case "attentionHead":
+          return (
+            <View style={[styles.sectionHead, styles.sectionTop]}>
+              <Ionicons name="alert-circle" size={14} color={colors.rejected} />
+              <Text style={styles.sectionLabel}>{t("Needs attention")}</Text>
+              <View style={styles.countBadge}>
+                <Text style={styles.countText}>{item.count}</Text>
+              </View>
+            </View>
+          );
+        case "attention":
+          return (
+            <AttentionCard
+              item={item.item}
+              last={item.last}
+              opening={openingId === item.item.id}
+              onOpen={openRecord}
+              onResubmit={resubmit}
+            />
+          );
+        case "recentHead":
+          return (
+            <View style={[styles.sectionHead, styles.sectionTop]}>
+              <Ionicons name="time-outline" size={14} color={colors.muted} />
+              <Text style={styles.sectionLabel}>{t("Recent activity")}</Text>
+            </View>
+          );
+        case "day":
+          return <SectionTitle>{item.title}</SectionTitle>;
+        case "recent":
+          return (
+            <RecentRow
+              item={item.item}
+              first={item.first}
+              last={item.last}
+              onOpen={openRecord}
+            />
+          );
+        default:
+          return null;
       }
-    >
+    },
+    [
+      styles.sectionHead,
+      styles.sectionTop,
+      styles.sectionLabel,
+      styles.countBadge,
+      styles.countText,
+      colors.rejected,
+      colors.muted,
+      t,
+      openingId,
+      openRecord,
+      resubmit,
+    ]
+  );
+
+  const header = (
+    <>
       <View style={styles.headerRow}>
         <View style={styles.headerText}>
           <Text style={styles.heading}>{t("Notifications")}</Text>
@@ -266,138 +510,28 @@ export function NotificationsScreen({ navigation }: Props) {
           </Pressable>
         </View>
       ) : null}
+    </>
+  );
 
-      {items.length === 0 ? (
-        <Card padded>
-          <Ionicons name="notifications-off-outline" size={26} color={colors.muted} />
-          <Text style={styles.emptyTitle}>{t("No notifications yet")}</Text>
-          <Text style={styles.muted}>
-            {t("You will be alerted here when a supervisor approves or rejects one of your records.")}
-          </Text>
-        </Card>
-      ) : null}
-
-      {needsAttention.length > 0 ? (
-        <View style={styles.section}>
-          <View style={styles.sectionHead}>
-            <Ionicons name="alert-circle" size={14} color={colors.rejected} />
-            <Text style={styles.sectionLabel}>{t("Needs attention")}</Text>
-            <View style={styles.countBadge}>
-              <Text style={styles.countText}>{needsAttention.length}</Text>
-            </View>
-          </View>
-
-          <View style={{ gap: spacing.sm }}>
-            {needsAttention.map((item) => {
-              const comment = item.supervisor_feedback?.trim();
-              const opening = openingId === item.id;
-              return (
-                <Card key={item.id} padded style={styles.attentionCard}>
-                  <View style={styles.attentionHead}>
-                    <View style={styles.attentionTitleWrap}>
-                      <Text style={styles.attentionTitle} numberOfLines={2}>
-                        {item.record_title ?? t("Rejected record")}
-                      </Text>
-                      <Text style={styles.attentionMeta}>
-                        {t("Sent back")} · {relativeTime(t, item.created_at)}
-                      </Text>
-                    </View>
-                  </View>
-
-                  {comment ? (
-                    <View style={styles.quote}>
-                      <Text style={styles.quoteText}>{comment}</Text>
-                    </View>
-                  ) : null}
-
-                  <View style={styles.rowActions}>
-                    <Button
-                      title={opening ? t("Opening...") : t("Resubmit")}
-                      onPress={() => resubmit(item)}
-                      loading={opening}
-                      style={{ flex: 1 }}
-                    />
-                    <Button
-                      title={t("Open record")}
-                      variant="secondary"
-                      onPress={() => openRecord(item)}
-                      style={{ flex: 1 }}
-                    />
-                  </View>
-                </Card>
-              );
-            })}
-          </View>
-        </View>
-      ) : null}
-
-      {recent.length > 0 ? (
-        <View style={styles.section}>
-          <View style={styles.sectionHead}>
-            <Ionicons name="time-outline" size={14} color={colors.muted} />
-            <Text style={styles.sectionLabel}>{t("Recent activity")}</Text>
-          </View>
-
-          {Array.from(grouped.entries()).map(([title, rows]) => (
-            <View key={title} style={{ marginBottom: spacing.md }}>
-              <SectionTitle>{title}</SectionTitle>
-              <Card>
-                {rows.map((item, index) => {
-                  const { bg, fg, icon } = accentForMessage(colors, item.message);
-                  const last = index === rows.length - 1;
-                  const row = (
-                    <>
-                      <View style={[styles.rowIcon, { backgroundColor: bg }]}>
-                        <Ionicons name={icon} size={15} color={fg} />
-                      </View>
-                      <View style={styles.rowBody}>
-                        <View style={styles.rowTitleLine}>
-                          <Text
-                            style={[styles.rowTitle, !item.read_at ? styles.rowTitleUnread : null]}
-                            numberOfLines={1}
-                          >
-                            {item.record_title ?? t("Update")}
-                          </Text>
-                          {!item.read_at ? <View style={styles.dot} /> : null}
-                        </View>
-                        <Text style={styles.rowText} numberOfLines={2}>
-                          {translateNotification(t, item.message)}
-                        </Text>
-                      </View>
-                      <Text style={styles.rowTime}>{relativeTime(t, item.created_at)}</Text>
-                    </>
-                  );
-
-                  if (!item.record_id) {
-                    return (
-                      <View key={item.id} style={[styles.row, last ? styles.rowLast : null]}>
-                        {row}
-                      </View>
-                    );
-                  }
-
-                  return (
-                    <Pressable
-                      key={item.id}
-                      onPress={() => openRecord(item)}
-                      accessibilityRole="button"
-                      accessibilityLabel={item.record_title ?? t("Update")}
-                      style={({ pressed }) => [
-                        styles.row,
-                        last ? styles.rowLast : null,
-                        pressed ? styles.rowPressed : null,
-                      ]}
-                    >
-                      {row}
-                    </Pressable>
-                  );
-                })}
-              </Card>
-            </View>
-          ))}
-        </View>
-      ) : null}
-    </ScrollView>
+  return (
+    <FlatList<Cell>
+      style={styles.screen}
+      contentContainerStyle={styles.content}
+      data={cells}
+      keyExtractor={(item) => item.key}
+      renderItem={renderItem}
+      extraData={openingId}
+      ListHeaderComponent={header}
+      refreshControl={
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={onRefresh}
+          tintColor={colors.primary}
+          colors={[colors.primary]}
+          progressBackgroundColor={colors.card}
+        />
+      }
+    />
   );
 }
 
@@ -433,8 +567,8 @@ const makeStyles = ({ colors, type }: ThemeScale) =>
     },
     enableBtnText: { fontSize: 12, fontWeight: "600", color: colors.onTint },
 
-    section: { marginTop: spacing.lg },
     sectionHead: { flexDirection: "row", alignItems: "center", gap: 6, marginBottom: spacing.sm },
+    sectionTop: { marginTop: spacing.lg },
     sectionLabel: {
       ...type.label,
       marginBottom: 0,
@@ -466,6 +600,12 @@ const makeStyles = ({ colors, type }: ThemeScale) =>
 
     rowActions: { flexDirection: "row", alignItems: "center", gap: spacing.sm, marginTop: spacing.md },
 
+    // Card chrome now belongs to each row, so a day group can be virtualized
+    // row by row: corners only at the two ends, hairline between neighbours.
+    rowCard: { backgroundColor: colors.card, borderCurve: "continuous", overflow: "hidden" },
+    rowCardFirst: { borderTopLeftRadius: radius.md, borderTopRightRadius: radius.md },
+    rowCardLast: { borderBottomLeftRadius: radius.md, borderBottomRightRadius: radius.md },
+    rowGroupEnd: { marginBottom: spacing.md },
     row: {
       flexDirection: "row",
       alignItems: "flex-start",
