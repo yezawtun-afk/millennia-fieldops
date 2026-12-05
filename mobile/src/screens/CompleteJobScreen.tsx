@@ -1,4 +1,4 @@
-﻿// Finish an approved job.
+// Finish an approved job.
 //
 // The review decides whether the report is valid; this screen records that the
 // work itself was done. It writes a note and up to three "after" photos through
@@ -34,7 +34,7 @@ import {
 } from "../lib/haptics";
 import { useOnlineStatus } from "../lib/network";
 import { Banner, Button, Card, Input, Pill, SectionTitle } from "../components/ui";
-import { radius, spacing, type ThemeScale } from "../theme";
+import { radius, spacing, tapSlop, type ThemeScale } from "../theme";
 import { useTheme, useThemedStyles } from "../lib/useTheme";
 import {
   PRIORITY_LABELS,
@@ -310,7 +310,7 @@ export function CompleteJobScreen({ route, navigation }: Props) {
 
         <Text style={styles.title}>{record.title}</Text>
         <Text style={styles.meta}>
-          {record.zone?.name ?? t("No zone")} ·{" "}
+          {record.zone?.name ?? t("No zone")} �{" "}
           {isTask
             ? `${t("Created")} ${formatDate(record.created_at)}`
             : `${t("Approved")} ${record.reviewed_at ? formatDate(record.reviewed_at) : ""}`}
@@ -429,9 +429,9 @@ export function CompleteJobScreen({ route, navigation }: Props) {
                     onPress={() => removePhoto(uri)}
                     accessibilityRole="button"
                     accessibilityLabel={t("Remove photo")}
-                    hitSlop={6}
+                    hitSlop={tapSlop(28)}
                   >
-                    <Text style={styles.photoRemoveText}>x</Text>
+                    <Ionicons name="close" size={14} color={colors.onTint} />
                   </Pressable>
                 </View>
               ))}
@@ -514,20 +514,23 @@ const makeStyles = ({ colors, type }: ThemeScale) =>
     noteInput: { minHeight: 96 },
     helper: { ...type.caption, lineHeight: 17 },
     photoRow: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginTop: spacing.md },
-    photoWrap: { position: "relative" },
+    // The wrap is padded and pulled back by the same 14, so the photo sits
+    // where it always did but the remove button has room to clear its parent.
+    // A child outside the parent bounds does not get touches, and a 22 px
+    // button hanging off the corner was really a 16 px target.
+    photoWrap: { position: "relative", padding: 14, margin: -14 },
     photo: { width: 84, height: 84, borderRadius: radius.sm, backgroundColor: colors.line },
     photoRemove: {
       position: "absolute",
-      top: -6,
-      right: -6,
-      width: 22,
-      height: 22,
-      borderRadius: 11,
+      top: 8,
+      right: 8,
+      width: 28,
+      height: 28,
+      borderRadius: 14,
       backgroundColor: colors.rejected,
       alignItems: "center",
       justifyContent: "center",
     },
-    photoRemoveText: { color: colors.onTint, fontWeight: "600", fontSize: 12, lineHeight: 15 },
     photoButtons: { flexDirection: "row", marginTop: spacing.md, gap: spacing.sm },
     flexBtn: { flex: 1 },
     submit: { marginTop: spacing.xl },

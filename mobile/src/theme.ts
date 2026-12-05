@@ -148,6 +148,15 @@ export const spacing = {
 
 export const radius = { sm: 8, md: 12, lg: 16, full: 999 } as const;
 
+// The smallest comfortable tap area. A control drawn smaller than this pads its
+// touch box out with hitSlop, so a thumb (or a glove) still lands on it.
+export const tapTarget = 44;
+
+/** The hitSlop that grows a control of `size` points to the tap floor. */
+export function tapSlop(size: number): number {
+  return Math.max(0, Math.ceil((tapTarget - size) / 2));
+}
+
 // Soft shadows, drawn with the CSS-style `boxShadow` prop so Android and iOS
 // render the same thing (the legacy shadow*/elevation props are not used).
 export const shadow = {

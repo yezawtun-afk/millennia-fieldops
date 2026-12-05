@@ -17,7 +17,7 @@ import { fetchAllRecords, fetchZones } from "../lib/api";
 import { useI18n } from "../i18n";
 import { Button, Card, ChipGroup } from "../components/ui";
 import { RecordMap } from "../components/RecordMap";
-import { radius, shadow, spacing, type ThemeScale } from "../theme";
+import { radius, shadow, spacing, tapSlop, type ThemeScale } from "../theme";
 import { useTheme, useThemedStyles } from "../lib/useTheme";
 import { useUserLocation } from "../lib/useUserLocation";
 import { STATUS_LABELS, TYPE_LABELS } from "../lib/format";
@@ -123,6 +123,7 @@ export function MapScreen({ navigation }: Props) {
 
         <Pressable
           onPress={() => setMineOnly((current) => !current)}
+          hitSlop={tapSlop(30)}
           accessibilityRole="button"
           accessibilityState={{ selected: mineOnly }}
           accessibilityLabel={t("Mine")}
@@ -205,6 +206,7 @@ export function MapScreen({ navigation }: Props) {
             <Pressable
               onPress={handleLocatePress}
               disabled={locationState === "requesting"}
+              hitSlop={tapSlop(34)}
               accessibilityRole="button"
               accessibilityLabel={t("My location")}
               accessibilityState={{ busy: locationState === "requesting" }}

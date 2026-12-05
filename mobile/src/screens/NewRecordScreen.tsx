@@ -27,7 +27,7 @@ import {
   unclearPhotoMessage,
   type AiSuggestion,
 } from "../lib/ai";
-import { radius, spacing, type ThemeScale } from "../theme";
+import { radius, spacing, tapSlop, type ThemeScale } from "../theme";
 import { useTheme, useThemedStyles } from "../lib/useTheme";
 import {
   enqueueRecord,
@@ -1240,9 +1240,9 @@ export function NewRecordScreen({ navigation, route }: Props) {
                   onPress={() => removePhoto(uri)}
                   accessibilityRole="button"
                   accessibilityLabel={t("Remove photo")}
-                  hitSlop={6}
+                  hitSlop={tapSlop(28)}
                 >
-                  <Text style={styles.photoRemoveText}>x</Text>
+                  <Ionicons name="close" size={14} color={colors.onTint} />
                 </Pressable>
               </View>
             ))}
@@ -1410,20 +1410,23 @@ const makeStyles = ({ colors, type }: ThemeScale) =>
     photoNote: { fontSize: 12, color: colors.primaryDark, marginTop: 6, lineHeight: 17 },
     coords: { fontSize: 15, fontWeight: "500", color: colors.ink },
     photoRow: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-    photoWrap: { position: "relative" },
+    // The wrap is padded and pulled back by the same 14, so the photo sits
+    // where it always did but the remove button has room to clear its parent.
+    // A child outside the parent bounds does not get touches, and a 22 px
+    // button hanging off the corner was really a 16 px target.
+    photoWrap: { position: "relative", padding: 14, margin: -14 },
     photo: { width: 84, height: 84, borderRadius: radius.sm, backgroundColor: colors.line },
     photoRemove: {
       position: "absolute",
-      top: -6,
-      right: -6,
-      width: 22,
-      height: 22,
-      borderRadius: 11,
+      top: 8,
+      right: 8,
+      width: 28,
+      height: 28,
+      borderRadius: 14,
       backgroundColor: colors.rejected,
       alignItems: "center",
       justifyContent: "center",
     },
-    photoRemoveText: { color: colors.onTint, fontWeight: "600", fontSize: 12, lineHeight: 15 },
     photoButtons: { flexDirection: "row", marginTop: spacing.md, gap: spacing.sm },
     flexBtn: { flex: 1 },
     aiPanel: {

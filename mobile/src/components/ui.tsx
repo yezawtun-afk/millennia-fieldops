@@ -11,7 +11,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useI18n } from "../i18n";
-import { radius, spacing, type Palette, type ThemeScale } from "../theme";
+import { radius, spacing, tapTarget, type Palette, type ThemeScale } from "../theme";
 import { useTheme, useThemedStyles } from "../lib/useTheme";
 
 // ---- Screen / layout ------------------------------------------------------
@@ -536,7 +536,9 @@ const makeStyles = ({ colors, type }: ThemeScale) =>
       borderRadius: radius.full,
       paddingHorizontal: 14,
       paddingVertical: 9,
-      minHeight: 38,
+      // The tap floor rather than the visual one: chips are the main way a
+      // field worker sets a value, and a 38 px chip is a miss in a hurry.
+      minHeight: tapTarget,
       justifyContent: "center",
     },
     chipSelected: { backgroundColor: colors.primarySoft, borderColor: colors.primary },

@@ -218,7 +218,9 @@ const makeStyles = ({ colors, type }: ThemeScale) =>
       gap: 3,
     },
     iconWrap: { width: 26, height: 22, alignItems: "center", justifyContent: "center" },
-    label: { ...type.label, fontSize: 10, lineHeight: 12, color: colors.muted },
+    // 11 rather than 10: still a tab label, but readable in daylight. The
+    // longest string is "Rekod saya", which fits one slot at 360 dp.
+    label: { ...type.label, fontSize: 11, lineHeight: 14, color: colors.muted },
     labelActive: { color: colors.primary, fontWeight: "600" },
   
     badge: {
