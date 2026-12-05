@@ -157,6 +157,7 @@ export const zh: Record<string, string> = {
   "Mark all read": "全部标为已读",
   "Mark read": "标为已读",
   "Marking...": "正在标记……",
+  "Millennia Village": "Millennia Village",
   "Millennia Village · field data capture": "Millennia Village · 外勤数据采集",
   Mine: "我的",
   "Monitoring zone": "监测区域",

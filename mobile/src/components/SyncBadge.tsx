@@ -9,7 +9,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useI18n } from "../i18n";
 import { formatDate } from "../lib/format";
 import { useReduceMotion } from "../lib/useReduceMotion";
-import { radius, spacing, type ThemeScale } from "../theme";
+import { radius, spacing, tapTarget, type ThemeScale } from "../theme";
 import { useTheme, useThemedStyles } from "../lib/useTheme";
 import type { SyncStatus } from "../context/SyncContext";
 
@@ -155,9 +155,17 @@ export function SyncBadge({
       </View>
 
       {(remaining > 0 || syncing) && online ? (
-        <Text style={[styles.syncAction, { color: palette.fg }]} onPress={onSync}>
-          {syncing ? t("Syncing...") : t("Sync now")}
-        </Text>
+        <Pressable
+          onPress={onSync}
+          disabled={syncing}
+          accessibilityRole="button"
+          accessibilityState={{ disabled: syncing, busy: syncing }}
+          style={({ pressed }) => [styles.syncActionTap, pressed && { opacity: 0.7 }]}
+        >
+          <Text style={[styles.syncAction, { color: palette.fg }]}>
+            {syncing ? t("Syncing...") : t("Sync now")}
+          </Text>
+        </Pressable>
       ) : null}
     </View>
   );
@@ -202,10 +210,18 @@ const makeStyles = ({ colors, type }: ThemeScale) =>
     syncTitle: { fontSize: 15, fontWeight: "600" },
     syncDetail: { fontSize: 13, marginTop: 1, lineHeight: 18 },
     syncWhen: { fontSize: 12, marginTop: 3, opacity: 0.85 },
+    // The link is the card's only control, so it gets a full-height target. The
+    // 4 pt pull-up keeps the word where it sat with its old 8 pt gap.
+    syncActionTap: {
+      alignSelf: "flex-start",
+      minHeight: tapTarget,
+      justifyContent: "center",
+      marginTop: -4,
+      paddingRight: spacing.sm,
+    },
     syncAction: {
       fontSize: 13,
       fontWeight: "600",
-      marginTop: spacing.sm,
       textDecorationLine: "underline",
     },
   

@@ -175,6 +175,7 @@ export const ms: Record<string, string> = {
   "Mark all read": "Tanda semua dibaca",
   "Mark read": "Tanda dibaca",
   "Marking...": "Menanda...",
+  "Millennia Village": "Millennia Village",
   "Millennia Village · field data capture": "Millennia Village · rakaman data lapangan",
   Mine: "Milik saya",
   "Monitoring zone": "Zon pemantauan",

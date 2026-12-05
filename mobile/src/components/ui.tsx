@@ -32,18 +32,43 @@ export function Card({
   return <View style={[styles.card, padded ? styles.cardPadded : null, style]}>{children}</View>;
 }
 
+// A section label, optionally with a trailing action such as "See all".
+//
+// When the action *does* something, pass onPress: the whole row becomes the
+// target, so the 13 px word is not the only thing a thumb has to find. The
+// negative margins cancel the 44 pt box back to the row's old height, so the
+// screen does not move; the target still reaches into the space above and
+// below, where nothing else is tappable.
 export function SectionTitle({
   children,
   action,
+  onPress,
 }: {
   children: React.ReactNode;
   action?: React.ReactNode;
+  onPress?: () => void;
 }) {
   const styles = useThemedStyles(makeStyles);
-  if (!action) return <Text style={styles.sectionTitle}>{children}</Text>;
+  const title = <Text style={styles.sectionTitle}>{children}</Text>;
+
+  if (onPress) {
+    return (
+      <Pressable
+        onPress={onPress}
+        accessibilityRole="button"
+        accessibilityLabel={typeof children === "string" ? children : undefined}
+        style={({ pressed }) => [styles.sectionTitleTap, pressed && { opacity: 0.6 }]}
+      >
+        {title}
+        {action}
+      </Pressable>
+    );
+  }
+
+  if (!action) return title;
   return (
     <View style={styles.sectionTitleRow}>
-      <Text style={styles.sectionTitle}>{children}</Text>
+      {title}
       {action}
     </View>
   );
@@ -449,6 +474,17 @@ const makeStyles = ({ colors, type }: ThemeScale) =>
       alignItems: "center",
       justifyContent: "space-between",
       marginBottom: spacing.sm,
+    },
+    // The heading line is 18 pt. Centre it in a 44 pt box, then pull the 13
+    // extra above and 5 below back out, so the header advances exactly as the
+    // old 18 + 8 row did.
+    sectionTitleTap: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      minHeight: tapTarget,
+      marginTop: -(tapTarget - 18) / 2,
+      marginBottom: spacing.sm - (tapTarget - 18) / 2,
     },
     label: { ...type.label, marginBottom: 6 },
     // A field-level error sits tight under its control, at helper size, so it

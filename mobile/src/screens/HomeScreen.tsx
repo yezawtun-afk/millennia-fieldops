@@ -1,5 +1,5 @@
-﻿import React, { useCallback, useEffect, useState } from "react";
-import { Alert, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+﻿import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "../context/AuthContext";
@@ -17,7 +17,7 @@ import {
 import { useI18n } from "../i18n";
 import { Banner, Button, Card, ListRow, Pill, SectionTitle, StatCell } from "../components/ui";
 import { SyncBadge } from "../components/SyncBadge";
-import { radius, spacing, type ThemeScale } from "../theme";
+import { radius, spacing, tapTarget, type ThemeScale } from "../theme";
 import { useTheme, useThemedStyles } from "../lib/useTheme";
 import { ROLE_LABELS, PRIORITY_LABELS, STATUS_LABELS, formatDate } from "../lib/format";
 import type { FieldRecord, FieldTask, RecordType, RemediationPriority } from "../lib/types";
@@ -26,6 +26,18 @@ import type { TabScreenProps } from "../navigation/types";
 type Props = TabScreenProps<"Home">;
 
 type Summary = { approved: number; pending: number; rejected: number };
+
+// Work someone else is waiting on: an approved hazard handed to this worker, or
+// a standalone task. One shape so the list can mix them.
+type Held = {
+  key: string;
+  kind: "record" | "task";
+  id: string;
+  title: string;
+  zone: string | null;
+  priority: RemediationPriority | null;
+  assignedAt: string | null;
+};
 
 function greetingKey(): string {
   const hour = new Date().getHours();
@@ -73,11 +85,17 @@ export function HomeScreen({ navigation }: Props) {
 
   const isReviewer = profile?.role === "supervisor" || profile?.role === "admin";
 
+  // The update prompt is written in whatever language is current when a new
+  // bundle is found, but the check itself must run once, not again every time
+  // the worker switches language.
+  const tRef = useRef(t);
+  tRef.current = t;
+
   // Download the waiting bundle and restart into it. On success the app reloads
   // itself, so nothing after that call runs.
   async function applyNow() {
     const result = await applyUpdate();
-    if (!result.ok) Alert.alert(t("Check for update"), t(result.message));
+    if (!result.ok) Alert.alert(tRef.current("Check for update"), tRef.current(result.message));
   }
 
   // Runs by itself when the app opens. Updates can also be checked from the
@@ -89,11 +107,11 @@ export function HomeScreen({ navigation }: Props) {
       .then((check) => {
         if (!active || !check.supported || !check.available) return;
         Alert.alert(
-          t("Update available"),
-          t("A newer version of Millennia FieldOps is ready. Restart the app now to use it?"),
+          tRef.current("Update available"),
+          tRef.current("A newer version of Millennia FieldOps is ready. Restart the app now to use it?"),
           [
-            { text: t("Later"), style: "cancel" },
-            { text: t("Update now"), onPress: () => void applyNow() },
+            { text: tRef.current("Later"), style: "cancel" },
+            { text: tRef.current("Update now"), onPress: () => void applyNow() },
           ]
         );
       })
@@ -101,7 +119,7 @@ export function HomeScreen({ navigation }: Props) {
     return () => {
       active = false;
     };
-  }, [t]);
+  }, []);
 
   // The site forecast, fetched at most every half hour and only while the
   // phone is online. The cached reading is shown first so the row is there
@@ -132,63 +150,63 @@ export function HomeScreen({ navigation }: Props) {
   }, [online]);
 
   // Counts come from every record this user has, not from the five shown below.
-  const summary = records.reduce<Summary>(
-    (acc, record) => {
-      if (record.status === "approved") acc.approved += 1;
-      else if (record.status === "rejected") acc.rejected += 1;
-      else acc.pending += 1;
-      return acc;
-    },
-    { approved: 0, pending: 0, rejected: 0 }
+  // Derived once per fetch: the sync context pushes a new value on every tick,
+  // and re-walking a few hundred records each time is pointless work.
+  const summary = useMemo(
+    () =>
+      records.reduce<Summary>(
+        (acc, record) => {
+          if (record.status === "approved") acc.approved += 1;
+          else if (record.status === "rejected") acc.rejected += 1;
+          else acc.pending += 1;
+          return acc;
+        },
+        { approved: 0, pending: 0, rejected: 0 }
+      ),
+    [records]
   );
 
-  const recent = records.slice(0, 5);
+  const recent = useMemo(() => records.slice(0, 5), [records]);
 
   // Jobs a supervisor handed over that are still open. They come first on this
   // screen: someone else is waiting on this worker, which outranks their own
   // paperwork. Standalone tasks join the same list, marked as tasks.
-  type Held = {
-    key: string;
-    kind: "record" | "task";
-    id: string;
-    title: string;
-    zone: string | null;
-    priority: RemediationPriority | null;
-    assignedAt: string | null;
-  };
-
-  const heldWork: Held[] = profile
-    ? [
-        ...records
-          .filter(
-            (record) =>
-              record.assigned_to === profile.id &&
-              record.status === "approved" &&
-              !record.completed_at &&
-              !record.closed_at
-          )
-          .map((record) => ({
-            key: `record-${record.id}`,
-            kind: "record" as const,
-            id: record.id,
-            title: record.title,
-            zone: record.zone?.name ?? null,
-            priority: record.priority ?? null,
-            assignedAt: record.assigned_at ?? null,
-          })),
-        ...tasks
-          .filter((task) => !task.completed_at && !task.closed_at)
-          .map((task) => ({
-            key: `task-${task.id}`,
-            kind: "task" as const,
-            id: task.id,
-            title: task.title,
-            zone: task.zone?.name ?? null,
-            priority: task.priority ?? null,
-            assignedAt: task.assigned_at ?? null,
-          })),
-      ].sort((a, b) => (b.assignedAt ?? "").localeCompare(a.assignedAt ?? ""))
-    : [];
+  const heldWork = useMemo<Held[]>(
+    () =>
+      profile
+        ? [
+            ...records
+              .filter(
+                (record) =>
+                  record.assigned_to === profile.id &&
+                  record.status === "approved" &&
+                  !record.completed_at &&
+                  !record.closed_at
+              )
+              .map((record) => ({
+                key: `record-${record.id}`,
+                kind: "record" as const,
+                id: record.id,
+                title: record.title,
+                zone: record.zone?.name ?? null,
+                priority: record.priority ?? null,
+                assignedAt: record.assigned_at ?? null,
+              })),
+            ...tasks
+              .filter((task) => !task.completed_at && !task.closed_at)
+              .map((task) => ({
+                key: `task-${task.id}`,
+                kind: "task" as const,
+                id: task.id,
+                title: task.title,
+                zone: task.zone?.name ?? null,
+                priority: task.priority ?? null,
+                assignedAt: task.assigned_at ?? null,
+              })),
+          ].sort((a, b) => (b.assignedAt ?? "").localeCompare(a.assignedAt ?? ""))
+        : [],
+    [records, tasks, profile]
+  );
 
   const refresh = useCallback(async () => {
     await refreshSync();
@@ -286,8 +304,8 @@ export function HomeScreen({ navigation }: Props) {
           <Text style={styles.name}>{firstName}</Text>
           <Text style={styles.meta}>
             {profile
-              ? `${t(ROLE_LABELS[profile.role])} · Millennia Village`
-              : "Millennia Village"}
+              ? `${t(ROLE_LABELS[profile.role])} · ${t("Millennia Village")}`
+              : t("Millennia Village")}
           </Text>
         </View>
       </View>
@@ -337,14 +355,15 @@ export function HomeScreen({ navigation }: Props) {
       ) : null}
 
       <View style={styles.strip}>
-        <StatCell label={t("Approved")} value={summary.approved} />
+        <StatCell label={t("Approved")} value={summary.approved} labelHeight={28} />
         <StatCell
           label={t("In review")}
           value={summary.pending}
           tone={summary.pending > 0 ? colors.pendingInk : colors.ink}
+          labelHeight={28}
         />
-        <StatCell label={t("Rejected")} value={summary.rejected} />
-        <StatCell label={t("Drafts")} value={drafts} last />
+        <StatCell label={t("Rejected")} value={summary.rejected} labelHeight={28} />
+        <StatCell label={t("Drafts")} value={drafts} last labelHeight={28} />
       </View>
 
       {heldWork.length > 0 ? (
@@ -403,9 +422,14 @@ export function HomeScreen({ navigation }: Props) {
           <Text style={styles.draftText}>
             {t("{count} unfinished drafts on this phone.", { count: drafts })}
           </Text>
-          <Text style={styles.draftLink} onPress={() => navigation.navigate("Records")}>
-            {t("Finish in My records")}
-          </Text>
+          <Pressable
+            onPress={() => navigation.navigate("Records")}
+            accessibilityRole="button"
+            accessibilityLabel={t("Finish in My records")}
+            style={({ pressed }) => [styles.draftLinkTap, pressed && { opacity: 0.6 }]}
+          >
+            <Text style={styles.draftLink}>{t("Finish in My records")}</Text>
+          </Pressable>
         </View>
       ) : null}
 
@@ -437,11 +461,8 @@ export function HomeScreen({ navigation }: Props) {
       <View style={{ height: spacing.xl }} />
 
       <SectionTitle
-        action={
-          <Text style={styles.link} onPress={() => navigation.navigate("Records")}>
-            {t("See all")}
-          </Text>
-        }
+        onPress={() => navigation.navigate("Records")}
+        action={<Text style={styles.link}>{t("See all")}</Text>}
       >
         {t("Recent records")}
       </SectionTitle>
@@ -549,6 +570,15 @@ const makeStyles = ({ colors, type }: ThemeScale) =>
     },
     draftText: { ...type.body, fontSize: 14 },
     draftLink: { fontSize: 13, fontWeight: "500", color: colors.primary },
+    // A 44 pt target around a 13 pt line, pulled back by the 14 it adds above
+    // and below so the notice keeps its height. The overlap lands on the
+    // sentence above, which does nothing when touched.
+    draftLinkTap: {
+      minHeight: tapTarget,
+      justifyContent: "center",
+      marginTop: -14,
+      marginBottom: -14,
+    },
   
     captureIcon: {
       width: 32,
