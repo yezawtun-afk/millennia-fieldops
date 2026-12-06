@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">Millennia FieldOps entity relationship diagram</title>
+  <desc id="desc">Relationship diagram for profiles, zones, records, tasks, notifications and audit logs.</desc>
+  <defs>
+    <style>
+      .bg{fill:#f7f8f5}.entity{fill:#fff;stroke:#b9d4c7;stroke-width:2}.head{fill:#123f35}.headText{font:700 23px Arial,sans-serif;fill:#fff}.field{font:16px Arial,sans-serif;fill:#27483f}.key{font-weight:700;fill:#123f35}.small{font:14px Arial,sans-serif;fill:#567169}.edge{fill:none;stroke:#5d9980;stroke-width:3}.label{font:600 14px Arial,sans-serif;fill:#356353}.legend{font:15px Arial,sans-serif;fill:#567169}
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#5d9980"/></marker>
+  </defs>
+  <rect class="bg" width="1600" height="900"/>
+  <text x="70" y="70" style="font:700 38px Arial,sans-serif;fill:#123f35">Millennia FieldOps</text>
+  <text x="70" y="105" style="font:22px Arial,sans-serif;fill:#567169">Core entity relationship diagram</text>
+
+  <!-- Relationships behind entities -->
+  <path class="edge" marker-end="url(#arrow)" d="M395 267 C470 267 500 267 565 267"/>
+  <text class="label" x="442" y="249">submits / reviews / assigns</text>
+  <path class="edge" marker-end="url(#arrow)" d="M395 330 C480 400 495 480 565 560"/>
+  <text class="label" x="430" y="440">creates / assigns</text>
+  <path class="edge" marker-end="url(#arrow)" d="M395 395 C600 700 920 720 1130 615"/>
+  <text class="label" x="725" y="720">receives / acts in</text>
+  <path class="edge" marker-end="url(#arrow)" d="M870 267 C955 267 990 267 1065 267"/>
+  <text class="label" x="915" y="249">contains</text>
+  <path class="edge" marker-end="url(#arrow)" d="M870 580 C960 580 1002 580 1065 580"/>
+  <text class="label" x="920" y="560">contains</text>
+  <path class="edge" marker-end="url(#arrow)" d="M870 340 C975 395 1002 440 1130 470"/>
+  <text class="label" x="930" y="400">about</text>
+  <path class="edge" marker-end="url(#arrow)" d="M870 620 C990 600 1035 540 1130 520"/>
+  <text class="label" x="970" y="630">about</text>
+
+  <!-- Profiles -->
+  <g transform="translate(70 180)">
+    <rect class="entity" rx="16" width="325" height="255"/>
+    <path class="head" d="M16 0H309A16 16 0 0 1 325 16V58H0V16A16 16 0 0 1 16 0Z"/>
+    <text class="headText" x="24" y="38">profiles</text>
+    <text class="field key" x="24" y="91">PK  id</text><text class="small" x="195" y="91">auth.users.id</text>
+    <text class="field" x="24" y="122">full_name</text><text class="field" x="24" y="151">email</text>
+    <text class="field" x="24" y="180">phone</text><text class="field" x="24" y="209">role / status</text>
+    <text class="field" x="24" y="238">FK  decided_by</text>
+  </g>
+
+  <!-- Records -->
+  <g transform="translate(565 180)">
+    <rect class="entity" rx="16" width="305" height="310"/>
+    <path class="head" d="M16 0H289A16 16 0 0 1 305 16V58H0V16A16 16 0 0 1 16 0Z"/>
+    <text class="headText" x="24" y="38">records</text>
+    <text class="field key" x="24" y="91">PK  id</text><text class="field" x="24" y="122">type / title / status</text>
+    <text class="field" x="24" y="153">FK  zone_id</text><text class="field" x="24" y="184">FK  submitted_by</text>
+    <text class="field" x="24" y="215">FK  reviewed_by</text><text class="field" x="24" y="246">FK  assigned_to</text>
+    <text class="field" x="24" y="277">completed_at / closed_at</text>
+  </g>
+
+  <!-- Zones -->
+  <g transform="translate(1065 180)">
+    <rect class="entity" rx="16" width="270" height="205"/>
+    <path class="head" d="M16 0H254A16 16 0 0 1 270 16V58H0V16A16 16 0 0 1 16 0Z"/>
+    <text class="headText" x="24" y="38">zones</text>
+    <text class="field key" x="24" y="91">PK  id</text><text class="field" x="24" y="122">name</text>
+    <text class="field" x="24" y="153">center_lat / center_lng</text><text class="field" x="24" y="184">radius_m</text>
+  </g>
+
+  <!-- Tasks -->
+  <g transform="translate(565 515)">
+    <rect class="entity" rx="16" width="305" height="260"/>
+    <path class="head" d="M16 0H289A16 16 0 0 1 305 16V58H0V16A16 16 0 0 1 16 0Z"/>
+    <text class="headText" x="24" y="38">tasks</text>
+    <text class="field key" x="24" y="91">PK  id</text><text class="field" x="24" y="122">title / type / priority</text>
+    <text class="field" x="24" y="153">FK  zone_id</text><text class="field" x="24" y="184">FK  created_by</text>
+    <text class="field" x="24" y="215">FK  assigned_to</text><text class="field" x="24" y="246">completed_at / closed_at</text>
+  </g>
+
+  <!-- Notifications -->
+  <g transform="translate(1130 420)">
+    <rect class="entity" rx="16" width="340" height="220"/>
+    <path class="head" d="M16 0H324A16 16 0 0 1 340 16V58H0V16A16 16 0 0 1 16 0Z"/>
+    <text class="headText" x="24" y="38">notifications</text>
+    <text class="field key" x="24" y="91">PK  id</text><text class="field" x="24" y="122">FK  user_id</text>
+    <text class="field" x="24" y="153">FK  record_id</text><text class="field" x="24" y="184">FK  task_id</text>
+    <text class="field" x="24" y="213">message / kind / read_at</text>
+  </g>
+
+  <!-- Audit logs -->
+  <g transform="translate(1130 690)">
+    <rect class="entity" rx="16" width="340" height="145"/>
+    <path class="head" d="M16 0H324A16 16 0 0 1 340 16V58H0V16A16 16 0 0 1 16 0Z"/>
+    <text class="headText" x="24" y="38">audit_logs</text>
+    <text class="field key" x="24" y="91">PK  id</text><text class="field" x="155" y="91">FK  actor_id</text>
+    <text class="field" x="24" y="122">action / entity / entity_id</text>
+  </g>
+
+  <text class="legend" x="70" y="860">Key: PK = primary key · FK = foreign key · notifications reference either a record or a task</text>
+</svg>

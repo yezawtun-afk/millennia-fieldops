@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">Millennia FieldOps offline sync flow</title>
+  <desc id="desc">A flow diagram showing field capture on a phone, the local SQLite outbox, network reconnection, and upload to Supabase.</desc>
+  <defs>
+    <style>
+      .bg{fill:#f7f8f5}.title{font:700 40px Arial,sans-serif;fill:#123f35}.subtitle{font:22px Arial,sans-serif;fill:#567169}.node{fill:#fff;stroke:#b9d4c7;stroke-width:2}.nodeDark{fill:#123f35}.nodeGreen{fill:#dcefe3;stroke:#8fc4a6;stroke-width:2}.nodeAmber{fill:#f3edcf;stroke:#d6c56f;stroke-width:2}.head{font:700 24px Arial,sans-serif;fill:#123f35}.headLight{font:700 24px Arial,sans-serif;fill:#fff}.body{font:18px Arial,sans-serif;fill:#27483f}.minor{font:16px Arial,sans-serif;fill:#567169}.number{font:700 26px Arial,sans-serif;fill:#65a978}.edge{fill:none;stroke:#5d9980;stroke-width:4}.edgeDash{fill:none;stroke:#b59826;stroke-width:3;stroke-dasharray:10 9}.label{font:600 16px Arial,sans-serif;fill:#356353}.labelAmber{font:600 16px Arial,sans-serif;fill:#897716}
+    </style>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#5d9980"/></marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#b59826"/></marker>
+  </defs>
+  <rect class="bg" width="1600" height="900"/>
+  <text class="title" x="80" y="78">Offline-first sync flow</text>
+  <text class="subtitle" x="80" y="116">Phone capture → local SQLite outbox → Supabase when connectivity returns</text>
+
+  <!-- Main path -->
+  <path class="edge" marker-end="url(#arrowGreen)" d="M370 410H490"/>
+  <path class="edge" marker-end="url(#arrowGreen)" d="M820 410H940"/>
+  <path class="edge" marker-end="url(#arrowGreen)" d="M1270 410H1380"/>
+  <text class="label" x="390" y="382">save locally</text>
+  <text class="label" x="840" y="382">connection returns</text>
+  <text class="label" x="1287" y="382">synced</text>
+
+  <!-- Retry path -->
+  <path class="edgeDash" marker-end="url(#arrowAmber)" d="M1105 575C1105 705 655 705 655 575"/>
+  <text class="labelAmber" x="794" y="735">Upload fails? Keep the item in the outbox and retry automatically</text>
+
+  <!-- Phone -->
+  <g transform="translate(80 280)">
+    <rect class="nodeGreen" rx="22" width="290" height="260"/>
+    <rect class="nodeDark" x="104" y="-34" rx="18" width="82" height="42"/>
+    <text x="130" y="-6" style="font:700 18px Arial,sans-serif;fill:#fff">PHONE</text>
+    <text class="number" x="30" y="54">1</text>
+    <text class="head" x="30" y="95">Capture a record</text>
+    <text class="body" x="30" y="135">Observation details</text>
+    <text class="body" x="30" y="165">GPS location</text>
+    <text class="body" x="30" y="195">Photos</text>
+    <text class="minor" x="30" y="233">Works with or without signal</text>
+  </g>
+
+  <!-- SQLite -->
+  <g transform="translate(490 250)">
+    <rect class="node" rx="22" width="330" height="320"/>
+    <rect class="nodeDark" x="0" y="0" rx="22" width="330" height="72"/>
+    <rect class="nodeDark" x="0" y="44" width="330" height="28"/>
+    <text class="headLight" x="32" y="44">SQLite outbox</text>
+    <text class="number" x="30" y="118">2</text>
+    <text class="head" x="30" y="158">Queue the work safely</text>
+    <text class="body" x="30" y="201">draft</text>
+    <text class="minor" x="155" y="201">unfinished local work</text>
+    <text class="body" x="30" y="236">pending</text>
+    <text class="minor" x="155" y="236">ready to upload</text>
+    <text class="body" x="30" y="271">error</text>
+    <text class="minor" x="155" y="271">held for retry</text>
+  </g>
+
+  <!-- Sync engine -->
+  <g transform="translate(940 280)">
+    <rect class="nodeAmber" rx="22" width="330" height="260"/>
+    <text class="number" x="30" y="54">3</text>
+    <text class="head" x="30" y="95">Sync engine</text>
+    <text class="body" x="30" y="138">Detects network access</text>
+    <text class="body" x="30" y="174">Uploads photos first</text>
+    <text class="body" x="30" y="210">Uploads the record next</text>
+    <text class="minor" x="30" y="239">One upload process at a time</text>
+  </g>
+
+  <!-- Supabase -->
+  <g transform="translate(1380 280)">
+    <rect class="nodeGreen" rx="22" width="170" height="260"/>
+    <text class="number" x="28" y="54">4</text>
+    <text class="head" x="28" y="95">Supabase</text>
+    <text class="body" x="28" y="140">Storage</text>
+    <text class="body" x="28" y="176">Records</text>
+    <text class="body" x="28" y="212">Review queue</text>
+  </g>
+
+  <!-- Status callout -->
+  <g transform="translate(80 650)">
+    <rect x="0" y="0" width="1390" height="102" rx="18" fill="#e8f1ec"/>
+    <text class="head" x="30" y="42">Worker-visible sync status</text>
+    <text class="body" x="30" y="76">Synced · Syncing · Offline with queued records · Needs retry</text>
+    <text class="minor" x="850" y="76">Photos leave the phone after successful upload</text>
+  </g>
+
+  <text class="minor" x="80" y="840">Millennia FieldOps · Offline work is preserved locally until the record reaches the shared backend</text>
+</svg>
