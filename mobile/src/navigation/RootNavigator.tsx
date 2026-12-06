@@ -24,6 +24,7 @@ import { Sidebar } from "../components/Sidebar";
 import { useI18n } from "../i18n";
 import { watchNotifications } from "../lib/notifications";
 import type { AuthStackParamList, MainTabParamList, RootStackParamList } from "./types";
+import { showRecords } from "./records";
 
 const AuthStack = createNativeStackNavigator<AuthStackParamList>();
 const RootStack = createNativeStackNavigator<RootStackParamList>();
@@ -104,10 +105,13 @@ function MainTabs({ navigation }: NativeStackScreenProps<RootStackParamList, "Ta
 
   // Drafts are finished in My records, so the panel sends the worker to that
   // tab rather than growing a second drafts screen. The nested params are how
-  // the parent stack asks the tab navigator to switch.
+  // the parent stack asks the tab navigator to switch. It asks for the
+  // unfiltered list, because this tab remembers its filters: a worker who was
+  // last looking at rejected records would otherwise open the panel and find
+  // their drafts missing.
   function openDrafts() {
     setPanelOpen(false);
-    navigation.navigate("Tabs", { screen: "Records" });
+    navigation.navigate("Tabs", { screen: "Records", params: showRecords() });
   }
 
   // Assigned work is the first section of Home, so the panel sends the worker
