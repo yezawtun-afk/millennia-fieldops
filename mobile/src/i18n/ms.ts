@@ -489,8 +489,11 @@ export const ms: Record<string, string> = {
     "Bahaya yang diluluskan dan masih perlu diselesaikan akan muncul di sini.",
   "Finished jobs appear here with their notes and after photos.":
     "Kerja yang selesai akan muncul di sini bersama nota dan foto selepas.",
-  "Completion filters use the job state, so the review status is set to all.":
-    "Penapis status kerja menggunakan status kerja, jadi status semakan ditetapkan kepada semua.",
+  "Choosing one of these sets the review status to all.":
+    "Memilih salah satu daripada ini menetapkan status semakan kepada semua.",
+  "No drafts on this phone": "Tiada draf pada telefon ini",
+  "A draft is a record you started and kept on this phone. Open it here to finish and submit it.":
+    "Draf ialah rekod yang anda mulakan dan simpan pada telefon ini. Buka di sini untuk menyiapkannya dan menghantar.",
 
   // Finishing an approved hazard job.
   "To do": "Untuk dibuat",

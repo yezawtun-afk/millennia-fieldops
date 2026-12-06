@@ -155,13 +155,15 @@ export function ListRow({
   );
 }
 
-// A single readout in a divided strip: label above, figure below.
+// A single readout in a divided strip: label above, figure below. Pass onPress
+// to make it a shortcut into the list it counts.
 export function StatCell({
   label,
   value,
   tone,
   last,
   labelHeight,
+  onPress,
 }: {
   label: string;
   value: number | string;
@@ -173,12 +175,13 @@ export function StatCell({
    * Malay. Left unset, the label takes the height it needs.
    */
   labelHeight?: number;
+  onPress?: () => void;
 }) {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
 
-  return (
-    <View style={[styles.statCell, !last && styles.statCellLine]}>
+  const body = (
+    <>
       <Text
         style={[
           styles.statLabel,
@@ -188,7 +191,25 @@ export function StatCell({
         {label}
       </Text>
       <Text style={[styles.statValue, { color: tone ?? colors.ink }]}>{value}</Text>
-    </View>
+    </>
+  );
+
+  if (!onPress) return <View style={[styles.statCell, !last && styles.statCellLine]}>{body}</View>;
+
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityValue={{ text: String(value) }}
+      style={({ pressed }) => [
+        styles.statCell,
+        !last && styles.statCellLine,
+        pressed && { backgroundColor: colors.panel },
+      ]}
+    >
+      {body}
+    </Pressable>
   );
 }
 

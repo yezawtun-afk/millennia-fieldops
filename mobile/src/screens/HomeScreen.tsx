@@ -20,6 +20,7 @@ import { SyncBadge } from "../components/SyncBadge";
 import { radius, spacing, tapTarget, type ThemeScale } from "../theme";
 import { useTheme, useThemedStyles } from "../lib/useTheme";
 import { ROLE_LABELS, PRIORITY_LABELS, STATUS_LABELS, formatDate } from "../lib/format";
+import { showRecords } from "../navigation/records";
 import type { FieldRecord, FieldTask, RecordType, RemediationPriority } from "../lib/types";
 import type { TabScreenProps } from "../navigation/types";
 
@@ -355,15 +356,32 @@ export function HomeScreen({ navigation }: Props) {
       ) : null}
 
       <View style={styles.strip}>
-        <StatCell label={t("Approved")} value={summary.approved} labelHeight={28} />
+        <StatCell
+          label={t("Approved")}
+          value={summary.approved}
+          labelHeight={28}
+          onPress={() => navigation.navigate("Records", showRecords({ status: "approved" }))}
+        />
         <StatCell
           label={t("In review")}
           value={summary.pending}
           tone={summary.pending > 0 ? colors.pendingInk : colors.ink}
           labelHeight={28}
+          onPress={() => navigation.navigate("Records", showRecords({ status: "pending" }))}
         />
-        <StatCell label={t("Rejected")} value={summary.rejected} labelHeight={28} />
-        <StatCell label={t("Drafts")} value={drafts} last labelHeight={28} />
+        <StatCell
+          label={t("Rejected")}
+          value={summary.rejected}
+          labelHeight={28}
+          onPress={() => navigation.navigate("Records", showRecords({ status: "rejected" }))}
+        />
+        <StatCell
+          label={t("Drafts")}
+          value={drafts}
+          last
+          labelHeight={28}
+          onPress={() => navigation.navigate("Records", showRecords({ completion: "drafts" }))}
+        />
       </View>
 
       {heldWork.length > 0 ? (
@@ -423,7 +441,7 @@ export function HomeScreen({ navigation }: Props) {
             {t("{count} unfinished drafts on this phone.", { count: drafts })}
           </Text>
           <Pressable
-            onPress={() => navigation.navigate("Records")}
+            onPress={() => navigation.navigate("Records", showRecords({ completion: "drafts" }))}
             accessibilityRole="button"
             accessibilityLabel={t("Finish in My records")}
             style={({ pressed }) => [styles.draftLinkTap, pressed && { opacity: 0.6 }]}
@@ -461,7 +479,7 @@ export function HomeScreen({ navigation }: Props) {
       <View style={{ height: spacing.xl }} />
 
       <SectionTitle
-        onPress={() => navigation.navigate("Records")}
+        onPress={() => navigation.navigate("Records", showRecords())}
         action={<Text style={styles.link}>{t("See all")}</Text>}
       >
         {t("Recent records")}

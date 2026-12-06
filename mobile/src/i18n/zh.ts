@@ -451,8 +451,11 @@ export const zh: Record<string, string> = {
     "已批准但尚未完成的隐患工作会显示在这里。",
   "Finished jobs appear here with their notes and after photos.":
     "已完成的工作会连同备注和完成后照片显示在这里。",
-  "Completion filters use the job state, so the review status is set to all.":
-    "完成状态筛选按工作状态筛选，因此审核状态会设为全部。",
+  "Choosing one of these sets the review status to all.":
+    "选择其中一项会将审核状态设为全部。",
+  "No drafts on this phone": "此手机上暂无草稿",
+  "A draft is a record you started and kept on this phone. Open it here to finish and submit it.":
+    "草稿是您在此手机上开始并保存的记录。在此打开以完成并提交。",
 
   // Finishing an approved hazard job.
   "To do": "待办",

@@ -2,6 +2,7 @@ import type { CompositeScreenProps, NavigatorScreenParams } from "@react-navigat
 import type { BottomTabScreenProps } from "@react-navigation/bottom-tabs";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { HazardSeverity, RecordType } from "../lib/types";
+import type { RecordsFilterRequest } from "./records";
 
 export type AuthStackParamList = {
   Login: undefined;
@@ -36,7 +37,8 @@ export type MainTabParamList = {
   Home: undefined;
   Map: undefined;
   New: { type?: RecordType; draftId?: string; prefill?: RecordPrefill } | undefined;
-  Records: undefined;
+  /** My records, opened with an optional filter (see navigation/records.ts). */
+  Records: RecordsFilterRequest | undefined;
   Alerts: undefined;
 };
 

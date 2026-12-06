@@ -66,6 +66,7 @@ import {
 import { formatBytes, holdPhotos } from "../lib/storage";
 import { GROWTH_STAGES, HAZARD_TYPES, HEALTH_CONDITIONS, READING_TYPES } from "../lib/format";
 import type { HazardSeverity, OutboxRecord, RecordType, Zone } from "../lib/types";
+import { showRecords } from "../navigation/records";
 import type { TabScreenProps } from "../navigation/types";
 
 type Props = TabScreenProps<"New">;
@@ -701,7 +702,7 @@ export function NewRecordScreen({ navigation, route }: Props) {
           "This record is kept as a draft on this phone. Open My records to finish it and submit it when you have signal."
         )
       );
-      navigation.navigate("Records");
+      navigation.navigate("Records", showRecords());
     } catch (error) {
       setBusy(false);
       setMessage({
@@ -782,7 +783,7 @@ export function NewRecordScreen({ navigation, route }: Props) {
           )
         );
       }
-      navigation.navigate("Records");
+      navigation.navigate("Records", showRecords());
     } catch (error) {
       setBusy(false);
       errorHaptic();

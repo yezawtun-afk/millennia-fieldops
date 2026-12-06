@@ -1,4 +1,4 @@
-﻿import React, { memo, useCallback, useMemo, useState } from "react";
+﻿import React, { memo, useCallback, useEffect, useMemo, useState } from "react";
 import {
   Alert,
   FlatList,
@@ -385,7 +385,7 @@ function SyncRow({ syncing, onSync }: { syncing: boolean; onSync: () => void }) 
   );
 }
 
-export function MyRecordsScreen({ navigation }: Props) {
+export function MyRecordsScreen({ navigation, route }: Props) {
   const { profile, session } = useAuth();
   const { t } = useI18n();
   const styles = useThemedStyles(makeStyles);
@@ -403,6 +403,19 @@ export function MyRecordsScreen({ navigation }: Props) {
   const [completionFilter, setCompletionFilter] = useState<CompletionFilter>("all");
   const [filtersOpen, setFiltersOpen] = useState(false);
 
+  // The Home stat strip opens this tab already filtered: tapping "Rejected"
+  // should show the rejected records, not the whole history. The search box and
+  // type filter are cleared so the figure is not hidden behind an old query.
+  // `at` changes on every tap, so choosing the same figure twice still works.
+  const filterRequest = route.params?.at;
+  useEffect(() => {
+    if (filterRequest === undefined) return;
+    setQuery("");
+    setTypeFilter("all");
+    setStatusFilter(route.params?.status ?? "all");
+    setCompletionFilter(route.params?.completion ?? "all");
+  }, [filterRequest, route.params?.status, route.params?.completion]);
+
   const needle = query.trim().toLowerCase();
   const filtersActive =
     needle.length > 0 ||
@@ -415,8 +428,12 @@ export function MyRecordsScreen({ navigation }: Props) {
 
   // A review status only exists after upload, and a completion only exists once
   // a job is done, so either filter hides the local drafts and queue rather than
-  // pretending a draft is "approved" or "complete".
+  // pretending a draft is "approved" or "complete". Drafts are the exception:
+  // they are local by definition, so that filter shows only them.
   const showLocal = statusFilter === "all" && completionFilter === "all";
+  const showDrafts =
+    statusFilter === "all" &&
+    (completionFilter === "all" || completionFilter === "drafts");
 
   // The type and search filters apply to every group below, so they are worked
   // out once.
@@ -449,7 +466,7 @@ export function MyRecordsScreen({ navigation }: Props) {
   // only them. In both cases the review-status filter is ignored because the
   // sheet locks it to "All statuses".
   const submitted = useMemo(() => {
-    if (completionFilter === "open") return [];
+    if (completionFilter === "open" || completionFilter === "drafts") return [];
     return base.filter((record) => {
       if (holdsJob(record, userId)) return false;
       if (completionFilter === "done") return Boolean(record.completed_at);
@@ -461,7 +478,7 @@ export function MyRecordsScreen({ navigation }: Props) {
   // are about review decisions, so open jobs (which are always approved) would
   // be out of place there.
   const openJobs = useMemo(() => {
-    if (completionFilter === "done") return [];
+    if (completionFilter === "done" || completionFilter === "drafts") return [];
     if (
       completionFilter === "all" &&
       statusFilter !== "all" &&
@@ -484,8 +501,8 @@ export function MyRecordsScreen({ navigation }: Props) {
   );
 
   const drafts = useMemo(
-    () => (showLocal ? localRows.filter((row) => row.status === "draft") : []),
-    [showLocal, localRows]
+    () => (showDrafts ? localRows.filter((row) => row.status === "draft") : []),
+    [showDrafts, localRows]
   );
   const queued = useMemo(
     () => (showLocal ? localRows.filter((row) => row.status !== "draft") : []),
@@ -500,13 +517,16 @@ export function MyRecordsScreen({ navigation }: Props) {
     const inTypeScope = records.filter(
       (record) => typeFilter === "all" || record.type === typeFilter
     );
-    if (completionFilter === "open") return inTypeScope.filter((record) => holdsJob(record, userId)).length;
-    if (completionFilter === "done")
-      return inTypeScope.filter((record) => Boolean(record.completed_at)).length;
-    if (!showLocal) return inTypeScope.length;
     const localInTypeScope = outbox.filter(
       (row) => typeFilter === "all" || row.payload.type === typeFilter
     );
+    if (completionFilter === "drafts")
+      return localInTypeScope.filter((row) => row.status === "draft").length;
+    if (completionFilter === "open")
+      return inTypeScope.filter((record) => holdsJob(record, userId)).length;
+    if (completionFilter === "done")
+      return inTypeScope.filter((record) => Boolean(record.completed_at)).length;
+    if (!showLocal) return inTypeScope.length;
     return inTypeScope.length + localInTypeScope.length;
   }, [records, outbox, typeFilter, completionFilter, showLocal, userId]);
   const visibleShown = drafts.length + queued.length + openJobs.length + submitted.length;
@@ -639,23 +659,31 @@ export function MyRecordsScreen({ navigation }: Props) {
         kind: "empty",
         key: "empty",
         icon:
-          completionFilter === "done"
-            ? "checkmark-done-outline"
-            : completionFilter === "open"
-              ? "construct-outline"
-              : "search",
+          completionFilter === "drafts"
+            ? "document-text-outline"
+            : completionFilter === "done"
+              ? "checkmark-done-outline"
+              : completionFilter === "open"
+                ? "construct-outline"
+                : "search",
         title:
-          completionFilter === "open"
-            ? t("No jobs to do")
-            : completionFilter === "done"
-              ? t("No completed jobs yet")
-              : t("No records match"),
+          completionFilter === "drafts"
+            ? t("No drafts on this phone")
+            : completionFilter === "open"
+              ? t("No jobs to do")
+              : completionFilter === "done"
+                ? t("No completed jobs yet")
+                : t("No records match"),
         hint:
-          completionFilter === "open"
-            ? t("Approved hazards you still need to finish appear here.")
-            : completionFilter === "done"
-              ? t("Finished jobs appear here with their notes and after photos.")
-              : t("Try a different word or clear the filters."),
+          completionFilter === "drafts"
+            ? t(
+                "A draft is a record you started and kept on this phone. Open it here to finish and submit it."
+              )
+            : completionFilter === "open"
+              ? t("Approved hazards you still need to finish appear here.")
+              : completionFilter === "done"
+                ? t("Finished jobs appear here with their notes and after photos.")
+                : t("Try a different word or clear the filters."),
         clear: true,
       });
     } else {

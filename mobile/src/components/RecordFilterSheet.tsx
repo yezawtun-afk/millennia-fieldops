@@ -11,7 +11,7 @@ import { Button, ChipGroup } from "./ui";
 
 export const STATUS_FILTERS = ["all", "pending", "approved", "rejected"] as const;
 export const TYPE_FILTERS = ["all", "flora", "soil_water", "hazard"] as const;
-export const COMPLETION_FILTERS = ["all", "open", "done"] as const;
+export const COMPLETION_FILTERS = ["all", "open", "done", "drafts"] as const;
 
 export type StatusFilter = (typeof STATUS_FILTERS)[number];
 export type TypeFilter = (typeof TYPE_FILTERS)[number];
@@ -41,6 +41,7 @@ const COMPLETION_LABELS: Record<CompletionFilter, string> = {
   all: "All",
   open: "Incomplete",
   done: "Completed",
+  drafts: "Drafts",
 };
 
 export function RecordFilterSheet({
@@ -123,7 +124,7 @@ export function RecordFilterSheet({
               />
               {completionChosen ? (
                 <Text style={styles.hint}>
-                  {t("Completion filters use the job state, so the review status is set to all.")}
+                  {t("Choosing one of these sets the review status to all.")}
                 </Text>
               ) : null}
             </View>
