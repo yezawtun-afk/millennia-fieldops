@@ -1,49 +1,37 @@
 "use client";
 
-// Keeps the page current without the user pressing refresh - and proves it.
+// Keeps the page current without reloading it.
 //
-// The web app is server-rendered, so the simplest reliable signal is to ask the
-// router to fetch the page again in place every ten seconds. That picks up
-// anything a field worker sends from the phone: a new record, a new review, a
-// deleted record, a new zone. Because only the server-rendered data is refetched,
-// open forms, typed text and scroll position survive.
+//  1. Supabase Realtime (push) - on table change, refresh the route in place
+//     via router.refresh(). Client-side: same page, forms/text/scroll survive.
+//  2. Polling fallback - when Realtime is disconnected, refetch every 10s.
 //
-// The badge used to read "Live 10s", which asked the reader to take the polling
-// on trust. It now counts down, says "Updating" while the fetch is actually in
-// flight, and rests on "Updated just now" - so the ten seconds are visible
-// rather than asserted.
-//
-// The poll pauses while the tab is in the background and catches up as soon as
-// it comes back, so a forgotten tab costs nothing.
+// Badge shows the active source: "Live" (Realtime), countdown (polling),
+// "Updating..." / "Updated just now" around a refresh.
+
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { RefreshCw } from "lucide-react";
 import { useI18n } from "@/i18n";
+import { useRealtimeContext } from "@/components/RealtimeProvider";
 
 const POLL_MS = 10_000;
-// When the tab comes back we refresh at once, but never twice in a row: a phone
-// that fires focus and visibility together should not cause two fetches.
 const MIN_GAP_MS = 3_000;
-// Long enough to read, short enough that the countdown feels continuous.
 const UPDATED_HOLD_MS = 2_000;
-// A fast local response would otherwise flash the spinner for one frame; keep
-// "Updating" on screen long enough to be seen, without delaying the fetch.
 const MIN_SPIN_MS = 500;
-// Half a second keeps the digits honest without spinning the main thread.
 const TICK_MS = 500;
 
-type Phase = "counting" | "updating" | "updated" | "paused" | "offline";
+type Phase = "live" | "updating" | "updated" | "polling" | "paused" | "offline";
 
 export function AutoRefresh() {
   const router = useRouter();
   const pathname = usePathname();
   const { t } = useI18n();
   const [isPending, startTransition] = useTransition();
-  const [phase, setPhase] = useState<Phase>("counting");
+  const [phase, setPhase] = useState<Phase>("polling");
   const [seconds, setSeconds] = useState(POLL_MS / 1000);
+  const { connected, subscribe } = useRealtimeContext();
 
-  // Deadlines rather than decrements: a throttled background timer or a slow
-  // render cannot make the countdown drift away from the real next fetch.
   const nextRunRef = useRef(Date.now() + POLL_MS);
   const lastRunRef = useRef(Date.now());
   const holdUntilRef = useRef(0);
@@ -63,7 +51,21 @@ export function AutoRefresh() {
     startTransition(() => router.refresh());
   }, [router]);
 
+  // Realtime push: refresh the route whenever a watched table changes.
+  useEffect(() => {
+    if (!connected) return;
+    const unsubscribe = subscribe(() => {
+      setPhase("updating");
+      refresh();
+    });
+    return unsubscribe;
+  }, [connected, subscribe, refresh]);
+
   const tick = useCallback(() => {
+    if (connected) {
+      setPhase("live");
+      return;
+    }
     if (document.visibilityState !== "visible") {
       setPhase("paused");
       return;
@@ -78,8 +80,6 @@ export function AutoRefresh() {
     }
 
     const now = Date.now();
-    // A refresh that returned in 40 ms still says "Updating" for half a second,
-    // so the cycle reads as a cycle rather than a flicker.
     if (now < spinUntilRef.current) {
       setPhase("updating");
       return;
@@ -93,15 +93,13 @@ export function AutoRefresh() {
         refresh();
         return;
       }
-      // Something refreshed a moment ago; give the full ten seconds from there.
       nextRunRef.current = lastRunRef.current + POLL_MS;
     }
 
-    setPhase("counting");
+    setPhase("polling");
     setSeconds(Math.max(1, Math.ceil((nextRunRef.current - now) / 1000)));
-  }, [refresh]);
+  }, [connected, refresh]);
 
-  // The fetch finished: hold "Updated just now" before the countdown resumes.
   useEffect(() => {
     if (isPending) {
       wasPendingRef.current = true;
@@ -115,16 +113,15 @@ export function AutoRefresh() {
     }
   }, [isPending]);
 
-  // A page change already fetched fresh data, so the clock starts again there.
   useEffect(() => {
     const now = Date.now();
     lastRunRef.current = now;
     nextRunRef.current = now + POLL_MS;
     holdUntilRef.current = 0;
     spinUntilRef.current = 0;
-    setPhase("counting");
+    setPhase(connected ? "live" : "polling");
     setSeconds(POLL_MS / 1000);
-  }, [pathname]);
+  }, [pathname, connected]);
 
   useEffect(() => {
     tick();
@@ -143,19 +140,23 @@ export function AutoRefresh() {
   }, [tick]);
 
   const label =
-    phase === "updating"
-      ? t("Updating...")
-      : phase === "updated"
-        ? t("Updated just now")
-        : phase === "paused"
-          ? t("Paused")
-          : phase === "offline"
-            ? t("Offline")
-            : t("Refreshing in {seconds}s…", { seconds });
+    phase === "live"
+      ? t("Live")
+      : phase === "updating"
+        ? t("Updating...")
+        : phase === "updated"
+          ? t("Updated just now")
+          : phase === "paused"
+            ? t("Paused")
+            : phase === "offline"
+              ? t("Offline")
+              : t("Refreshing in {seconds}s\u2026", { seconds });
 
-  // Paused and offline are states, not progress: the pale green chip would read
-  // as "still working", so those two go quiet.
-  const active = phase === "counting" || phase === "updating" || phase === "updated";
+  const active =
+    phase === "live" ||
+    phase === "updating" ||
+    phase === "updated" ||
+    phase === "polling";
 
   return (
     <span
@@ -174,22 +175,19 @@ export function AutoRefresh() {
           }`}
         />
       </span>
-
-      {/* The digits change every second: hidden from assistive tech so a screen
-          reader is not interrupted ten times a minute. The purpose is exposed
-          once, in the sr-only sentence below. */}
       <span
-        className={`whitespace-nowrap text-[11px] font-medium leading-none ${active ? "text-accent" : "text-muted"}`}
+        className={`whitespace-nowrap text-[11px] font-medium leading-none ${
+          active ? "text-accent" : "text-muted"
+        }`}
         aria-hidden="true"
       >
         {label}
       </span>
       <span className="sr-only">{t("This page updates on its own")}</span>
-
       <RefreshCw
-        className={`h-3 w-3 shrink-0 ${active ? "text-accent" : "text-muted"} ${
-          phase === "updating" ? "motion-safe:animate-spin" : ""
-        }`}
+        className={`h-3 w-3 shrink-0 ${
+          active ? "text-accent" : "text-muted"
+        } ${phase === "updating" ? "motion-safe:animate-spin" : ""}`}
         aria-hidden="true"
       />
     </span>

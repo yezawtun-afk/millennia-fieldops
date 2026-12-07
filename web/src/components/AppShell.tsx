@@ -24,6 +24,7 @@ import { useI18n } from "@/i18n";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import { AutoRefresh } from "@/components/AutoRefresh";
+import { RealtimeProvider } from "@/components/RealtimeProvider";
 import { NewsBell } from "@/components/NewsBell";
 import { WeatherPill } from "@/components/WeatherPill";
 import { ROLE_LABELS } from "@/lib/format";
@@ -257,7 +258,8 @@ export function AppShell({
   }, [pathname]);
 
   return (
-    <div className="min-h-screen bg-frame">
+    <RealtimeProvider>
+      <div className="min-h-screen bg-frame">
       <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:block lg:w-[228px] lg:border-r lg:border-line">
         <SidebarContent profile={profile} />
       </aside>
@@ -329,5 +331,6 @@ export function AppShell({
         </div>
       ) : null}
     </div>
+    </RealtimeProvider>
   );
 }
