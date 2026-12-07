@@ -89,7 +89,7 @@ function Mark({ className = "h-5 w-5" }: { className?: string }) {
 // Millennia FieldOps label shown in the header.
 function FieldOpsLabel() {
   return (
-    <span className="text-[20px] font-semibold text-ink">Millennia FieldOps</span>
+    <span className="text-[18px] font-semibold text-ink">Millennia FieldOps</span>
   );
 }
 
