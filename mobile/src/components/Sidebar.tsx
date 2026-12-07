@@ -668,7 +668,7 @@ const makeStyles = ({ colors, type }: ThemeScale) =>
     brandRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
     markText: { color: colors.ink, fontSize: 16, fontWeight: "600", fontStyle: "italic", lineHeight: 20 },
     logoImage: { width: 32, height: 32, marginRight: 8 },
-    logoText: { color: colors.ink, fontSize: 14, fontWeight: "600" },
+    logoText: { color: colors.ink, fontSize: 16, fontWeight: "700" },
     brandTitle: { color: colors.ink, fontSize: 15, fontWeight: "600", lineHeight: 18 },
     brandSub: { color: colors.muted, fontSize: 11, lineHeight: 14 },
     close: { padding: 4 },

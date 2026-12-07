@@ -86,7 +86,7 @@ function LogoMark() {
         width={24}
         height={24}
       />
-      <span className="text-[12px] font-medium text-ink">Millennia FieldOps</span>
+      <span className="text-[14px] font-bold text-ink">Millennia FieldOps</span>
     </span>
   );
 }
