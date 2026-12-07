@@ -70,18 +70,6 @@ export function RealtimeProvider({
     setConnected(realtimeConnected);
   }, [realtimeConnected]);
 
-  // Keep the page title in sync with the live connection state so a background
-  // tab still signals that updates are arriving.
-  useEffect(() => {
-    const previous = document.title;
-    if (connected) {
-      document.title = `● ${previous.replace(/^● /, "")}`;
-    }
-    return () => {
-      document.title = previous;
-    };
-  }, [connected]);
-
   return (
     <RealtimeContext.Provider
       value={{ connected, lastChange, changes, subscribe }}

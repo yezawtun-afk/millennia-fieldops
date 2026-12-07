@@ -141,7 +141,7 @@ export function AutoRefresh() {
 
   const label =
     phase === "live"
-      ? t("Live")
+      ? ""
       : phase === "updating"
         ? t("Updating...")
         : phase === "updated"
