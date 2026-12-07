@@ -1,5 +1,9 @@
 import Link from "next/link";
 import { ArrowRight, Check, TriangleAlert } from "lucide-react";
+
+// Force server-side re-fetch on every router.refresh() so background updates
+// (Realtime push or 10s polling fallback) actually show new records.
+export const dynamic = "force-dynamic";
 import {
   countAwaitingVerification,
   countRecords,
