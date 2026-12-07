@@ -246,6 +246,21 @@ the *Preview* environment) if you want preview deployments to work too.
   uploaded - that is fine and expected.
 - The **web** login uses the same Supabase accounts as the mobile app.
 
+### Speed: where the dashboard's time goes
+
+- A tab you have already opened is reused from the router cache for **30 seconds**
+  (`experimental.staleTimes` in `web/next.config.mjs`). A repeat visit is instant; the
+  page's ten-second live refresh keeps the numbers current. A first visit paints that
+  route's **skeleton** (`src/app/(app)/<tab>/loading.tsx`) while the server answers.
+- If the dashboard feels slow on first load, check **where the function runs**: the
+  `x-vercel-id` response header names the region (for example `sin1::iad1` - the second
+  value is the function's). The functions default to `iad1` (US East), which adds a
+  round trip to a Singapore Supabase project. Pinning them next to the database is a
+  one-file change - `web/vercel.json` with `{ "regions": ["sin1"] }` - and needs a
+  Vercel plan that allows choosing a region.
+- The middleware checks the session on every navigation (`auth.getUser()`). That is
+  deliberate: it is what keeps a deactivated or declined account out of the dashboard.
+
 ---
 
 ## 3. Database before the first demo
@@ -306,11 +321,17 @@ notification, and it needs at least one approved field worker and one approved
 supervisor or admin to already exist (it stops with a clear message otherwise). Run it
 only when you want a fresh demo set. It writes 70 records dated 1 November through
 8 December (never later than today), shared between the approved field workers and
-reviewed by both reviewers,
-plus the job lifecycle (to assign, in progress, awaiting verification, closed, sent
-back), overdue jobs and unread alerts. Tasks and the activity log are left alone.
-Records are placed from each zone's centre and radius, so `05_seed.sql` followed by
-`07_demo_data.sql` rebuilds the demo at the coordinates in the seed file.
+reviewed by both reviewers, plus the job lifecycle (to assign, in progress, awaiting
+verification, closed, sent back), overdue jobs and 114 notifications (six unread per
+field worker, none for reviewers). Tasks and the activity log are left alone. The
+records are split 60 village / 10 INTI when the three `INTI %` zones exist, otherwise
+14 per village zone, so `05_seed.sql` followed by `07_demo_data.sql` is a complete demo
+without `14_inti_campus.sql`. Records are placed from each zone's centre and radius.
+
+> **Do not run `14_inti_campus.sql` after `07_demo_data.sql` to "top up" the campus.** It
+> deletes every record in the three INTI zones - including the ten `07` created, their
+> notifications and any job state - and inserts ten fresh unreviewed records in their
+> place. Use `14` on a database whose village data you are keeping, or `07` on its own.
 
 Setup done but the apps still fail after login? If accounts were created **before**
 the schema existed, they have no `profiles` row. Run `08_backfill_profiles.sql`

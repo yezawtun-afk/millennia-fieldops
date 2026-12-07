@@ -27,21 +27,23 @@ In the Supabase dashboard, open **SQL Editor -> New query**. Run these files fro
 2. `02_policies.sql` - Row Level Security
 3. `03_storage.sql` - the photo bucket and its rules
 4. `04_triggers.sql` - auto-create profiles, review notifications
-5. `05_seed.sql` - the 5 monitoring zones. Safe to re-run: it upserts on the zone
-   name, so running it again moves the five village zones to the coordinates in the file.
+5. `05_seed.sql` - the 5 village monitoring zones. Safe to re-run: it upserts on the
+   zone name, so running it again moves the five village zones to the coordinates in the
+   file.
 6. `06_severity_levels.sql` - **only for a database created before this file existed**:
    rebuilds the hazard severity enum as Low / Medium / Critical. It is safe to run
    anyway (it does nothing if there is no `high` value left).
 7. `07_demo_data.sql` - **optional demo data**: 70 records dated 1 November through
-   8 December (never later than today), split across the village and INTI zones,
-   shared by both approved field workers and reviewed by both reviewers. It also seeds
-   the job lifecycle (to assign, in progress, awaiting verification, closed, sent
-   back), the overdue jobs and the unread notifications. It deletes every existing
-   record and notification first, so only run it when you want a clean demo set;
-   tasks and the activity log are left alone. It stops with a clear message if there is
-   no approved field worker, reviewer or zone. Records are placed from each zone's
-   centre and radius, so `05_seed.sql` followed by `07_demo_data.sql` rebuilds the demo
-   at the seeded coordinates.
+   8 December (never later than today), shared by both approved field workers and
+   reviewed by both reviewers. It also seeds the job lifecycle (to assign, in progress,
+   awaiting verification, closed, sent back), the overdue jobs, and 114 notifications -
+   six unread for each field worker, none for the reviewers. It deletes every existing
+   record and notification first, so only run it when you want a clean demo set; tasks
+   and the activity log are left alone. It stops with a clear message if there is no
+   approved field worker, reviewer or zone. The 70 records are split 60 village / 10 INTI
+   when the three `INTI %` zones exist, and 14 per zone (70) when only the five village
+   zones exist - so `05_seed.sql` then `07_demo_data.sql` is a complete demo on its own.
+   Records are placed from each zone's centre and radius.
 8. `08_backfill_profiles.sql` - **optional repair** for accounts created before the
    profile trigger existed; it adds the missing `profiles` rows.
 9. `09_delete_own_pending.sql` - lets a field worker delete their own record while it
@@ -61,8 +63,13 @@ In the Supabase dashboard, open **SQL Editor -> New query**. Run these files fro
     were already finished as closed.
 14. `14_inti_campus.sql` - **optional second demo site**: three zones and ten
     records around the INTI International University campus in Nilai, about 18 km
-    from the village. It adds to the village data and leaves it alone; re-running
-    it refreshes only its own ten records. Needs an approved field worker account.
+    from the village. Needs an approved field worker account. **`07_demo_data.sql`
+    already covers this site**, so you do not need both: run `14` when you want the
+    campus zones on a database whose village data you are keeping, and skip it when
+    you are running `07` for a fresh demo. Running `14` **after** `07` deletes the ten
+    campus records `07` created (their notifications and any job state go with them)
+    and inserts ten new ones, so it is not a harmless refresh - treat it as a reset of
+    those records.
 15. `15_field_work.sql` - widens that loop to **flora and soil & water** (it was hazards
     only), without changing any signature.
 16. `16_tasks.sql` - **standalone tasks**: work with no source record ("clear the drain at

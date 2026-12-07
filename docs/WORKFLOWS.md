@@ -202,6 +202,12 @@ sequenceDiagram
     Web-->>S: file download
 ```
 
+The dashboard is live but not chatty: each open page re-fetches in place every ten seconds
+(the green *Live* label), while a tab you have already visited is reused from the router
+cache for up to thirty seconds, so moving between pages does not wait for the server. A
+first visit shows that page's skeleton (`loading.tsx`) until the data arrives; a write calls
+`router.refresh()` so the page you are on shows its own result immediately.
+
 ## Roles and permissions matrix
 
 | Action | Field worker | Supervisor | Admin |

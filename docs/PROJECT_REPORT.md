@@ -3,7 +3,7 @@
 **Project:** Millennia FieldOps (updated build)
 **Type:** Capstone project — field data collection system for Millennia Village quarry restoration
 **Repository:** https://github.com/yezawtun-afk/millennia-fieldops-rewrite (branch `main`)
-**Report date:** 20 October 2026
+**Report date:** 20 October 2026 — **updated 7 December 2026** (performance pass and demo-data reseed)
 **Status:** **Live and demo-ready** — mobile APK built, web dashboard deployed, database seeded.
 
 ---
@@ -25,10 +25,11 @@ The system was built with three parts sharing **one Supabase backend**:
 | Backend & database | `supabase/` | Supabase (PostgreSQL, Auth, Storage, REST) | Shared |
 
 Maps use **Leaflet.js** with **OpenStreetMap** tiles; the web map opens on the village
-itself (**2.752616, 101.906463**), with the five monitoring zones drawn around it.
+itself (**2.752616, 101.906463**), with five monitoring zones drawn around it, and the
+optional INTI campus site adds three more ~18 km away.
 
 **State (core verified on 20 Oct 2026; the field-work, task and instruction work added in
-Nov 2026):**
+Nov 2026; tab-speed and dark-mode work in Dec 2026):**
 
 - **Mobile:** installable Android APK built in the Expo cloud (profile `preview`, internal
   distribution), package `my.millennia.fieldops`, app version `2.2.0` — the native runtime
@@ -36,10 +37,11 @@ Nov 2026):**
   (expo-updates), so later JavaScript changes reach an installed phone through `eas update`
   without a new APK.
 - **Web:** deployed at **https://millennia-fieldops-rewrite.vercel.app/** (HTTP 200, login redirect working).
-- **Database:** schema, 5 monitoring zones, 4 profiles (admin, supervisor, two field
-  workers), 70 demo records and 40 worker notifications, plus the field-work columns,
-  the `tasks` table and `work_instructions` (all present and verified over the production
-  REST API).
+- **Database:** schema, **8 monitoring zones** (5 around the village, 3 on the INTI
+  campus), 4 profiles (admin, supervisor, two field workers), the **70-record demo set**
+  (60 village + 10 campus, 1 Nov → 8 Dec) and 114 notifications, plus the field-work
+  columns, the `tasks` table and `work_instructions` (all present and verified over the
+  production REST API).
 - **Work management:** any approved record can be assigned, finished and verified, and
   standalone tasks cover work with no record behind it. Every assignment carries written
   instructions, and the instruction travels to the phone.
@@ -123,7 +125,11 @@ connection exists. This is what makes the app genuinely usable on the ridge with
 - **Dark mode on the phone**, chosen in the side panel (*Dark mode* switch) and remembered
   on the device. The palette is a second, hand-tuned set of colours rather than an
   inversion: surfaces, both text tiers and every tint/ink pair were re-picked so text keeps
-  its contrast at night. The map's tiles are darkened in the page itself. The setting is
+  its contrast at night. The map's tiles are darkened in the page itself, and switching the
+  theme **repaints the map in place** (the page reads CSS variables and the app pushes the
+  new palette in) instead of reloading the WebView - the zoom, the tiles and an open popup
+  survive the switch. Tabs that are not on screen stop re-rendering (`freezeOnBlur`), so the
+  toggle only touches the visible screen. The setting is
   an explicit Light/Dark choice; following the phone's system setting needs a new native
   build, because the installed app declares a light-only interface, so it is not offered
   yet. Dark mode is a phone feature: the web dashboard keeps its light theme.
@@ -198,6 +204,10 @@ connection exists. This is what makes the app genuinely usable on the ridge with
   urgency (unassigned → with a worker → to verify), closed work is folded away, and the
   dashboard's "Waiting on you" block links to tasks awaiting verification.
 - Interactive Leaflet map of the site: records plotted over the monitoring zones.
+- **Fast tab switching**: a tab already opened is reused from the router cache for thirty
+  seconds (`experimental.staleTimes`), and a first visit paints that route's own **skeleton**
+  (`loading.tsx` per tab, built from shared `Skeletons.tsx` blocks) until the server answers,
+  so the click never looks dead and the content lands without the layout moving.
 - Review and verification: approve / reject with a comment, sent back to the worker.
 - **Delete records** (administrators): permanently remove a record from the list or the
   record page, with a two-click confirmation; its photos and notifications are removed
@@ -236,7 +246,7 @@ connection exists. This is what makes the app genuinely usable on the ridge with
 | Table | Purpose | Notes |
 | --- | --- | --- |
 | `profiles` | one row per auth user: full name, email, optional `phone`, role, `is_active`, approval `status` (`pending`/`approved`/`declined`) + decision fields | auto-created by trigger as pending; roles: `field_worker`, `supervisor`, `admin` |
-| `zones` | the 5 monitoring zones of Millennia Village | name, description, colour, centre lat/lng, radius in metres |
+| `zones` | the monitoring zones: 5 around Millennia Village and 3 on the INTI campus (the optional second site) | name, description, colour, centre lat/lng, radius in metres |
 | `records` | the field observations | type, severity, status (`pending`/`approved`/`rejected`), GPS, photos, reviewer + comment; an approved record can also carry field work (`assigned_to`, `priority`, `due_on`, `work_instructions`, completion and closure fields) |
 | `tasks` | standalone work with no source record | title, `notes` (why), `work_instructions` (what to do), type label, zone, priority, due date, the same work and closure timestamps as a record; no review status and no health-score effect |
 | `notifications` | per-user messages for review decisions and work | scoped per user by RLS; points at a `record_id` or a `task_id` |
@@ -285,14 +295,17 @@ connection exists. This is what makes the app genuinely usable on the ridge with
 | `supervisor@millennia.my` | `Super1234` | supervisor |
 | `worker@millennia.my` | `Worker1234` | field_worker |
 
-**Live database contents (verified 20 Oct 2026):** 5 zones laid around Millennia Village
-(2.752616, 101.906463), 4 profiles (admin, supervisor, two field workers), 70 demo records
-across all types/severities/statuses (from `07_demo_data.sql`), and 40 notifications
-visible to the worker account. Every record sits inside its zone's radius.
+**Live database contents (verified 20 Oct 2026; demo set reseeded 7 Dec 2026):** 8 zones -
+the 5 village zones around Millennia Village (2.752616, 101.906463) and 3 INTI campus zones
+near Nilai - 4 profiles (admin, supervisor, two field workers), **70 demo records**
+(60 village + 10 campus, 1 Nov → 8 Dec 2026) across all types/severities/statuses from
+`07_demo_data.sql`, and 114 notifications (six unread per field worker, none for the
+reviewers). Every record sits inside its zone's radius.
 
 **Build/Expo details:** project linked as `@yezawtun_afk/millennia-fieldops`
-(projectId `51abb8a6-6521-42ba-b27e-a421b6f72b92`), Android keystore generated and
-managed in the cloud (build credentials versionCode 1), app icons and splash image
+(projectId `663bf788-c4e8-42fc-969a-0fadbd96be3f`; the older `51abb8a6-…` ID belongs to a
+retired project, so an APK built against it can never receive an update), Android keystore
+generated and managed in the cloud, app icons and splash image
 generated locally via `tools/make-app-icons.ps1` (the "Millennia / Village" wordmark in
 cream on forest green, `#1D2F24`).
 
@@ -355,9 +368,22 @@ A build of this kind always hits a few hard blockers. The final rounds, in order
    search for the host) — both paths now verified, and the check is repeatable
    (`verify-ota.js`, `verify-apk.ps1` in the working notes).
 
+6. **"Switching tabs takes three or four seconds."** Measured rather than guessed: on the
+   live dashboard a tab switch took 1.4-2.3 s while the browser's own render was ~20 ms, and
+   the RSC response accounted for the rest. Two fixes, one per side. Web: a visited tab is
+   reused from the router cache for 30 s (`experimental.staleTimes`), and each tab now has
+   its own `loading.tsx` skeleton in the shape of the real page, which appears in ~0.5 s and
+   is replaced without a layout jump - repeat visits then measure **65-86 ms**. Phone:
+   toggling dark mode force-reloaded the Leaflet WebView (the palette was baked into the
+   HTML) and re-rendered every mounted tab. The page now draws from CSS variables and the
+   app pushes a new palette in through `window.setTheme()`, and the tab navigators set
+   `freezeOnBlur`, so the switch repaints only the visible screen. The remaining first-load
+   time is infrastructure, not code: the Vercel functions run in `iad1` (US East) while
+   Supabase is in Singapore - the one-file region change is described in `docs/DEPLOY.md`.
+
 ---
 
-## 9. Verification performed (17–20 Oct 2026, plus Nov 2026 additions)
+## 9. Verification performed (17–20 Oct 2026, plus Nov–Dec 2026 additions)
 
 | Check | Result |
 | --- | --- |
@@ -367,7 +393,7 @@ A build of this kind always hits a few hard blockers. The final rounds, in order
 | `zones` table — 5 named zones around the village, colours/radii intact | ✅ |
 | Every record inside its own zone's radius, none further than 1.5 km from the site | ✅ 70 of 70 |
 | `profiles` — 4 rows, roles admin / supervisor / field_worker | ✅ |
-| `records` — 70 demo rows (14 per zone) | ✅ |
+| `records` - 70 demo rows (14 per zone then; now 60 village + 10 campus) | ✅ |
 | `notifications` — worker sees 40 (per-user RLS) | ✅ |
 | Mobile splash/config sanity (`expo config --type prebuild`) | ✅ clean |
 | Mobile TypeScript check after the offline/updates/notification work (`tsc --noEmit`) | ✅ clean |
@@ -380,6 +406,10 @@ A build of this kind always hits a few hard blockers. The final rounds, in order
 | Standalone tasks: build produces `/tasks` and `/tasks/[id]`; phone typecheck clean | ✅ clean |
 | Assignment instructions: `tsc --noEmit` (web + phone), `next build`, EN/BM/ZH key check | ✅ clean |
 | Over-the-air updates for field work and tasks published to channel `preview`, runtime `2.2.0` | ✅ update groups `0e1127b9`, `80d4a653` |
+| Demo seeder `07_demo_data.sql` re-run on a local PostgreSQL 18.6 copy of the schema | ✅ 70 records (12 pending / 48 approved / 10 rejected), 114 notifications, no future or out-of-order timestamps |
+| Web tab switch measured on the live dashboard, before and after the cache + skeleton work | ✅ 1.4-2.3 s → **65-86 ms** repeat visits; skeleton on screen in 446 ms |
+| Web production build and web/phone TypeScript checks after the skeleton work | ✅ clean |
+| Mobile OTA `da22126a` (map repaint instead of reload, `freezeOnBlur`) published, runtime `2.2.0` | ✅ device-tested by the project owner on the Map tab |
 
 **End-to-end demo smoke test (recommended order):** worker signs in on the APK → captures a
 record offline (airplane mode) → reconnects → auto-upload → admin approves on the web →
@@ -402,7 +432,9 @@ worker receives notification → admin exports hazard PDF.
 - **Phone-first accounts have no self-service password reset** (reset mail needs a real
   address). An administrator sets a new one from the web Accounts page; workers cannot
   change it from the app.
-- Demo data must be cleared/re-run per demo (`07_demo_data.sql` deletes all records).
+- Demo data is reset with `07_demo_data.sql`, which deletes all records and notifications
+  first (tasks and the audit log survive). It writes the 70-record set across both sites;
+  `14_inti_campus.sql` is not needed afterwards and would replace the ten campus records.
 - The field-work, task and instruction phases were checked with TypeScript, the production
   build, the i18n key check and the published bundle; there was no emulator or device
   attached for a tap-through, so treat the new screens as build-verified rather than
@@ -438,9 +470,9 @@ millennia-fieldops-rewrite/
 │   ├── eas.json               build profiles + EXPO_PUBLIC_* Supabase env
 │   └── src/
 │       ├── screens/           Home, Login, Register, NewRecord, MyRecords,
-│       │                      RecordDetails, CompleteJob, Notifications
+│       │                      RecordDetails, CompleteJob, Notifications, Map
 │       ├── lib/               api · sqlite (drafts/outbox) · sync · network ·
-│       │                      notifications (watcher) · updates (OTA)
+│       │                      notifications (watcher) · updates (OTA) · mapHtml
 │       ├── context/           AuthContext (session + cached profile)
 │       └── navigation/        RootNavigator
 ├── web/                       Next.js admin dashboard (deployed to Vercel)
@@ -448,9 +480,10 @@ millennia-fieldops-rewrite/
 │       ├── (app)/dashboard/   stats + charts
 │       ├── (app)/records/     list + [id] detail/review/work card
 │       ├── (app)/tasks/       standalone task board + [id] detail
-│       ├── (app)/map/         Leaflet map
-│       ├── (app)/zones/       zone management
+│       ├── (app)/map/         Leaflet map (zone add/delete lives here)
 │       ├── (app)/users/       user management
+│       ├── (app)/audit/       activity log (administrators)
+│       ├── (app)/<tab>/loading.tsx   skeleton shown while a tab loads
 │       └── api/export/     →  hazard PDF export (pdfkit)
 ├── supabase/                  01_schema … 18_profile_permissions, plus the optional
 │                              07_demo_data, 08_backfill_profiles, 14_inti_campus and the
@@ -479,4 +512,6 @@ state of the live system as of 20 October 2026 (working tree clean, everything p
 the restyle and review fixes are in commit `540914d`, the re-siting in `d89d05c`). The
 field-work loop, standalone tasks and assignment instructions were added in November 2026
 and are described as built: TypeScript, production build, i18n check and the published
-over-the-air bundle all pass.*
+over-the-air bundle all pass. The December 2026 pass added the router cache, the per-tab
+loading skeletons and the map theme repaint (commits `b85ef14` and `2dd6880`, OTA
+`da22126a`), and reseeded the demo set with the new `07_demo_data.sql` (`feb70c3`).*

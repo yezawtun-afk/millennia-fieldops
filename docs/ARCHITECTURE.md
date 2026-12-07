@@ -85,3 +85,34 @@ Millennia FieldOps is one backend shared by two front ends.
   the phone comes back online (and once at start-up).
 - Photos live as files inside the app's document directory until they are uploaded.
 - The Home and My Records screens show pending/draft counts with a **Sync now** button.
+
+## Keeping the screens quick
+
+Two costs dominate a data-heavy dashboard: the round trip to the server and the work of
+redrawing a screen that was already drawn.
+
+**Web.** Next.js renders the dashboard on the server (`web/src/app/(app)/`). Two things keep
+navigation cheap:
+
+- `experimental.staleTimes` in `next.config.mjs` lets the router reuse a page it fetched in
+  the last **30 seconds**. A tab you return to is shown from that cache immediately. Writes
+  are not hidden by it: every action calls `router.refresh()` when it finishes, which
+  re-fetches the page you are on, and the 10-second live refresh (`AutoRefresh`) keeps that
+  page current. A tab you last opened before a change made elsewhere catches up when it is
+  opened again (or within 30 seconds on its own refresh loop).
+- Every tab has a `loading.tsx` built from `web/src/components/Skeletons.tsx`. Next.js
+  streams it the moment the route is entered, so the frame and sheet stay put and only the
+  content area shows placeholder rows until the server answers. The skeletons reuse the
+  real container classes so nothing jumps when the data lands. Detail pages
+  (`records/[id]`, `records/new`, `tasks/[id]`) fall back to `(app)/loading.tsx`.
+
+**Phone.** The Map tab is a Leaflet page inside a WebView, and a WebView reloads whenever its
+HTML string changes. That is wanted when the pins change, and wrong when the theme does:
+
+- `src/lib/mapHtml.ts` writes every colour as a CSS variable and exposes
+  `window.setTheme(palette, isDark)`.
+- `RecordMap` memorises the HTML on the pins/zones/labels only (not the palette) and pushes
+  the palette in through `setTheme`, so a theme switch repaints the map and keeps the zoom,
+  the tiles and any open popup.
+- The tab and stack navigators set `freezeOnBlur: true`, so a screen you are not looking at
+  keeps its state without re-rendering when the theme context changes.

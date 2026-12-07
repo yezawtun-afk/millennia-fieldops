@@ -14,18 +14,18 @@ the dashboard draw the same picture.
 
 ---
 
-## Status: deployed and demo-ready (Nov 2026)
+## Status: deployed and demo-ready (Dec 2026)
 
 | Component | Where | Notes |
 | --- | --- | --- |
 | Web dashboard | https://millennia-fieldops-rewrite.vercel.app/ | Next.js on Vercel, redeployed on every push to `main` |
 | Android app | EAS Build (APK, internal distribution) | version `2.2.0`, native runtime for the current over-the-air channel; build profiles in `mobile/eas.json`. JavaScript changes after that arrive over the air (`eas update`, branch `preview`) and never change the version number |
-| Database | Supabase | schema, 5 monitoring zones and demo data loaded |
+| Database | Supabase | schema, 8 monitoring zones (5 around the village, 3 on the INTI campus) and the 70-record demo set loaded |
 
 Demo accounts and a full end-of-project snapshot live in
-[`docs/PROJECT_REPORT.md`](docs/PROJECT_REPORT.md)
-([Word copy](docs/PROJECT_REPORT.docx)); the deployment runbook is
-[`docs/DEPLOY.md`](docs/DEPLOY.md).
+[`docs/PROJECT_REPORT.md`](docs/PROJECT_REPORT.md) (the markdown is the current version;
+[the Word copy](docs/PROJECT_REPORT.docx) is the October submission); the deployment runbook
+is [`docs/DEPLOY.md`](docs/DEPLOY.md).
 
 ---
 
@@ -49,7 +49,10 @@ Demo accounts and a full end-of-project snapshot live in
   palette inverted: every text/background pair was chosen again so it clears about 4:1, the
   keyboard and caret follow it, and the map tiles are dimmed by the same switch. The app now
   holds the splash screen until the saved choice is read, so a dark-mode user never sees a
-  white flash at start.
+  white flash at start. Switching the theme **repaints the map in place** - the page reads
+  its colours from CSS variables and the app pushes a new palette in - so it keeps the zoom,
+  the tiles and any open popup instead of reloading the WebView. Tabs you are not looking at
+  also stop re-rendering (`freezeOnBlur`), which is what made the switch feel heavy before.
 - Automatic **GPS** (expo-location) and **photos** (expo-camera / expo-image-picker).
   Photos are **compressed on the phone before upload** (long edge 1600 px, quality 0.6,
   a second pass for very large files), so uploads use less data and storage.
@@ -118,6 +121,12 @@ Demo accounts and a full end-of-project snapshot live in
 - **Live pages**: every screen re-fetches its data in place every ten seconds (the green
   "Live" label in the header), so a record sent from the phone appears without pressing
   refresh - and anything half-typed, such as a review comment, is kept.
+- **Quick tabs**: a page you have already opened is reused from the browser's router cache
+  for thirty seconds (`experimental.staleTimes` in `web/next.config.mjs`), so going back to
+  Records or Overview is instant instead of another round trip. A first visit paints a
+  **skeleton of that page** (title, figures, table rows) the moment the link is clicked -
+  each route has its own `loading.tsx`, built from `web/src/components/Skeletons.tsx` - and
+  the real content replaces it without the layout jumping.
 - **Notification bell** in the header: a red dot for field workers when a decision on one
   of their records is unread, and for supervisors/admins when records have arrived since
   they last opened the bell. The panel lists the news and can mark it all read.
@@ -139,7 +148,8 @@ Demo accounts and a full end-of-project snapshot live in
 ### 3. Backend (`supabase/`)
 - PostgreSQL schema with enums, indexes, Row Level Security and triggers.
 - Supabase Storage bucket for photos.
-- SQL seed for the 5 monitoring zones and demo data.
+- SQL seeds for the **5 village zones** (`05_seed.sql`), the optional **3 INTI campus
+  zones** (`14_inti_campus.sql`) and the **70-record demo set** (`07_demo_data.sql`).
 
 ---
 
@@ -209,9 +219,10 @@ millennia-fieldops/
     PROJECT_REPORT.md       End-of-project report and demo accounts
     PROJECT_REPORT.docx     The same report for submission
   supabase/
-    01..17_*.sql            Numbered setup: schema, policies, storage, triggers,
+    01..18_*.sql            Numbered setup: schema, policies, storage, triggers,
                             seed, demo data, audit log, zones, job completion,
-                            field work, standalone tasks, work instructions
+                            field work, standalone tasks, work instructions,
+                            profile permissions
     functions/analyze-record  Edge function for the AI photo suggestion
   tools/                    Regenerate what is generated, never hand-edit it:
                             build-leaflet-bundle.js     inlined Leaflet for the phone map
@@ -220,9 +231,11 @@ millennia-fieldops/
                             make-app-icons.ps1          app icon and splash art
                             onedrive-links.ps1          junction workaround for OneDrive
   web/                      Next.js dashboard (TypeScript + Tailwind)
-    src/app/                Routes: login, dashboard, records, tasks, map, users, audit
+    src/app/                Routes: login, dashboard, records, tasks, map, users, audit;
+                            each tab has a loading.tsx skeleton
     src/app/api/            Login, account request, CSV/PDF export
-    src/components/         Shell, tables, map, review panel, zones; overview/ panels
+    src/components/         Shell, tables, map, review panel, zones, loading skeletons;
+                            overview/ panels
     src/i18n/               EN / MS / ZH dictionaries and the server helper
     src/lib/                Supabase clients (client, server, admin, middleware), data
                             queries, health scores, CSV and PDF writers
