@@ -32,9 +32,16 @@ In the Supabase dashboard, open **SQL Editor -> New query**. Run these files fro
 6. `06_severity_levels.sql` - **only for a database created before this file existed**:
    rebuilds the hazard severity enum as Low / Medium / Critical. It is safe to run
    anyway (it does nothing if there is no `high` value left).
-7. `07_demo_data.sql` - **optional demo data**: ~70 randomised records plus their
-   review notifications. It starts by deleting every existing record, so only run it
-   when you want a clean demo set. You need at least one signed-up account first.
+7. `07_demo_data.sql` - **optional demo data**: 70 records dated 1 November through
+   8 December (never later than today), split across the village and INTI zones,
+   shared by both approved field workers and reviewed by both reviewers. It also seeds
+   the job lifecycle (to assign, in progress, awaiting verification, closed, sent
+   back), the overdue jobs and the unread notifications. It deletes every existing
+   record and notification first, so only run it when you want a clean demo set;
+   tasks and the activity log are left alone. It stops with a clear message if there is
+   no approved field worker, reviewer or zone. Records are placed from each zone's
+   centre and radius, so `05_seed.sql` followed by `07_demo_data.sql` rebuilds the demo
+   at the seeded coordinates.
 8. `08_backfill_profiles.sql` - **optional repair** for accounts created before the
    profile trigger existed; it adds the missing `profiles` rows.
 9. `09_delete_own_pending.sql` - lets a field worker delete their own record while it

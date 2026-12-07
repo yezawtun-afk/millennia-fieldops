@@ -301,11 +301,16 @@ set role = 'admin', status = 'approved'
 where phone = '+60123456789';
 ```
 
-`07_demo_data.sql` is separate on purpose: it deletes every existing record, and it
-needs at least one field worker account to already exist. Run it only when you want a
-fresh randomised demo set. Records are placed from each zone's centre and radius, so
-`05_seed.sql` followed by `07_demo_data.sql` rebuilds the demo at the village
-coordinates in the seed file.
+`07_demo_data.sql` is separate on purpose: it deletes every existing record and
+notification, and it needs at least one approved field worker and one approved
+supervisor or admin to already exist (it stops with a clear message otherwise). Run it
+only when you want a fresh demo set. It writes 70 records dated 1 November through
+8 December (never later than today), shared between the approved field workers and
+reviewed by both reviewers,
+plus the job lifecycle (to assign, in progress, awaiting verification, closed, sent
+back), overdue jobs and unread alerts. Tasks and the activity log are left alone.
+Records are placed from each zone's centre and radius, so `05_seed.sql` followed by
+`07_demo_data.sql` rebuilds the demo at the coordinates in the seed file.
 
 Setup done but the apps still fail after login? If accounts were created **before**
 the schema existed, they have no `profiles` row. Run `08_backfill_profiles.sql`
