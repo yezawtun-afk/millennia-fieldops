@@ -76,22 +76,23 @@ function useOnlineStatus() {
   return online;
 }
 
-// The Millennia Village wordmark, shown in the header instead of a leaf icon.
-function LogoMark({ className = "h-6 w-auto" }: { className?: string }) {
+// Millennia Village logo, shown in the header.
+function LogoMark() {
   return (
-    <span
-      className={`italic text-[16px] font-semibold leading-tight text-ink ${className}`}
-      aria-hidden="true"
-    >
-      Millennia<span className="text-accent"> Village</span>
-    </span>
+    <img
+      src="/icon.png"
+      alt="Millennia Village"
+      width={40}
+      height={40}
+      className="inline-block"
+    />
   );
 }
 
 function Brand() {
   return (
     <Link href="/dashboard" className="flex items-center gap-2.5 px-3 py-4 hover:opacity-80">
-      <LogoMark className="hidden sm:inline" />
+      <LogoMark />
     </Link>
   );
 }

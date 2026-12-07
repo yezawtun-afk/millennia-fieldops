@@ -19,6 +19,7 @@ import {
   ScrollView,
   StyleSheet,
   Switch,
+  Image,
   Text,
   useWindowDimensions,
   View,
@@ -306,7 +307,11 @@ export function Sidebar({
         >
           <View style={styles.top}>
             <View style={styles.brandRow}>
-              <Text style={styles.markText}>Millennia Village</Text>
+              <Image
+                source={require('../assets/icon.png')}
+                style={styles.logoImage}
+                alt="Millennia Village"
+              />
               <View style={{ flex: 1 }}>
                 <Text style={styles.brandTitle}>Millennia FieldOps</Text>
                 <Text style={styles.brandSub}>Millennia Village</Text>
@@ -661,6 +666,7 @@ const makeStyles = ({ colors, type }: ThemeScale) =>
     top: { paddingHorizontal: spacing.lg, paddingBottom: spacing.md },
     brandRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
     markText: { color: colors.ink, fontSize: 16, fontWeight: "600", fontStyle: "italic", lineHeight: 20 },
+    logoImage: { width: 32, height: 32, marginRight: 8 },
     brandTitle: { color: colors.ink, fontSize: 15, fontWeight: "600", lineHeight: 18 },
     brandSub: { color: colors.muted, fontSize: 11, lineHeight: 14 },
     close: { padding: 4 },

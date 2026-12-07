@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { createNativeStackNavigator, type NativeStackScreenProps } from "@react-navigation/native-stack";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { Ionicons } from "@expo/vector-icons";
@@ -30,14 +30,17 @@ const AuthStack = createNativeStackNavigator<AuthStackParamList>();
 const RootStack = createNativeStackNavigator<RootStackParamList>();
 const Tabs = createBottomTabNavigator<MainTabParamList>();
 
-// The app mark shown in the header: the Millennia Village wordmark, not a
-// leaf icon.
+// The app mark shown in the header: the Millennia Village logo.
 function HeaderBrand() {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
   return (
     <View style={styles.brand}>
-      <Text style={styles.logoMark}>Millennia Village</Text>
+      <Image
+        source={require('../../assets/icon.png')}
+        style={styles.logoImage}
+        alt="Millennia Village"
+      />
     </View>
   );
 }
@@ -243,5 +246,6 @@ const makeStyles = ({ colors }: ThemeScale) =>
   StyleSheet.create({
     brand: { flexDirection: "row", alignItems: "center", gap: 8 },
     logoMark: { color: colors.ink, fontSize: 16, fontWeight: "600", fontStyle: "italic", lineHeight: 20 },
+    logoImage: { width: 32, height: 32, marginRight: 8 },
     menu: { paddingHorizontal: 2 },
 });
