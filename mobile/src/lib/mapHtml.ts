@@ -13,7 +13,12 @@ export interface MapPoint {
   id: string;
   lat: number;
   lng: number;
-  color: string;
+  /**
+   * Which record type the pin belongs to. The page reads the current colour
+   * from a CSS variable, so switching theme only restyles the pin - it does
+   * not rebuild the map and lose the zoom.
+   */
+  tone: "flora" | "soil_water" | "hazard";
   label: string;
   sub: string;
 }
@@ -71,48 +76,74 @@ export function buildMapHtml(
     openLabel: labels.openRecord,
   };
 
-  // Leaflet's own chrome (popup, zoom buttons, attribution) is white by default,
-  // which is a bright rectangle on a night map. Only overridden in dark mode, so
-  // the light map is exactly the page it has always been.
-  const chromeCss = dark
-    ? `
-  .leaflet-popup-content-wrapper, .leaflet-popup-tip {
-    background: ${colors.card};
-    color: ${colors.ink};
-    box-shadow: 0 3px 14px rgba(0, 0, 0, 0.5);
-  }
-  .leaflet-bar a, .leaflet-bar a:hover { background: ${colors.card}; color: ${colors.ink}; border-bottom-color: ${colors.line}; }
-  .leaflet-control-attribution { background: ${colors.card}; color: ${colors.muted}; }
-  .leaflet-control-attribution a { color: ${colors.primary}; }
-  /* OSM tiles are drawn for daylight. Inverting the hue and darkening keeps the
-     roads and labels legible without pulling in a second tile provider. */
-  .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.82) contrast(0.9); }
-`
-    : "";
+  // Every colour the page draws with is a CSS variable, including the pin
+  // tones. The app pushes a new palette in with window.setTheme() instead of
+  // rebuilding this HTML, which keeps the WebView from reloading (and the map
+  // from losing its zoom and its tiles) when the theme changes.
+  const palette: Record<string, string> = {
+    page: colors.page,
+    card: colors.card,
+    ink: colors.ink,
+    muted: colors.muted,
+    primary: colors.primary,
+    line: colors.line,
+    "on-tint": colors.onTint,
+    location: colors.location,
+    "location-ink": colors.locationInk,
+    "tone-flora": colors.flora,
+    "tone-soil_water": colors.water,
+    "tone-hazard": colors.hazard,
+  };
+  const paletteCss = Object.entries(palette)
+    .map(([name, value]) => `    --map-${name}: ${value};`)
+    .join("\n");
+  const themeJson = toScriptJson(palette);
 
   return `<!doctype html>
-<html>
+<html${dark ? ' class="dark"' : ""}>
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <style>${LEAFLET_CSS}</style>
 <style>${MARKER_CLUSTER_CSS}</style>
 <style>
-  html, body { margin: 0; padding: 0; height: 100%; background: ${colors.page}; }
-  #map { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: ${colors.line}; }
+  /* The palette the app pushes in. Defaults come from the theme at build time;
+     window.setTheme() rewrites them in place. */
+  :root {
+${paletteCss}
+  }
+  html, body { margin: 0; padding: 0; height: 100%; background: var(--map-page); }
+  #map { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: var(--map-line); }
   .leaflet-container { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; }
-  .leaflet-popup-content { margin: 10px 12px; font-size: 13px; line-height: 1.35; color: ${colors.ink}; }
+  .leaflet-popup-content { margin: 10px 12px; font-size: 13px; line-height: 1.35; color: var(--map-ink); }
   .leaflet-popup-content strong { font-weight: 600; }
-  .popup-sub { color: ${colors.muted}; margin-top: 2px; }
-  .popup-open { display: inline-block; margin-top: 8px; color: ${colors.primary}; font-weight: 600; text-decoration: none; }
+  .popup-sub { color: var(--map-muted); margin-top: 2px; }
+  .popup-open { display: inline-block; margin-top: 8px; color: var(--map-primary); font-weight: 600; text-decoration: none; }
   .leaflet-control-attribution { font-size: 10px; }
   .leaflet-control-zoom a { width: 34px; height: 34px; line-height: 32px; font-size: 20px; }
+
+  /* Leaflet's own chrome (popup, zoom buttons, attribution) is white by
+     default, which is a bright rectangle on a night map. */
+  .leaflet-popup-content-wrapper, .leaflet-popup-tip {
+    background: var(--map-card);
+    color: var(--map-ink);
+  }
+  .leaflet-bar a, .leaflet-bar a:hover { background: var(--map-card); color: var(--map-ink); border-bottom-color: var(--map-line); }
+  .leaflet-control-attribution { background: var(--map-card); color: var(--map-muted); }
+  .leaflet-control-attribution a { color: var(--map-primary); }
+  html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip {
+    box-shadow: 0 3px 14px rgba(0, 0, 0, 0.5);
+  }
+  /* OSM tiles are drawn for daylight. Inverting the hue and darkening keeps the
+     roads and labels legible without pulling in a second tile provider. */
+  html.dark .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.82) contrast(0.9); }
+
   .record-pin { background: transparent; border: 0; }
   .record-pin-dot {
     width: 16px;
     height: 16px;
     box-sizing: border-box;
-    border: 2.5px solid ${colors.card};
+    border: 2.5px solid var(--map-card);
     border-radius: 50%;
     box-shadow: 0 1px 4px rgba(20, 24, 27, 0.45);
   }
@@ -125,9 +156,9 @@ export function buildMapHtml(
     align-items: center;
     justify-content: center;
     border-radius: 50%;
-    border: 2px solid ${colors.card};
-    background: ${colors.primary};
-    color: ${colors.onTint};
+    border: 2px solid var(--map-card);
+    background: var(--map-primary);
+    color: var(--map-on-tint);
     font-size: 13px;
     font-weight: 700;
     box-shadow: 0 2px 8px rgba(20, 24, 27, 0.35);
@@ -142,10 +173,10 @@ export function buildMapHtml(
     margin-left: -9px;
     margin-top: -9px;
     box-sizing: border-box;
-    border: 2.5px solid ${colors.ink};
+    border: 2.5px solid var(--map-ink);
     border-radius: 50%;
-    background: ${colors.location};
-    box-shadow: 0 0 0 2px ${colors.card}, 0 2px 8px rgba(20, 24, 27, 0.4);
+    background: var(--map-location);
+    box-shadow: 0 0 0 2px var(--map-card), 0 2px 8px rgba(20, 24, 27, 0.4);
   }
   .user-cone {
     position: absolute;
@@ -157,14 +188,13 @@ export function buildMapHtml(
     margin-top: -40px;
     transform-origin: 50% 100%;
     clip-path: polygon(50% 100%, 100% 0, 0 0);
-    background: linear-gradient(to top, ${colors.location}, transparent);
+    background: linear-gradient(to top, var(--map-location), transparent);
     opacity: 0.6;
     filter: drop-shadow(0 0 1px rgba(20, 24, 27, 0.6));
     display: none;
     pointer-events: none;
     will-change: transform;
   }
-${chromeCss}
 </style>
 </head>
 <body>
@@ -173,6 +203,27 @@ ${chromeCss}
 <script>${MARKER_CLUSTER_JS.replace(/<\/script/gi, "<\\/script")}</script>
 <script>
   var DATA = ${toScriptJson(data)};
+
+  // Leaflet draws its circles and accuracy ring in SVG, where a CSS variable
+  // cannot stand in for a colour, so those few values live here as well.
+  var THEME = ${themeJson};
+
+  // Called by the app when the palette changes. Rewriting the variables keeps
+  // the tiles, the zoom and the open popup exactly where they were.
+  window.setTheme = function (next, darkFlag) {
+    var root = document.documentElement;
+    if (next) {
+      Object.keys(next).forEach(function (name) {
+        root.style.setProperty("--map-" + name, next[name]);
+      });
+      if (next.location) THEME.location = next.location;
+      if (next["location-ink"]) THEME["location-ink"] = next["location-ink"];
+    }
+    root.classList.toggle("dark", !!darkFlag);
+    if (userAccuracy) {
+      userAccuracy.setStyle({ color: THEME["location-ink"], fillColor: THEME.location });
+    }
+  };
 
   function post(message) {
     if (window.ReactNativeWebView) {
@@ -300,7 +351,7 @@ ${chromeCss}
     var marker = L.marker([point.lat, point.lng], {
       icon: L.divIcon({
         className: "record-pin",
-        html: '<div class="record-pin-dot" style="background-color:' + point.color + '"></div>',
+        html: '<div class="record-pin-dot" style="background-color:var(--map-tone-' + point.tone + ')"></div>',
         iconSize: [16, 16],
         iconAnchor: [8, 8]
       }),
@@ -349,10 +400,10 @@ ${chromeCss}
       if (!userAccuracy) {
         userAccuracy = L.circle(point, {
           radius: accuracy,
-          color: "${colors.locationInk}",
+          color: THEME["location-ink"],
           weight: 1,
           opacity: 0.5,
-          fillColor: "${colors.location}",
+          fillColor: THEME.location,
           fillOpacity: 0.12,
           interactive: false
         }).addTo(map);

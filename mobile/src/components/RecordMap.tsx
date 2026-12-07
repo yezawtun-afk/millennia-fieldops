@@ -53,9 +53,21 @@ export function RecordMap({
   // A stable HTML string keeps the WebView from reloading on unrelated
   // re-renders (a sync tick, for example). It changes with the data, the
   // filter or the language, which is exactly when a reload is wanted.
+  //
+  // Colours are not part of that key any more: pins and chrome read CSS
+  // variables, and the theme effect below rewrites those in place. A theme
+  // switch therefore restyles the map instead of reloading it.
+  const pointsKey = useMemo(
+    () =>
+      points
+        .map((point) => [point.id, point.lat, point.lng, point.tone, point.label, point.sub].join("|"))
+        .join("~"),
+    [points]
+  );
   const html = useMemo(
     () => buildMapHtml(points, zones, { openRecord: openRecordLabel }, colors, isDark),
-    [points, zones, openRecordLabel, colors, isDark]
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- pointsKey stands in for points without their colours
+    [pointsKey, zones, openRecordLabel]
   );
 
   // If the page never says it started, stop showing a spinner and offer a
@@ -88,6 +100,30 @@ export function RecordMap({
       `window.setUserLocation && window.setUserLocation(${userLocation.lat.toFixed(7)}, ${userLocation.lng.toFixed(7)}, ${heading}, ${accuracy}); true;`
     );
   }, [ready, userLocation]);
+
+  // Theme changes arrive as a palette, not as new HTML. Every colour the page
+  // draws with is a CSS variable (see lib/mapHtml.ts), so the switch is a
+  // repaint rather than a reload.
+  useEffect(() => {
+    if (!ready) return;
+    const palette = {
+      page: colors.page,
+      card: colors.card,
+      ink: colors.ink,
+      muted: colors.muted,
+      primary: colors.primary,
+      line: colors.line,
+      "on-tint": colors.onTint,
+      location: colors.location,
+      "location-ink": colors.locationInk,
+      "tone-flora": colors.flora,
+      "tone-soil_water": colors.water,
+      "tone-hazard": colors.hazard,
+    };
+    webViewRef.current?.injectJavaScript(
+      `window.setTheme && window.setTheme(${JSON.stringify(palette)}, ${isDark}); true;`
+    );
+  }, [ready, colors, isDark]);
 
   useEffect(() => {
     if (!ready || !userLocation || centerRequest === 0) return;

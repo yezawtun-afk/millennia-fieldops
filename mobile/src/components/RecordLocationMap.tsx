@@ -7,7 +7,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { fetchZones } from "../lib/api";
-import { formatDate, makeTones } from "../lib/format";
+import { formatDate } from "../lib/format";
 import type { FieldRecord, Zone } from "../lib/types";
 import { useI18n } from "../i18n";
 import { Button, Card, SectionTitle } from "./ui";
@@ -24,7 +24,6 @@ export function RecordLocationMap({ record }: { record: FieldRecord }) {
   const { t } = useI18n();
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
-  const tones = useMemo(() => makeTones(colors), [colors]);
   const { userLocation, locationState, startLocation } = useUserLocation();
 
   const [zones, setZones] = useState<Zone[]>([]);
@@ -51,12 +50,12 @@ export function RecordLocationMap({ record }: { record: FieldRecord }) {
         id: record.id,
         lat: latitude,
         lng: longitude,
-        color: tones.type[record.type].fg,
+        tone: record.type,
         label: record.title,
         sub: `${record.zone?.name ?? t("No zone")} · ${formatDate(record.observed_date)}`,
       },
     ],
-    [record.id, record.title, record.type, record.zone?.name, record.observed_date, latitude, longitude, tones, t]
+    [record.id, record.title, record.type, record.zone?.name, record.observed_date, latitude, longitude, t]
   );
 
   const zoneShapes = useMemo(

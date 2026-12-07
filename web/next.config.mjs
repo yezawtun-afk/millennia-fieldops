@@ -11,6 +11,14 @@ const nextConfig = {
     serverActions: {
       bodySizeLimit: "8mb",
     },
+    // A tab the user has already opened can be shown again from the router
+    // cache instead of waiting for the server. The shell polls every ten
+    // seconds, so thirty seconds of reuse still reads as live data, and a
+    // click that used to take seconds is instant.
+    staleTimes: {
+      dynamic: 30,
+      static: 300,
+    },
   },
 };
 

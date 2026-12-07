@@ -132,6 +132,10 @@ function MainTabs({ navigation }: NativeStackScreenProps<RootStackParamList, "Ta
           headerTitleAlign: "left",
           headerTitle: () => <HeaderBrand />,
           headerLeft: () => <HeaderMenu onPress={() => setPanelOpen(true)} />,
+          // A tab you are not looking at keeps its state but stops rendering.
+          // Without this, changing the theme repaints every tab you have ever
+          // opened (map included), which is what made the switch feel heavy.
+          freezeOnBlur: true,
         }}
       >
         <Tabs.Screen name="Home" component={HomeScreen} options={{ title: t("Home") }} />
@@ -185,7 +189,7 @@ export function RootNavigator() {
   }
 
   return (
-    <RootStack.Navigator>
+    <RootStack.Navigator screenOptions={{ freezeOnBlur: true }}>
       <RootStack.Screen name="Tabs" component={MainTabs} options={{ headerShown: false }} />
       <RootStack.Screen
         name="ReviewQueue"

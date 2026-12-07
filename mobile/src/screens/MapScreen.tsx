@@ -85,7 +85,7 @@ export function MapScreen({ navigation }: Props) {
           id: record.id,
           lat: record.latitude as number,
           lng: record.longitude as number,
-          color: tones.type[record.type].fg,
+          tone: record.type,
           label: record.title,
           sub: `${record.zone?.name ?? t("No zone")} · ${t(STATUS_LABELS[record.status])}`,
         })),
