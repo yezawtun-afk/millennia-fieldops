@@ -76,25 +76,28 @@ function useOnlineStatus() {
   return online;
 }
 
-// Millennia Village logo, shown in the header.
-function LogoMark() {
+// A leaf drawn from the place the product monitors - not a boxed letter.
+function Mark({ className = "h-5 w-5" }: { className?: string }) {
   return (
-    <span className="flex items-center gap-2">
-      <img
-        src="/icon.png"
-        alt="Millennia Village"
-        width={24}
-        height={24}
-      />
-      <span className="text-[14px] font-bold text-ink">Millennia FieldOps</span>
-    </span>
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+      <path d="M20 4c-8 0-14 3-14 9a6 6 0 0 0 6 6c6 0 8-7 8-15Z" strokeLinecap="round" />
+      <path d="M6 20c2-5 6-9 11-12" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+// Millennia FieldOps label shown in the header.
+function FieldOpsLabel() {
+  return (
+    <span className="text-[20px] font-semibold text-ink">Millennia FieldOps</span>
   );
 }
 
 function Brand() {
   return (
     <Link href="/dashboard" className="flex items-center gap-2.5 px-3 py-4 hover:opacity-80">
-      <LogoMark />
+      <Mark className="h-6 w-auto" />
+      <FieldOpsLabel />
     </Link>
   );
 }

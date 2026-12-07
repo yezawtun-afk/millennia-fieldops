@@ -307,11 +307,7 @@ export function Sidebar({
         >
           <View style={styles.top}>
             <View style={styles.brandRow}>
-              <Image
-                source={require('../assets/icon.png')}
-                style={styles.logoImage}
-                alt="Millennia Village"
-              />
+              <Ionicons name="leaf-outline" size={20} color={colors.primary} />
               <Text style={styles.logoText}>Millennia FieldOps</Text>
               <View style={{ flex: 1 }}>
                 <Text style={styles.brandTitle}>Millennia FieldOps</Text>
@@ -668,7 +664,7 @@ const makeStyles = ({ colors, type }: ThemeScale) =>
     brandRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
     markText: { color: colors.ink, fontSize: 16, fontWeight: "600", fontStyle: "italic", lineHeight: 20 },
     logoImage: { width: 32, height: 32, marginRight: 8 },
-    logoText: { color: colors.ink, fontSize: 16, fontWeight: "700" },
+    logoText: { color: colors.ink, fontSize: 20, fontWeight: "700" },
     brandTitle: { color: colors.ink, fontSize: 15, fontWeight: "600", lineHeight: 18 },
     brandSub: { color: colors.muted, fontSize: 11, lineHeight: 14 },
     close: { padding: 4 },
