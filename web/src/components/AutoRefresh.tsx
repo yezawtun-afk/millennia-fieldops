@@ -11,8 +11,6 @@
 
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { RefreshCw } from "lucide-react";
-import { useI18n } from "@/i18n";
 import { useRealtimeContext } from "@/components/RealtimeProvider";
 
 const POLL_MS = 10_000;
@@ -26,7 +24,6 @@ type Phase = "live" | "updating" | "updated" | "polling" | "paused" | "offline";
 export function AutoRefresh() {
   const router = useRouter();
   const pathname = usePathname();
-  const { t } = useI18n();
   const [isPending, startTransition] = useTransition();
   const [phase, setPhase] = useState<Phase>("polling");
   const [seconds, setSeconds] = useState(POLL_MS / 1000);
@@ -139,57 +136,7 @@ export function AutoRefresh() {
     };
   }, [tick]);
 
-  const label =
-    phase === "live"
-      ? ""
-      : phase === "updating"
-        ? t("Updating...")
-        : phase === "updated"
-          ? t("Updated just now")
-          : phase === "paused"
-            ? t("Paused")
-            : phase === "offline"
-              ? t("Offline")
-              : t("Refreshing in {seconds}s\u2026", { seconds });
-
-  const active =
-    phase === "live" ||
-    phase === "updating" ||
-    phase === "updated" ||
-    phase === "polling";
-
-  return (
-    <span
-      className={`hidden min-w-[148px] shrink-0 items-center justify-center gap-1.5 rounded-full border py-1 pl-2 pr-2.5 md:inline-flex ${
-        active ? "border-accent/25 bg-accent-soft" : "border-line bg-sheet"
-      }`}
-      title={t("This page updates on its own")}
-    >
-      <span className="relative flex h-1.5 w-1.5 items-center justify-center" aria-hidden="true">
-        {phase === "updating" ? (
-          <span className="absolute h-1.5 w-1.5 rounded-full bg-accent/50 motion-safe:animate-ping" />
-        ) : null}
-        <span
-          className={`relative h-1.5 w-1.5 rounded-full ${
-            active ? "bg-accent" : phase === "offline" ? "bg-negative/60" : "bg-faint/60"
-          }`}
-        />
-      </span>
-      <span
-        className={`whitespace-nowrap text-[11px] font-medium leading-none ${
-          active ? "text-accent" : "text-muted"
-        }`}
-        aria-hidden="true"
-      >
-        {label}
-      </span>
-      <span className="sr-only">{t("This page updates on its own")}</span>
-      <RefreshCw
-        className={`h-3 w-3 shrink-0 ${
-          active ? "text-accent" : "text-muted"
-        } ${phase === "updating" ? "motion-safe:animate-spin" : ""}`}
-        aria-hidden="true"
-      />
-    </span>
-  );
+  // Background updates keep running silently (Realtime push + polling fallback).
+  // No visible badge is rendered.
+  return null;
 }
