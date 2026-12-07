@@ -13,8 +13,10 @@
 --      present, but the script adapts to whatever approved accounts exist.
 --
 -- Photos stay empty on purpose: a made-up storage path would only show a
--- broken image. Run this file alone. 14_inti_campus.sql is already covered by
--- the INTI records below; running it afterwards just refreshes those ten.
+-- broken image. Run this file on its own for a fresh demo. 14_inti_campus.sql
+-- is already covered by the INTI records below; running it afterwards would
+-- delete those ten (with their notifications and job state) and insert ten
+-- fresh unreviewed ones, so treat that as a reset, not a refresh.
 --
 -- Expect "Success. No rows returned" at the end.
 -- ============================================================================
@@ -39,7 +41,7 @@ begin
   end if;
 
   if not exists (select 1 from public.zones) then
-    raise exception 'No zones. Run 05_seed.sql (and optionally 14_inti_campus.sql) first.';
+    raise exception 'No zones. Run 05_seed.sql first (add 14_inti_campus.sql only if you want the campus zones and are not using this file for the campus records).';
   end if;
 end $$;
 

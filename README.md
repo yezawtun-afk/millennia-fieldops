@@ -164,10 +164,11 @@ Full step-by-step instructions are in [`docs/SETUP.md`](docs/SETUP.md). In short
    paste the numbered files in order). `07_demo_data`, `08_backfill_profiles` and
    `14_inti_campus` are left out because they change data; `11_zone_control` is superseded
    and repeats rules already in `01` and `02`. Those extras are documented in
-   `docs/DEPLOY.md`. Upgrading a live database instead? Run `02_policies.sql`,
-   `09_delete_own_pending.sql`, `10_audit_logs.sql`, `12_job_completion.sql`,
-   `13_remediation.sql`, `15_field_work.sql`, `16_tasks.sql`,
-   `17_work_instructions.sql` and `18_profile_permissions.sql` again — all are safe to re-run.
+   `docs/DEPLOY.md`. Upgrading a live database instead? Run `01_schema.sql`,
+   `02_policies.sql`, `04_triggers.sql`, `09_delete_own_pending.sql`, `10_audit_logs.sql`,
+   `12_job_completion.sql`, `13_remediation.sql`, `15_field_work.sql`, `16_tasks.sql`,
+   `17_work_instructions.sql` and `18_profile_permissions.sql` again — all eleven are safe
+   to re-run.
 3. Copy your project URL and publishable/anon key into `web/.env.local` and
    `mobile/.env`. For cloud builds **and over-the-air updates**, also store them on
    EAS (the `env` block in `mobile/eas.json` covers builds; `eas env:set` covers

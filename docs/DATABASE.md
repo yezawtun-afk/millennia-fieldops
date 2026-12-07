@@ -25,8 +25,14 @@ erDiagram
         uuid id PK "references auth.users"
         text full_name
         text email
+        text phone "how phone-first accounts sign in"
         user_role role "field_worker|supervisor|admin"
+        account_status status "pending|approved|declined"
         boolean is_active
+        timestamptz requested_at
+        uuid decided_by FK
+        timestamptz decided_at
+        text decision_note
         timestamptz created_at
     }
 
@@ -120,6 +126,18 @@ erDiagram
         timestamptz read_at
         timestamptz created_at
     }
+
+    audit_logs {
+        bigint id PK
+        uuid actor_id FK
+        text actor_name "copied at write time"
+        text action "record.approved, account.declined, ..."
+        text entity "record|account"
+        uuid entity_id
+        text summary "the sentence shown on the activity page"
+        jsonb details
+        timestamptz created_at
+    }
 ```
 
 ## Enums
@@ -127,6 +145,7 @@ erDiagram
 | Enum | Values |
 | --- | --- |
 | `user_role` | `field_worker`, `supervisor`, `admin` |
+| `account_status` | `pending`, `approved`, `declined` |
 | `record_type` | `flora`, `soil_water`, `hazard` |
 | `record_status` | `pending`, `approved`, `rejected` |
 | `hazard_severity` | `low`, `medium`, `critical` |
@@ -215,3 +234,24 @@ Deleting a record cascades: its review notifications go with it
 (`notifications.record_id ... on delete cascade`), and both apps clear the record's
 photos from the `record-photos` bucket at the same time. A task's notifications are
 removed with it the same way (`notifications.task_id ... on delete cascade`).
+
+## Seed and demo data
+
+Three files write data rather than rules, and they are kept out of `setup_all.sql` for that
+reason:
+
+| File | What it writes | Re-run behaviour |
+| --- | --- | --- |
+| `05_seed.sql` | the 5 village zones, upserted by name | safe: moves the same zones back to the coordinates in the file |
+| `07_demo_data.sql` | 70 records (1 Nov → 8 Dec), the job lifecycle, and 114 notifications | **destructive**: deletes every record and notification first, then rebuilds the set; tasks and `audit_logs` survive |
+| `14_inti_campus.sql` | the 3 INTI campus zones + 10 records for that site | **destructive for the campus**: deletes every record in those three zones (with their notifications and job state) and inserts 10 fresh ones; village data is untouched |
+
+`07` divides the 70 records by which zones exist: with the three `INTI %` zones present it
+writes 60 village + 10 campus (12 per village zone, 4/3/3 on campus); with the five village
+zones only it writes 14 per zone. It requires at least one approved field worker and one
+approved reviewer, and stops with a message before deleting anything when they are missing.
+Records are placed from each zone's centre and radius, so the zones must be seeded first.
+
+`07` already covers the campus site, so `05` → `07` is a complete demo. `14` is for adding
+(or resetting) the campus on a database whose village records you want to keep - running it
+after `07` replaces the ten campus records `07` created.

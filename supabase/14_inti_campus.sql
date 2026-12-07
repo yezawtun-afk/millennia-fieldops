@@ -6,7 +6,13 @@
 --
 -- Safe to run more than once: the zones upsert on their name, and the records
 -- are cleared and re-created each run, so a second run refreshes this site
--- instead of filling the table with duplicates.
+-- instead of filling the table with duplicates. "Refresh" means reset: the
+-- records in these three zones are deleted first, so any review, job or
+-- notification attached to them goes too.
+--
+-- 07_demo_data.sql already writes this site. Use this file when you want the
+-- campus on a database whose village records you are keeping, not after 07 -
+-- running it then replaces the ten campus records 07 created.
 --
 -- Before running it you need at least one approved field-worker account,
 -- because every record must belong to somebody. Reviewed rows also want a

@@ -397,7 +397,7 @@ A build of this kind always hits a few hard blockers. The final rounds, in order
 | `notifications` — worker sees 40 (per-user RLS) | ✅ |
 | Mobile splash/config sanity (`expo config --type prebuild`) | ✅ clean |
 | Mobile TypeScript check after the offline/updates/notification work (`tsc --noEmit`) | ✅ clean |
-| Web TypeScript check and production build after the restyle | ✅ clean, 10 routes |
+| Web TypeScript check and production build after the restyle | ✅ clean |
 | EAS cloud build `b0700c82` profile `preview` | ✅ FINISHED, versionCode 3, APK produced |
 | Published APK contains the Supabase config (byte search of the bundle) | ✅ host + key present |
 | Over-the-air update published to channel `preview`, runtime `2.0.0` | ✅ manifest served, bundle contains the Supabase config |
@@ -437,8 +437,9 @@ worker receives notification → admin exports hazard PDF.
   `14_inti_campus.sql` is not needed afterwards and would replace the ten campus records.
 - The field-work, task and instruction phases were checked with TypeScript, the production
   build, the i18n key check and the published bundle; there was no emulator or device
-  attached for a tap-through, so treat the new screens as build-verified rather than
-  device-verified until the next device pass.
+  attached for a tap-through at that time, so treat those screens as build-verified rather
+  than device-verified. The December pass (map theme repaint, frozen tabs, skeletons) was
+  tap-tested on the phone and in the browser, and the measurements are in section 9.
 - Assignment instructions are stored on the record/task row; changing only the wording
   later is not written to the activity log (the assignment itself is logged).
 
