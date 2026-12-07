@@ -76,28 +76,22 @@ function useOnlineStatus() {
   return online;
 }
 
-// A leaf drawn from the place the product monitors - not a boxed letter.
-function Mark({ className = "h-5 w-5" }: { className?: string }) {
+// The Millennia Village wordmark, shown in the header instead of a leaf icon.
+function LogoMark({ className = "h-6 w-auto" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
-      <path d="M20 4c-8 0-14 3-14 9a6 6 0 0 0 6 6c6 0 8-7 8-15Z" strokeLinecap="round" />
-      <path d="M6 20c2-5 6-9 11-12" strokeLinecap="round" />
-    </svg>
+    <span
+      className={`italic text-[16px] font-semibold leading-tight text-ink ${className}`}
+      aria-hidden="true"
+    >
+      Millennia<span className="text-accent"> Village</span>
+    </span>
   );
 }
 
 function Brand() {
   return (
     <Link href="/dashboard" className="flex items-center gap-2.5 px-3 py-4 hover:opacity-80">
-      <span className="flex h-8 w-8 items-center justify-center rounded-md bg-accent-soft text-accent">
-        <Mark />
-      </span>
-      <span className="min-w-0">
-        <span className="block truncate text-[14px] font-semibold leading-tight text-ink">
-          Millennia FieldOps
-        </span>
-        <span className="block truncate text-[12px] leading-tight text-muted">Millennia Village</span>
-      </span>
+      <LogoMark className="hidden sm:inline" />
     </Link>
   );
 }

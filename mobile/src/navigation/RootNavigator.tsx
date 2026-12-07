@@ -30,20 +30,14 @@ const AuthStack = createNativeStackNavigator<AuthStackParamList>();
 const RootStack = createNativeStackNavigator<RootStackParamList>();
 const Tabs = createBottomTabNavigator<MainTabParamList>();
 
-// The app mark shown in the header: the leaf from the dashboard, not a
-// letter in a box.
+// The app mark shown in the header: the Millennia Village wordmark, not a
+// leaf icon.
 function HeaderBrand() {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
   return (
     <View style={styles.brand}>
-      <View style={styles.badge}>
-        <Ionicons name="leaf-outline" size={15} color={colors.primary} />
-      </View>
-      <View>
-        <Text style={styles.brandTitle}>Millennia FieldOps</Text>
-        <Text style={styles.brandSub}>Millennia Village</Text>
-      </View>
+      <Text style={styles.logoMark}>Millennia Village</Text>
     </View>
   );
 }
@@ -248,15 +242,6 @@ export function RootNavigator() {
 const makeStyles = ({ colors }: ThemeScale) =>
   StyleSheet.create({
     brand: { flexDirection: "row", alignItems: "center", gap: 8 },
-    badge: {
-      width: 28,
-      height: 28,
-      borderRadius: 7,
-      backgroundColor: colors.primarySoft,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    brandTitle: { color: colors.ink, fontSize: 14, fontWeight: "600", lineHeight: 17 },
-    brandSub: { color: colors.muted, fontSize: 11, lineHeight: 13 },
+    logoMark: { color: colors.ink, fontSize: 16, fontWeight: "600", fontStyle: "italic", lineHeight: 20 },
     menu: { paddingHorizontal: 2 },
 });

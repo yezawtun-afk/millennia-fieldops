@@ -306,9 +306,7 @@ export function Sidebar({
         >
           <View style={styles.top}>
             <View style={styles.brandRow}>
-              <View style={styles.mark}>
-                <Ionicons name="leaf-outline" size={16} color={colors.primary} />
-              </View>
+              <Text style={styles.markText}>Millennia Village</Text>
               <View style={{ flex: 1 }}>
                 <Text style={styles.brandTitle}>Millennia FieldOps</Text>
                 <Text style={styles.brandSub}>Millennia Village</Text>
@@ -662,14 +660,7 @@ const makeStyles = ({ colors, type }: ThemeScale) =>
   
     top: { paddingHorizontal: spacing.lg, paddingBottom: spacing.md },
     brandRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-    mark: {
-      width: 30,
-      height: 30,
-      borderRadius: 8,
-      backgroundColor: colors.primarySoft,
-      alignItems: "center",
-      justifyContent: "center",
-    },
+    markText: { color: colors.ink, fontSize: 16, fontWeight: "600", fontStyle: "italic", lineHeight: 20 },
     brandTitle: { color: colors.ink, fontSize: 15, fontWeight: "600", lineHeight: 18 },
     brandSub: { color: colors.muted, fontSize: 11, lineHeight: 14 },
     close: { padding: 4 },
