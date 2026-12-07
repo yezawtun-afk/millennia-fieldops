@@ -79,13 +79,15 @@ function useOnlineStatus() {
 // Millennia Village logo, shown in the header.
 function LogoMark() {
   return (
-    <img
-      src="/icon.png"
-      alt="Millennia Village"
-      width={40}
-      height={40}
-      className="inline-block"
-    />
+    <span className="flex items-center gap-2">
+      <img
+        src="/icon.png"
+        alt="Millennia Village"
+        width={24}
+        height={24}
+      />
+      <span className="text-[12px] font-medium text-ink">Millennia FieldOps</span>
+    </span>
   );
 }
 

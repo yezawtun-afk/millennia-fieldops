@@ -30,7 +30,7 @@ const AuthStack = createNativeStackNavigator<AuthStackParamList>();
 const RootStack = createNativeStackNavigator<RootStackParamList>();
 const Tabs = createBottomTabNavigator<MainTabParamList>();
 
-// The app mark shown in the header: the Millennia Village logo.
+// The app mark shown in the header: the Millennia Village logo and name.
 function HeaderBrand() {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
@@ -41,6 +41,7 @@ function HeaderBrand() {
         style={styles.logoImage}
         alt="Millennia Village"
       />
+      <Text style={styles.logoText}>Millennia FieldOps</Text>
     </View>
   );
 }
@@ -247,5 +248,6 @@ const makeStyles = ({ colors }: ThemeScale) =>
     brand: { flexDirection: "row", alignItems: "center", gap: 8 },
     logoMark: { color: colors.ink, fontSize: 16, fontWeight: "600", fontStyle: "italic", lineHeight: 20 },
     logoImage: { width: 32, height: 32, marginRight: 8 },
+    logoText: { color: colors.ink, fontSize: 14, fontWeight: "600" },
     menu: { paddingHorizontal: 2 },
 });
