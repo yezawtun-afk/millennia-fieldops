@@ -22,7 +22,8 @@ A field data collection system for Millennia Village, built to the project propo
 | Supervisor | `supervisor@millennia.my` | `Super1234` |
 | Field worker | `worker@millennia.my` | `Worker1234` |
 
-The public site runs on seeded demo data. Do not enter real personal data.
+The public site runs on seeded demo data. Do not enter real personal data — see
+[Privacy and demo use](#privacy-and-demo-use).
 
 Three parts share one Supabase backend, one database and one set of accounts:
 
@@ -282,6 +283,26 @@ millennia-fieldops/
 Generated files are not committed: `supabase/setup_all.sql`, `mobile/dist`,
 `mobile/.expo`, `web/.next`, `web/next-env.d.ts`. Rebuild the first with
 `tools/bundle-db-sql.ps1`; the rest are produced by the tools themselves.
+
+## Privacy and demo use
+
+This is a student project. The public site runs on seeded demo data with fictional names and
+places — please do not enter real personal data.
+
+A real deployment stores:
+
+- account details (name, phone number, optional email) and the password hash, in Supabase Auth;
+- field records: text, readings, the GPS position of the record, and photos;
+- review comments, tasks, notifications and a record of who changed what.
+
+Signed-in users see data by role: a field worker sees their own records and assigned tasks,
+while supervisors and admins see the whole site. Rows and photos live in the same Supabase
+project. There is no analytics or advertising SDK in either client.
+
+To ask a question, or to have an account or record removed, email **yezawt82@gmail.com**. The
+software is provided under the MIT licence, without warranty (see [`LICENSE`](LICENSE)); to
+report a security problem, follow [`SECURITY.md`](SECURITY.md) instead of opening a public
+issue.
 
 ## Team
 
