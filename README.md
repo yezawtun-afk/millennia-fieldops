@@ -47,8 +47,7 @@ the dashboard draw the same picture.
 | Database | Supabase | schema, 8 monitoring zones (5 around the village, 3 on the INTI campus) and the 70-record demo set loaded |
 
 Demo accounts and a full end-of-project snapshot live in
-[`docs/PROJECT_REPORT.md`](docs/PROJECT_REPORT.md) (the markdown is the current version;
-[the Word copy](docs/PROJECT_REPORT.docx) is the October submission); the deployment runbook
+[`docs/PROJECT_REPORT.md`](docs/PROJECT_REPORT.md); the deployment runbook
 is [`docs/DEPLOY.md`](docs/DEPLOY.md).
 
 ---
@@ -244,7 +243,6 @@ millennia-fieldops/
     DATABASE.md             Schema, enums, policies, triggers
     WORKFLOWS.md            The day-to-day flows (capture -> sync -> review)
     PROJECT_REPORT.md       End-of-project report and demo accounts
-    PROJECT_REPORT.docx     The same report for submission
   supabase/
     01..18_*.sql            Numbered setup: schema, policies, storage, triggers,
                             seed, demo data, audit log, zones, job completion,
