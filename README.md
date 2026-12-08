@@ -144,9 +144,9 @@ is [`docs/DEPLOY.md`](docs/DEPLOY.md).
   name, pick a colour and save - the circle appears without leaving the map. Clicking a
   zone on the map deletes it; its records are kept and simply lose the zone.
 - Review and verification: approve/reject with a comment (sent back to the worker).
-- **Live pages**: every screen re-fetches its data in place every ten seconds (the green
-  "Live" label in the header), so a record sent from the phone appears without pressing
-  refresh - and anything half-typed, such as a review comment, is kept.
+- **Live pages**: every screen re-fetches its data in place every ten seconds in the
+  background (no badge or spinner in the header), so a record sent from the phone appears
+  without pressing refresh - and anything half-typed, such as a review comment, is kept.
 - **Quick tabs**: a page you have already opened is reused from the browser's router cache
   for thirty seconds (`experimental.staleTimes` in `web/next.config.mjs`), so going back to
   Records or Overview is instant instead of another round trip. A first visit paints a
