@@ -1,0 +1,55 @@
+name: verify
+
+# The same checks the README asks a person to run before pushing, so a broken
+# type or a broken build shows up on the commit instead of on the live site.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: verify-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: Web typecheck and build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm run build
+        # Placeholder values: every page is dynamic, so the build never calls
+        # Supabase. The .invalid domain fails fast if it ever tries.
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://ci.invalid
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder
+
+  mobile:
+    name: Mobile typecheck
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      # --ignore-scripts skips patch-package: the patches are only needed to
+      # build a native binary, and one of them carries CRLF line endings that
+      # do not apply cleanly on Linux.
+      - run: npm ci --ignore-scripts
+      - run: npx tsc --noEmit

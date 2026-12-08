@@ -36,6 +36,22 @@ Three parts share one Supabase backend, one database and one set of accounts:
 Maps use **Leaflet.js** with **OpenStreetMap** tiles in both parts, so the phone and
 the dashboard draw the same picture.
 
+## How it works
+
+Capture is offline-first. The phone writes the record and its photos to a local SQLite
+outbox straight away; a sync engine uploads them when a connection appears, one item at a
+time; only then does the record appear in the dashboard's review queue. A failed upload
+stays in the outbox and is retried, so losing signal mid-visit never loses work.
+
+<p align="center">
+  <img src="docs/offline-sync-diagram.svg" alt="Capture on the phone, queue in a SQLite outbox, sync when the connection returns, then store in Supabase" width="720">
+</p>
+
+Above that sits Supabase Auth and row-level security: the same account works on phone and
+dashboard, and the database, not the UI, decides which rows and photos each role may read
+or write. The dashboard re-fetches in the background, so a record synced from the field
+appears there without a manual refresh.
+
 ---
 
 ## Status: deployed and demo-ready (Dec 2026)
@@ -44,7 +60,7 @@ the dashboard draw the same picture.
 | --- | --- | --- |
 | Web dashboard | https://millennia-fieldops-rewrite.vercel.app/ | Next.js on Vercel, redeployed on every push to `main` |
 | Android app | EAS Build (APK, internal distribution) | version `2.2.0`, native runtime for the current over-the-air channel; build profiles in `mobile/eas.json`. JavaScript changes after that arrive over the air (`eas update`, branch `preview`) and never change the version number. The current APK is attached to the [latest release](https://github.com/yezawtun-afk/millennia-fieldops/releases/latest) |
-| Database | Supabase | schema, 8 monitoring zones (5 around the village, 3 on the INTI campus) and the 70-record demo set loaded |
+| Database | Supabase | schema, 8 monitoring zones (5 around the village, 3 on the INTI campus) and the demo records loaded — 73 at the time of writing, seeded by `07_demo_data.sql` |
 
 Demo accounts and a full end-of-project snapshot live in
 [`docs/PROJECT_REPORT.md`](docs/PROJECT_REPORT.md); the deployment runbook
@@ -227,7 +243,9 @@ cd web; npm run build
   or a Supabase query with the wrong types fails here, before it reaches production.
 
 Pushing to `main` is the deploy: Vercel rebuilds `web/` automatically, and the phone app
-takes only an `eas update` (see `docs/DEPLOY.md`).
+takes only an `eas update` (see `docs/DEPLOY.md`). The same two checks also run in GitHub
+Actions on every push and pull request (`.github/workflows/verify.yml`), so the commit
+carries a pass or fail mark either way.
 
 ---
 
