@@ -1,6 +1,29 @@
 # Millennia FieldOps
 
 A field data collection system for Millennia Village, built to the project proposal.
+
+[**Open the live dashboard**](https://millennia-fieldops-rewrite.vercel.app/) ·
+[Project report](docs/PROJECT_REPORT.md) · [Deployment runbook](docs/DEPLOY.md)
+
+<p align="center">
+  <img src="docs/screenshots/web-dashboard.jpg" alt="Overview dashboard with record, review and village-health figures" width="720">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/web-site-map.jpg" alt="Site map with clustered record pins over the monitoring zones" width="355">
+  <img src="docs/screenshots/web-records.jpg" alt="Records list with filters and status chips" width="355">
+</p>
+
+## Demo accounts
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Administrator | `admin@millennia.my` | `Admin1234` |
+| Supervisor | `supervisor@millennia.my` | `Super1234` |
+| Field worker | `worker@millennia.my` | `Worker1234` |
+
+The public site runs on seeded demo data. Do not enter real personal data.
+
 Three parts share one Supabase backend, one database and one set of accounts:
 
 | Part | Folder | Technology | Who uses it |
