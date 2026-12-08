@@ -42,7 +42,7 @@ the dashboard draw the same picture.
 | Component | Where | Notes |
 | --- | --- | --- |
 | Web dashboard | https://millennia-fieldops-rewrite.vercel.app/ | Next.js on Vercel, redeployed on every push to `main` |
-| Android app | EAS Build (APK, internal distribution) | version `2.2.0`, native runtime for the current over-the-air channel; build profiles in `mobile/eas.json`. JavaScript changes after that arrive over the air (`eas update`, branch `preview`) and never change the version number |
+| Android app | EAS Build (APK, internal distribution) | version `2.2.0`, native runtime for the current over-the-air channel; build profiles in `mobile/eas.json`. JavaScript changes after that arrive over the air (`eas update`, branch `preview`) and never change the version number. The current APK is attached to the [latest release](https://github.com/yezawtun-afk/millennia-fieldops/releases/latest) |
 | Database | Supabase | schema, 8 monitoring zones (5 around the village, 3 on the INTI campus) and the 70-record demo set loaded |
 
 Demo accounts and a full end-of-project snapshot live in
@@ -282,3 +282,8 @@ millennia-fieldops/
 Generated files are not committed: `supabase/setup_all.sql`, `mobile/dist`,
 `mobile/.expo`, `web/.next`, `web/next-env.d.ts`. Rebuild the first with
 `tools/bundle-db-sql.ps1`; the rest are produced by the tools themselves.
+
+## Team
+
+Solo project by **Ye Zaw Tun** — mobile app (`mobile/`), web dashboard (`web/`) and
+database/backend (`supabase/`).
