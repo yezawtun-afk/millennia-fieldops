@@ -2,6 +2,7 @@
 
 import { Fragment, useEffect, useRef, useState } from "react";
 import L from "leaflet";
+import { MarkerClusterGroup } from "leaflet.markercluster";
 import { LocateFixed, Loader2, Map as MapIcon, Satellite } from "lucide-react";
 import { Circle, CircleMarker, MapContainer, Popup, TileLayer, useMap, useMapEvents } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
@@ -129,20 +130,128 @@ function FitMarkers({ markers }: { markers: MapMarker[] }) {
   const fittedRef = useRef("");
 
   useEffect(() => {
-    if (markers.length === 0) return;
-    const key = markers.map((marker) => `${marker.id}:${marker.lat}:${marker.lng}`).join("|");
+    // Filtering every record out should not strand the reader over empty
+    // ground: once the view has followed pins, clearing them goes home.
+    const key = markers.length
+      ? markers.map((marker) => `${marker.id}:${marker.lat}:${marker.lng}`).join("|")
+      : "empty";
     if (key === fittedRef.current) return;
+    const hadPoints = fittedRef.current !== "" && fittedRef.current !== "empty";
     fittedRef.current = key;
+
+    map.invalidateSize();
+    if (markers.length === 0) {
+      if (hadPoints) map.setView(SITE_CENTER, SITE_ZOOM);
+      return;
+    }
 
     const bounds = L.latLngBounds(
       markers.map((marker) => [marker.lat, marker.lng] as [number, number])
     );
-    map.invalidateSize();
-    map.fitBounds(bounds, { padding: [40, 40], maxZoom: 17 });
+    map.fitBounds(bounds, { padding: [28, 28], maxZoom: 17 });
   }, [map, markers]);
 
   return null;
 }
+
+// Leaflet's popup takes markup, not React nodes, so every value that comes from
+// a record has to be escaped before it goes in.
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+// The site map gathers its record pins the way the phone does: one dot per
+// record, collected into a green bubble that carries the count until the reader
+// zooms in far enough to separate them. Zones, popups and the draw tool stay in
+// React; only the record layer is owned by Leaflet's cluster plugin.
+function ClusteredMarkers({ markers }: { markers: MapMarker[] }) {
+  const map = useMap();
+  const { t } = useI18n();
+
+  // Every ten-second refresh hands over a fresh array with the same contents,
+  // so the effect below is keyed on a signature rather than on the array.
+  const key = markers
+    .map((marker) =>
+      [
+        marker.id,
+        marker.lat,
+        marker.lng,
+        marker.color,
+        marker.label,
+        marker.sub ?? "",
+        marker.href ?? "",
+      ].join("~")
+    )
+    .join("|");
+
+  useEffect(() => {
+    const group = new MarkerClusterGroup({
+      maxClusterRadius: 46,
+      showCoverageOnHover: false,
+      spiderfyOnMaxZoom: true,
+      disableClusteringAtZoom: 18,
+      removeOutsideVisibleBounds: true,
+      chunkedLoading: true,
+      chunkInterval: 200,
+      chunkDelay: 50,
+      clusterLabel: (cluster) => t("{count} records", { count: cluster.getChildCount() }),
+      iconCreateFunction: (cluster) => {
+        const count = cluster.getChildCount();
+        const size = count < 10 ? 34 : count < 100 ? 40 : 46;
+        return L.divIcon({
+          className: "record-cluster",
+          html: `<div class="record-cluster-inner">${count}</div>`,
+          iconSize: [size, size],
+          iconAnchor: [size / 2, size / 2],
+        });
+      },
+    });
+
+    const layers = markers.map((marker) => {
+      const pin = L.marker([marker.lat, marker.lng], {
+        icon: L.divIcon({
+          className: "record-pin",
+          html: `<div class="record-pin-dot" style="background-color:${escapeHtml(marker.color)}"></div>`,
+          iconSize: [16, 16],
+          iconAnchor: [8, 8],
+        }),
+        title: marker.label,
+        riseOnHover: true,
+      });
+      pin.bindPopup(
+        `<strong>${escapeHtml(marker.label)}</strong>` +
+          (marker.sub ? `<div class="record-popup-sub">${escapeHtml(marker.sub)}</div>` : "") +
+          (marker.href
+            ? `<a class="record-popup-open" href="${escapeHtml(marker.href)}">${escapeHtml(
+                t("Open record")
+              )}</a>`
+            : "")
+      );
+      return pin;
+    });
+
+    group.addLayers(layers);
+    // leaflet.markercluster 2.0's types drop the Leaflet layer members it
+    // inherits at runtime (addTo, remove), so the group is widened back before
+    // it goes on the map.
+    const clusterLayer = group as unknown as L.LayerGroup;
+    clusterLayer.addTo(map);
+    return () => {
+      map.removeLayer(clusterLayer);
+    };
+    // `key` stands in for `markers`: the array is new on every refresh but the
+    // signature only moves when the drawn pins actually change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [map, key, t]);
+
+  return null;
+}
+
 
 export function LeafletMap({
   markers,
@@ -152,6 +261,8 @@ export function LeafletMap({
   scrollWheelZoom = true,
   zoom = SITE_ZOOM,
   fitZones = false,
+  clusterRecords = false,
+  fitMarkers = false,
 }: {
   markers: MapMarker[];
   zones: MapZone[];
@@ -163,6 +274,10 @@ export function LeafletMap({
   zoom?: number;
   /** The overview map frames all zones; the full map page keeps its fixed view. */
   fitZones?: boolean;
+  /** The site map groups record pins into count bubbles, like the phone. */
+  clusterRecords?: boolean;
+  /** The site map opens framed on every plotted point instead of the centre. */
+  fitMarkers?: boolean;
 }) {
   // The zone tool's own little state. It lives here because the preview circle
   // is drawn on the map, next to the real zones.
@@ -271,6 +386,8 @@ export function LeafletMap({
 
         {fitZones ? (
           <FitZones zones={zones} />
+        ) : fitMarkers ? (
+          <FitMarkers markers={markers} />
         ) : zones.length === 0 && markers.length > 0 ? (
           <FitMarkers markers={markers} />
         ) : null}
@@ -300,45 +417,49 @@ export function LeafletMap({
           </Circle>
         ))}
 
-        {markers.map((m) => (
-          <Fragment key={m.id}>
-            {m.pulse ? (
+        {clusterRecords ? (
+          <ClusteredMarkers markers={markers} />
+        ) : (
+          markers.map((m) => (
+            <Fragment key={m.id}>
+              {m.pulse ? (
+                <CircleMarker
+                  center={[m.lat, m.lng]}
+                  radius={18}
+                  pathOptions={{
+                    color: m.color,
+                    weight: 0,
+                    fillColor: m.color,
+                    fillOpacity: 0.14,
+                    className: "marker-halo",
+                  }}
+                  interactive={false}
+                />
+              ) : null}
               <CircleMarker
                 center={[m.lat, m.lng]}
-                radius={18}
+                radius={m.pulse ? 9 : 8}
                 pathOptions={{
-                  color: m.color,
-                  weight: 0,
+                  color: "#ffffff",
+                  weight: 3,
                   fillColor: m.color,
-                  fillOpacity: 0.14,
-                  className: "marker-halo",
+                  fillOpacity: 0.9,
+                  className: m.pulse ? "marker-pulse" : undefined,
                 }}
-                interactive={false}
-              />
-            ) : null}
-            <CircleMarker
-              center={[m.lat, m.lng]}
-              radius={m.pulse ? 9 : 8}
-              pathOptions={{
-                color: "#ffffff",
-                weight: 3,
-                fillColor: m.color,
-                fillOpacity: 0.9,
-                className: m.pulse ? "marker-pulse" : undefined,
-              }}
-            >
-              <Popup>
-                <strong>{m.label}</strong>
-                {m.sub ? <div>{m.sub}</div> : null}
-                {m.href ? (
-                  <a href={m.href} style={{ color: "var(--color-accent)" }}>
-                    {t("Open record")}
-                  </a>
-                ) : null}
-              </Popup>
-            </CircleMarker>
-          </Fragment>
-        ))}
+              >
+                <Popup>
+                  <strong>{m.label}</strong>
+                  {m.sub ? <div>{m.sub}</div> : null}
+                  {m.href ? (
+                    <a href={m.href} style={{ color: "var(--color-accent)" }}>
+                      {t("Open record")}
+                    </a>
+                  ) : null}
+                </Popup>
+              </CircleMarker>
+            </Fragment>
+          ))
+        )}
 
         {drawing ? <PlacementClicks onPlace={setCentre} /> : null}
 

@@ -111,8 +111,10 @@ is [`docs/DEPLOY.md`](docs/DEPLOY.md).
 - **Tasks** page (supervisors and admins): standalone work that has no source record, such
   as "clear the drain at Block C". Create it, assign it with instructions, watch the open
   work ordered by urgency, and verify the finished job like any other.
-- Interactive **Leaflet map** of the site, opening on Millennia Village (2.752616,
-  101.906463) with records plotted over the monitoring zones.
+- Interactive **Leaflet map** of the site: records are gathered into green bubbles that
+  carry a count until you zoom in, and the view opens framed on every plotted record rather
+  than a fixed centre, so the village and the INTI campus are both in sight. Records are
+  plotted over the monitoring zones.
 - **Add a monitoring zone straight from the map** (supervisors and administrators):
   press *Add zone*, click the centre, drag the radius slider with a live preview, type a
   name, pick a colour and save - the circle appears without leaving the map. Clicking a

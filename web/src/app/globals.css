@@ -263,6 +263,54 @@ table,
   font-weight: 600;
 }
 
+/* Records on the site map look like the phone's: a small dot ringed in the
+   sheet colour, gathered into a bubble that carries the count. The bubble uses
+   the action colour, whose label flips with the theme (sheet white on the
+   forest in light, dark on the mint in dark). */
+.record-pin,
+.record-cluster {
+  background: transparent;
+  border: 0;
+}
+
+.record-pin-dot {
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border: 2.5px solid var(--color-sheet);
+  border-radius: 50%;
+  box-shadow: 0 1px 4px rgb(20 24 27 / 0.45);
+}
+
+.record-cluster-inner {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 2px solid var(--color-sheet);
+  background: var(--color-primary);
+  color: var(--color-sheet);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 2px 8px rgb(20 24 27 / 0.35);
+}
+
+.record-popup-sub {
+  color: var(--color-muted);
+  margin-top: 2px;
+}
+
+.record-popup-open {
+  display: inline-block;
+  margin-top: 8px;
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
 /* Esri's dark canvas is the darkest keyless basemap, but its ground is still a
    neutral mid grey next to the green-black sheet. Dimming the tile pane (not the
    pins, which live in the overlay pane) and warming it a few degrees toward the

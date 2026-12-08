@@ -473,7 +473,13 @@ export function MapExplorer({
       </div>
 
       <div className="overflow-hidden rounded-card border border-line bg-sheet">
-        <MapView markers={visible} zones={zones} canManageZones={canManageZones} />
+        <MapView
+          markers={visible}
+          zones={zones}
+          canManageZones={canManageZones}
+          clusterRecords
+          fitMarkers
+        />
       </div>
     </>
   );

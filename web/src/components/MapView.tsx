@@ -36,6 +36,8 @@ export function MapView({
   scrollWheelZoom = true,
   zoom,
   fitZones = false,
+  clusterRecords = false,
+  fitMarkers = false,
 }: {
   markers: MapMarker[];
   zones?: MapZone[];
@@ -44,6 +46,8 @@ export function MapView({
   scrollWheelZoom?: boolean;
   zoom?: number;
   fitZones?: boolean;
+  clusterRecords?: boolean;
+  fitMarkers?: boolean;
 }) {
   // The wrapper owns the height so the loading placeholder and the map agree,
   // even when a caller asks for a short map inside a card.
@@ -57,6 +61,8 @@ export function MapView({
         scrollWheelZoom={scrollWheelZoom}
         zoom={zoom}
         fitZones={fitZones}
+        clusterRecords={clusterRecords}
+        fitMarkers={fitMarkers}
       />
     </div>
   );

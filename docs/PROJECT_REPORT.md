@@ -24,9 +24,11 @@ The system was built with three parts sharing **one Supabase backend**:
 | Web admin dashboard | `web/` | Next.js (App Router) + TypeScript + Tailwind CSS | Supervisors & admins |
 | Backend & database | `supabase/` | Supabase (PostgreSQL, Auth, Storage, REST) | Shared |
 
-Maps use **Leaflet.js** with **OpenStreetMap** tiles; the web map opens on the village
-itself (**2.752616, 101.906463**), with five monitoring zones drawn around it, and the
-optional INTI campus site adds three more ~18 km away.
+Maps use **Leaflet.js** with **OpenStreetMap** tiles; the website's Site map and the phone's
+Map tab agree on the same behaviour: record pins gather into green bubbles that carry a
+count until you zoom in, and the view opens framed on every plotted record, so the village
+(**2.752616, 101.906463**) and the optional INTI campus ~18 km away are both in sight.
+Five monitoring zones are drawn around the village, and the campus site adds three more.
 
 **State (core verified on 20 Oct 2026; the field-work, task and instruction work added in
 Nov 2026; tab-speed and dark-mode work in Dec 2026):**
@@ -203,7 +205,8 @@ connection exists. This is what makes the app genuinely usable on the ridge with
   created in place with an optional assignee and instructions. Open work is ordered by
   urgency (unassigned → with a worker → to verify), closed work is folded away, and the
   dashboard's "Waiting on you" block links to tasks awaiting verification.
-- Interactive Leaflet map of the site: records plotted over the monitoring zones.
+- Interactive Leaflet map of the site: records plotted over the monitoring zones, grouped into
+  count bubbles that split as you zoom in, opening framed on every plotted record.
 - **Fast tab switching**: a tab already opened is reused from the router cache for thirty
   seconds (`experimental.staleTimes`), and a first visit paints that route's own **skeleton**
   (`loading.tsx` per tab, built from shared `Skeletons.tsx` blocks) until the server answers,

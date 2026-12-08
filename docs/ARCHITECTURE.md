@@ -116,3 +116,15 @@ HTML string changes. That is wanted when the pins change, and wrong when the the
   the tiles and any open popup.
 - The tab and stack navigators set `freezeOnBlur: true`, so a screen you are not looking at
   keeps its state without re-rendering when the theme context changes.
+
+## Maps
+
+Both clients draw the same Leaflet/OpenStreetMap picture. The website's Site map
+(`web/src/components/LeafletMap.tsx`) and the phone's Map tab (`mobile/src/lib/mapHtml.ts`)
+gather record pins into green bubbles that carry a count, and both open framed on every
+plotted record - `fitBounds` with padding, capped at zoom 17 - so the village and the INTI
+campus are in view together. The zone rings, the reader's own position, the basemap switch
+and the "Add zone" draw tool are ordinary Leaflet layers and are never clustered. The two
+other web maps keep their own framing: the dashboard overview fits the zones, and the
+single-record map fits its one pin.
+
