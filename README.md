@@ -42,7 +42,7 @@ Both clients use **Leaflet** with OpenStreetMap tiles and share the same Supabas
 - **Offline-first capture** using a SQLite outbox with `draft`, `pending` and `error` states. Offline, unfinished work is saved as a draft and submitted later from **My Records** once online; submitting needs a connection and queues the record locally first. Queued records upload automatically on reconnect or via **Sync now**.
 - **Review on the move** for supervisors and administrators, with approve/reject decisions and comments.
 - **Assigned work** and **standalone tasks**, with instructions, priority, due date, completion note and required after photos.
-- **Field tools**: GPS capture, zone suggestion (never auto-selected), repeat-last-observation, an offline species catalogue labelled native / introduced / invasive, site weather from Open-Meteo, and an optional AI photo assistant for hazard and flora records.
+- **Field tools**: GPS capture, zone suggestion (never auto-selected), repeat-last-observation, an offline species catalogue labelled native / introduced / invasive, site weather from Open-Meteo, and an optional AI photo assistant for hazard and flora records on both mobile and web.
 - **Photo handling**: camera or gallery input, client-side resizing/compression before upload, local storage reporting, and cleanup of abandoned photo files.
 - **Map tab** with clustered record pins, type filters, a “my records only” view and a street/satellite basemap switch.
 - **Notifications** for review decisions, assignments, verification and send-backs, plus an unread badge.

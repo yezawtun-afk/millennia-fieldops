@@ -85,7 +85,7 @@ Both clients use Leaflet with OpenStreetMap tiles. The web app also offers a sat
 - Repeat-last-observation from local SQLite storage, copying the observation shape without stale photos or measured values.
 - Offline species catalogue marking species as native, introduced or invasive.
 - Site weather from Open-Meteo, cached on the phone.
-- Optional AI photo assist for hazard and flora records. The mobile app sends the photo to a Supabase Edge Function; the returned suggestion is validated again on the phone and shown for review before any field is filled.
+- Optional AI photo assist for hazard and flora records, available in both the mobile app and the web dashboard. The photo is sent to a Supabase Edge Function; the returned suggestion is validated again on the client and shown for review before any field is filled.
 
 **Offline and sync**
 

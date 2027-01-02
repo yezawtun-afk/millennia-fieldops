@@ -1,6 +1,6 @@
 # analyze-record Edge Function
 
-Analyzes one field photo with Google Gemini and returns a small, validated suggestion for the mobile form. It supports hazard and flora records. Soil and water records have no AI assist: the reading must come from the instrument. The Google API key stays in Supabase and is never shipped in the app. The function uses Google's Interactions API (`/v1beta/interactions`).
+Analyzes one field photo with Google Gemini and returns a small, validated suggestion for the mobile and web forms. It supports hazard and flora records. Soil and water records have no AI assist: the reading must come from the instrument. The Google API key stays in Supabase and is never shipped in the apps. The function uses Google's Interactions API (`/v1beta/interactions`).
 
 ## One-time setup
 
@@ -45,7 +45,7 @@ npx supabase secrets unset GEMINI_MODEL --project-ref <your-project-ref>
 }
 ```
 
-`recordType` must be `"hazard"` or `"flora"`. The mobile app only sends the first photo of a record.
+`recordType` must be `"hazard"` or `"flora"`. The mobile app sends the first photo of a record; the web form sends the photo chosen in the **Auto-fill from photo** control. The AI photo is not stored as part of the record.
 
 ## Responses
 
@@ -81,7 +81,7 @@ Flora:
 }
 ```
 
-The mobile app validates the values again and shows a review sheet. Nothing is saved until the worker taps **Apply suggestions** and then saves the record. Only blank fields are filled.
+The mobile app validates the values again and shows a review sheet; blank fields are filled after the worker taps **Apply suggestions**. The web form validates the values and fills the matching fields directly, and the worker checks them before saving. Neither client saves the record automatically.
 
 ## Flora identification rules
 

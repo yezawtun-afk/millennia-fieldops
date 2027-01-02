@@ -182,7 +182,7 @@ The rule files are written to be safe to re-run on an existing database. Re-run 
 
 ## 4. AI photo assist (optional)
 
-The mobile app's optional AI photo assist (hazard and flora records) calls a Supabase Edge Function in `supabase/functions/analyze-record/`. The Google API key stays in Supabase secrets, never in a frontend environment file.
+The optional AI photo assist on both the mobile app and the web dashboard (hazard and flora records) calls a Supabase Edge Function in `supabase/functions/analyze-record/`. The Google API key stays in Supabase secrets, never in a frontend environment file.
 
 ```powershell
 npx supabase login

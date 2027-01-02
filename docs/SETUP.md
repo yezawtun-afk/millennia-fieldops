@@ -175,7 +175,7 @@ After at least one field worker is approved (create one from **Accounts**) and a
 
 ## 6. AI photo assist (optional)
 
-AI photo assist is optional. Without it, workers can still complete every form by hand.
+AI photo assist is optional. Without it, workers can still complete every form by hand. The same deployed function serves both the mobile app and the web dashboard; no extra web environment variable is needed.
 
 The feature needs a Supabase Edge Function and a Google AI Studio API key stored as a Supabase secret:
 

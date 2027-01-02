@@ -12,8 +12,8 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_SUPABASE_URL": "https://bjlyskwoxpkvepbwaxfc.supabase.co",
-        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_FZo6C-YL-j81DlMsz1B5yw_Ds30hpVl",
+        "EXPO_PUBLIC_SUPABASE_URL": "https://edcoovtowxunszohakqn.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_ZV7hW8cTHMwF6n2zzRh_uQ_BC7Wxidl",
         "EXPO_PUBLIC_WEB_URL": "https://NEW-WEB-URL.example.com"
       }
     },
@@ -24,8 +24,8 @@
         "buildType": "app-bundle"
       },
       "env": {
-        "EXPO_PUBLIC_SUPABASE_URL": "https://bjlyskwoxpkvepbwaxfc.supabase.co",
-        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_FZo6C-YL-j81DlMsz1B5yw_Ds30hpVl",
+        "EXPO_PUBLIC_SUPABASE_URL": "https://edcoovtowxunszohakqn.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_ZV7hW8cTHMwF6n2zzRh_uQ_BC7Wxidl",
         "EXPO_PUBLIC_WEB_URL": "https://NEW-WEB-URL.example.com"
       }
     }
