@@ -1,215 +1,214 @@
 # Setup guide
 
-You need three things: a free Supabase project, and Node.js 20+ on your computer.
-Everything below uses **PowerShell** on Windows.
+This guide sets up FieldOps locally: one Supabase project, the Next.js web dashboard and the Expo mobile app.
+
+**Prerequisites:** Node.js 20 or newer (Node 22 matches CI), npm, and a free [Supabase](https://supabase.com) account.
+
+Commands below use PowerShell on Windows. They also work from any shell after replacing path separators and environment-file copying where needed.
 
 ---
 
 ## 1. Create the Supabase project
 
-1. Go to https://supabase.com and sign in (GitHub sign-in works).
-2. Click **New project**. Give it a name (e.g. `fieldops`), pick a database
-   password and a region, then click **Create new project**. Wait ~2 minutes.
-3. Open **Project Settings -> API** and copy two values:
-   - **Project URL** (looks like `https://abcd1234.supabase.co`)
-   - **anon public** key (a long string starting with `eyJ...`)
+1. Sign in at [supabase.com](https://supabase.com) and create a new project.
+2. Wait for the database to finish provisioning.
+3. Open **Project Settings → API** and copy:
+   - the **Project URL**, such as `https://<your-project-ref>.supabase.co`;
+   - the **publishable key** or **anon public key**.
 
-You will paste these into the web and mobile `.env` files below.
+You will put these values in `web/.env.local` and `mobile/.env`. Never put the `service_role` secret in a mobile app or in a browser-visible variable.
 
 ---
 
 ## 2. Create the database
 
-In the Supabase dashboard, open **SQL Editor -> New query**. Run these files from the
-`supabase/` folder **in this order** (paste the whole file, then click **Run**):
+### 2.1 Run the main schema
 
-1. `01_schema.sql` - enums, tables, indexes
-2. `02_policies.sql` - Row Level Security
-3. `03_storage.sql` - the photo bucket and its rules
-4. `04_triggers.sql` - auto-create profiles, review notifications
-5. `05_seed.sql` - the 5 village monitoring zones. Safe to re-run: it upserts on the
-   zone name, so running it again moves the five village zones to the coordinates in the
-   file.
-6. `06_severity_levels.sql` - **only for a database created before this file existed**:
-   rebuilds the hazard severity enum as Low / Medium / Critical. It is safe to run
-   anyway (it does nothing if there is no `high` value left).
-7. `07_demo_data.sql` - **optional demo data**: 70 records dated 1 November through
-   8 December (never later than today), shared by both approved field workers and
-   reviewed by both reviewers. It also seeds the job lifecycle (to assign, in progress,
-   awaiting verification, closed, sent back), the overdue jobs, and 114 notifications -
-   six unread for each field worker, none for the reviewers. It deletes every existing
-   record and notification first, so only run it when you want a clean demo set; tasks
-   and the activity log are left alone. It stops with a clear message if there is no
-   approved field worker, reviewer or zone. The 70 records are split 60 village / 10 INTI
-   when the three `INTI %` zones exist, and 14 per zone (70) when only the five village
-   zones exist - so `05_seed.sql` then `07_demo_data.sql` is a complete demo on its own.
-   Records are placed from each zone's centre and radius.
-8. `08_backfill_profiles.sql` - **optional repair** for accounts created before the
-   profile trigger existed; it adds the missing `profiles` rows.
-9. `09_delete_own_pending.sql` - lets a field worker delete their own record while it
-   is still pending (administrators keep full delete).
-10. `10_audit_logs.sql` - the admin-only **activity log**: an append-only `audit_logs`
-    table, triggers that write an entry when a record or account changes, and a policy
-    that lets only administrators read it. Safe to run again.
-11. `11_zone_control.sql` - **superseded, skip it.** The rules it contains are
-    already in `01_schema.sql` (a deleted zone leaves its records behind with no
-    zone) and `02_policies.sql` (supervisors can add and delete zones, not just
-    administrators), so it is not part of `setup_all.sql`. Safe to run again if
-    you are following an older copy of this guide.
-12. `12_job_completion.sql` - the worker's "job done" step on an approved record:
-    a completion note and up to three after photos.
-13. `13_remediation.sql` - the **field-work loop**: assign a worker with a priority and
-    due date, finish the job, then verify & close or send it back. Also backfills jobs that
-    were already finished as closed.
-14. `14_inti_campus.sql` - **optional second demo site**: three zones and ten
-    records around the INTI International University campus in Nilai, about 18 km
-    from the village. Needs an approved field worker account. **`07_demo_data.sql`
-    already covers this site**, so you do not need both: run `14` when you want the
-    campus zones on a database whose village data you are keeping, and skip it when
-    you are running `07` for a fresh demo. Running `14` **after** `07` deletes the ten
-    campus records `07` created (their notifications and any job state go with them)
-    and inserts ten new ones, so it is not a harmless refresh - treat it as a reset of
-    those records.
-15. `15_field_work.sql` - widens that loop to **flora and soil & water** (it was hazards
-    only), without changing any signature.
-16. `16_tasks.sql` - **standalone tasks**: work with no source record ("clear the drain at
-    Block C"), with its own table, functions, notifications and a `task_id` link on the
-    bell.
-17. `17_work_instructions.sql` - **instructions on every assignment**: adds
-    `work_instructions` to records and tasks and makes the assign functions require it.
-18. `18_profile_permissions.sql` - **reviewer-managed account details**: removes the
-    self-service profile update, lets supervisors change a field worker's name and phone,
-    and keeps roles, approval and activation for administrators only.
+From the project root, generate the combined SQL file:
 
-The generated `setup_all.sql` bundles `01`-`06`, `09`, `10`, `12`, `13`, `15`, `16`, `17`
-and `18` in one paste; the optional files (`07`, `08`, `14`) are kept separate because they
-change data, and `11` is superseded as described above.
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\bundle-db-sql.ps1
+```
 
-> **Already have a live database?** Re-run `01_schema.sql`, `02_policies.sql`,
-> `04_triggers.sql`, `09_delete_own_pending.sql`, `10_audit_logs.sql`,
-> `12_job_completion.sql`, `13_remediation.sql`, `15_field_work.sql`, `16_tasks.sql`,
-> `17_work_instructions.sql` and `18_profile_permissions.sql`. All eleven are safe to run
-> again.
-> `01` adds the new `profiles` columns (`phone`, `status`, the approval fields) to an
-> existing table; `02` makes every policy require an **approved and active** account
-> and gives supervisors the zone controls; `04` makes new sign-ups start as
-> **pending** and stores the phone number; `12` adds the job-completion fields and
-> trigger; `13` adds the assignment / verification loop and marks jobs that were
-> already finished as closed, so the health score does not drop; `15` lets the other two
-> record types carry work; `16` adds the tasks table and its functions; `17` adds the
-> instruction column. Existing accounts stay approved, so nobody is locked out.
+This writes `supabase/setup_all.sql` from the numbered setup files in the right order (`01`–`06`, `09`, `10`, `12`, `13`, `15`, `16`, `17` and `18`), including the five Greenridge Site zones from `05_seed.sql`.
 
-### Create your first admin
+In Supabase:
 
-Supabase Auth owns the account list, so signing up is done from the app. To make the
-first admin:
+1. Open **SQL Editor → New query**.
+2. Paste the full contents of `supabase/setup_all.sql`.
+3. Click **Run** and wait for success.
 
-1. Run the **mobile** or **web** app and **request an account** with your email
-   (this creates the `profiles` row as a `field_worker`, waiting for approval).
-2. Back in the SQL Editor run:
+The bundle is generated and not committed. Re-run the script whenever the numbered SQL files change.
 
-   ```sql
-   update public.profiles
-   set role = 'admin', status = 'approved'
-   where email = 'you@example.com';
-   ```
+> **Upgrading an existing database instead of creating a fresh one?** Re-run the idempotent rule files listed in [DEPLOY.md](DEPLOY.md), or follow the comments at the top of each numbered file. Do not run the generated bundle on a database with real data unless you have reviewed what each file changes.
 
-3. Sign out and back in. You are now an admin: the **Accounts** page shows a
-   **Requests waiting for review** panel, and you can create the other accounts from there.
+### 2.2 Enable Realtime (recommended)
 
-If you requested the account with only a phone number, match on the number instead:
+The web dashboard uses Supabase Realtime for immediate updates and falls back to polling every ten seconds if Realtime is unavailable. To enable push updates, add the core tables to the `supabase_realtime` publication in **Database → Publications** (or **Realtime** settings), or run this in the SQL Editor:
 
 ```sql
+alter publication supabase_realtime add table
+  public.records,
+  public.tasks,
+  public.zones,
+  public.notifications,
+  public.profiles,
+  public.audit_logs;
+```
+
+If a table is already in the publication, skip it or ignore the duplicate warning.
+
+### 2.3 Optional data scripts
+
+These files are deliberately left out of `setup_all.sql` because they change data.
+
+| File | Purpose | Notes |
+| --- | --- | --- |
+| `07_demo_data.sql` | Builds the 70-record demo set, job states and notifications | **Deletes all existing records and notifications first.** Tasks and the activity log are left alone. Requires at least one approved field worker and one approved supervisor or administrator. |
+| `08_backfill_profiles.sql` | Repairs accounts created before the profile trigger existed | Optional. Adds missing `profiles` rows for existing Auth users. |
+| `14_inti_campus.sql` | Adds the three INTI campus zones and ten records | Optional second demo site. Do **not** run it after `07_demo_data.sql` if you want to keep the campus records `07` created; `14` replaces those ten records. |
+
+`05_seed.sql` creates five zones around the Greenridge Site centre (`2.8140, 101.7582`). It is already included in `setup_all.sql` and is safe to re-run because it upserts by zone name.
+
+`07_demo_data.sql` adapts to the available approved accounts. With only the five site zones it writes 14 records per zone. With the three `INTI %` zones present it writes 60 site records and 10 campus records. A complete demo is therefore `05_seed.sql` followed by `07_demo_data.sql`.
+
+See [DEPLOY.md](DEPLOY.md) for the full database deployment checklist and [DATABASE.md](DATABASE.md) for the schema.
+
+---
+
+## 3. Run the web dashboard
+
+```powershell
+cd web
+Copy-Item .env.example .env.local
+npm install
+```
+
+Open `web/.env.local` and set:
+
+- `NEXT_PUBLIC_SUPABASE_URL` — your Supabase project URL;
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY` — your publishable/anon key;
+- `SUPABASE_SERVICE_ROLE_KEY` — your server-only `service_role` secret. This is required for account creation/administration from the dashboard and for phone-number sign-in. Keep it secret.
+
+Start the development server:
+
+```powershell
+npm run dev
+```
+
+Open `http://localhost:3000`. Other scripts: `npm run build` for a production build and `npm start` to serve it.
+
+> The dashboard has no public sign-up form. New field workers request accounts from the mobile app, and an administrator approves them in **Accounts**.
+
+---
+
+## 4. Run the mobile app
+
+```powershell
+cd mobile
+Copy-Item .env.example .env
+npm install
+npx expo start
+```
+
+Open `mobile/.env` and set:
+
+- `EXPO_PUBLIC_SUPABASE_URL` — your Supabase project URL;
+- `EXPO_PUBLIC_SUPABASE_ANON_KEY` — your publishable/anon key;
+- `EXPO_PUBLIC_WEB_URL` — the address of your web dashboard. Phone-number sign-in calls `/api/auth/login` on the dashboard, so this must point to a running or deployed dashboard. The example file contains a placeholder URL; replace it.
+
+Then either:
+
+- press **a** to open an Android emulator;
+- press **i** for the iOS simulator (macOS only); or
+- scan the QR code with Expo Go on a phone.
+
+The app requests camera, location and media-library permissions for photos and GPS.
+
+> For a device-like test of notifications, updates and native modules, use an EAS preview build rather than Expo Go. See [DEPLOY.md](DEPLOY.md).
+
+---
+
+## 5. Create your first administrator
+
+The first account needs to be promoted with SQL because no administrator exists yet.
+
+### Option A: create the account in Supabase Auth
+
+1. In Supabase, open **Authentication → Users → Add user**.
+2. Enter an email and password and confirm the user.
+3. The `handle_new_user` trigger creates a `profiles` row for the new user as `field_worker` with status `pending`.
+4. In the SQL Editor, promote that account:
+
+```sql
+update public.profiles
+set role = 'admin', status = 'approved'
+where email = 'you@example.com';
+```
+
+### Option B: request an account from the mobile app
+
+After the web dashboard is configured and running (or deployed):
+
+1. Open the mobile app and tap **Request an account**.
+2. Submit your name, phone number, optional email and password.
+3. In the SQL Editor, promote the new profile by email or phone:
+
+```sql
+update public.profiles
+set role = 'admin', status = 'approved'
+where email = 'you@example.com';
+
+-- or, for a phone-first account:
 update public.profiles
 set role = 'admin', status = 'approved'
 where phone = '+60123456789';
 ```
 
+Sign out and sign back in. The **Accounts** page now lets you approve requests, create accounts and manage roles.
+
+### Optional demo data
+
+After at least one field worker is approved (create one from **Accounts**) and at least one supervisor or administrator exists, you can run `supabase/07_demo_data.sql` in the SQL Editor to populate the dashboard and map. Remember that it deletes existing records and notifications first.
+
 ---
 
-## 3. The web dashboard (`web/`)
+## 6. AI photo assist (optional)
+
+AI photo assist is optional. Without it, workers can still complete every form by hand.
+
+The feature needs a Supabase Edge Function and a Google AI Studio API key stored as a Supabase secret:
 
 ```powershell
-cd "web"
-Copy-Item .env.example .env.local    # then open .env.local and paste your URL + anon key
-npm install
-npm run dev
+npx supabase login
+npx supabase secrets set GOOGLE_AI_STUDIO_KEY=your-key-here --project-ref <your-project-ref>
+npx supabase functions deploy analyze-record --project-ref <your-project-ref> --use-api
 ```
 
-Open http://localhost:3000 and log in.
-
-Other scripts: `npm run build` and `npm start` for production.
+Do not add the Google key to `web/.env.local` or `mobile/.env`. See [`supabase/functions/analyze-record/README.md`](../supabase/functions/analyze-record/README.md) for model options, request format and error codes.
 
 ---
 
-## 4. The mobile app (`mobile/`)
+## 7. Windows tip: keep heavy folders out of OneDrive
 
-```powershell
-cd "mobile"
-Copy-Item .env.example .env          # then open .env and paste your URL + anon key
-npm install
-npx expo start
-```
+If the repository lives inside OneDrive, syncing `node_modules` and `web\.next` can be slow and can occasionally corrupt dependency files.
 
-Then either:
-- press **a** to open an Android emulator, **i** for iOS (macOS only), or
-- scan the QR code with the **Expo Go** app on a real phone.
-
-The app needs camera, location and media-library permissions for photos and GPS.
-
-> **Trying the app on a real phone?** Expo Go loads the app over your local network by
-> default; that is enough to test. Supabase is reached over the internet, so records
-> and review flow work from anywhere with a connection.
-
----
-
-## 5. Windows tip: keep heavy folders out of OneDrive
-
-If this project lives inside a **OneDrive** folder (it usually does), OneDrive tries to
-sync `node_modules` (tens of thousands of tiny files) and `web\.next` (hundreds of MB of
-cache). That is slow, and it can corrupt or silently revert dependency files - which
-breaks the app with confusing errors.
-
-The fix is to keep those folders outside OneDrive and leave a **junction** (a folder
-shortcut Windows, Node, Metro and Next.js all treat as a real folder) in their place.
-OneDrive skips junctions.
-
-The bundled script handles `mobile\node_modules`, `web\node_modules` and `web\.next`:
+The helper script moves those folders to `%LOCALAPPDATA%\node_modules-store` and leaves Windows junctions in their place. OneDrive skips junctions.
 
 ```powershell
 # from the project root
 powershell -ExecutionPolicy Bypass -File tools\onedrive-links.ps1
 ```
 
-It prints where the files now live:
-
-```
-node_modules store: C:\Users\<you>\AppData\Local\node_modules-store
-```
-
-Run it after a fresh clone, after copying the project to another PC, or any time one of
-those folders reappears as a real folder. It is safe to run repeatedly.
-
-> If a project's `node_modules` is empty after this, run `npm install` inside that
-> project folder to download the dependencies into the new location.
+Run it after a fresh clone, after copying the project to another machine, or whenever `mobile\node_modules`, `web\node_modules` or `web\.next` reappears as a normal folder. If dependencies are missing afterward, run `npm install` again inside that package folder.
 
 ---
 
-## 6. Deploy
+## 8. Next steps
 
-Step-by-step instructions are in **[DEPLOY.md](DEPLOY.md)**. In short:
-
-- **Web dashboard** -> Vercel (https://vercel.com): import the repo, set the root
-  directory to `web`, add the Supabase environment variables.
-- **Backend / database / storage** -> already live on Supabase cloud.
-- **Mobile app** -> `eas build --platform android --profile preview` produces an
-  installable APK (Expo builds it in the cloud, no Android Studio needed). Expo Go
-  still works for quick testing.
-  The current APK is version **2.2.0** (runtime for the current over-the-air channel),
-  the first one with the Map tab: the map needs
-  `react-native-webview`, which is native code and so cannot arrive as an over-the-air
-  update. Phones still on 2.0.0 keep working but show no Map tab until the new APK is
-  installed.
+- Deploy the dashboard and build the Android app: [DEPLOY.md](DEPLOY.md)
+- Understand the code: [ARCHITECTURE.md](ARCHITECTURE.md)
+- Inspect the schema and policies: [DATABASE.md](DATABASE.md)
 
 ---
 
@@ -217,9 +216,13 @@ Step-by-step instructions are in **[DEPLOY.md](DEPLOY.md)**. In short:
 
 | Symptom | Fix |
 | --- | --- |
-| `Invalid API key` or blank data | The URL/anon key in `.env` is wrong or missing - paste them again. |
-| Sign-up says "Email not confirmed" | In Supabase: **Authentication -> Providers -> Email** and turn **Confirm email** off for testing. |
-| A new user cannot do anything | New accounts start as `field_worker`. Promote them in the dashboard **Users** page (or with SQL above). |
-| Photos upload but do not show | Confirm the `record-photos` bucket exists (step 2.3) and that you are signed in. |
-| Mobile app stuck "waiting to upload" | Check the phone has internet. It uploads on its own as soon as the connection is back; press **Sync now** on the Home screen to force it. |
-| `Cannot find module 'expo/config-plugins'` or a warning about the **legacy expo-cli** | Your `mobile/package.json` was reverted by OneDrive. Fix: `git checkout -- mobile/package.json mobile/package-lock.json`, then `cd mobile` and `npm install`. Then run `tools\onedrive-links.ps1` (step 5) to stop it happening again. |
+| `Invalid API key`, blank data or failed requests | Re-check the Supabase URL and publishable/anon key in `web/.env.local` and `mobile/.env`. Restart the dev server after editing env files. |
+| Account creation or phone sign-in says “not configured” | Add a valid `SUPABASE_SERVICE_ROLE_KEY` to the server environment (`web/.env.local` locally, Vercel environment variables when deployed). Never expose it with a `NEXT_PUBLIC_` prefix. |
+| A new user cannot read or do anything | New accounts start as `pending` field workers. Approve them in **Accounts** or promote them with SQL. |
+| Account request fails because tables/columns are missing | Run `supabase/setup_all.sql` (or the relevant numbered migrations) in the SQL Editor. |
+| Photos upload but do not appear | Confirm the private `record-photos` bucket exists by running `03_storage.sql`, and make sure you are signed in. |
+| Mobile queue stays at “waiting to upload” | Check the phone has internet and `EXPO_PUBLIC_SUPABASE_URL` / key are correct. The queue retries automatically; use **Sync now** on Home to retry immediately. |
+| Phone sign-in fails but email sign-in works | Ensure the web dashboard is running/reachable at `EXPO_PUBLIC_WEB_URL` and that it has `SUPABASE_SERVICE_ROLE_KEY` configured. Phone sign-in uses the dashboard’s `/api/auth/login` route. |
+| Web dashboard does not refresh immediately | Enable Realtime for the core tables (section 2.2). Polling still refreshes every ten seconds as a fallback. |
+| `Cannot find module 'expo/config-plugins'` or dependency warnings on Windows | `mobile/package.json` or `node_modules` may have been altered by OneDrive sync. Run `git checkout -- mobile/package.json mobile/package-lock.json`, then `npm install` in `mobile/`, then run `tools\onedrive-links.ps1`. |
+| `eas: command not found` | Install the EAS CLI (`npm install -g eas-cli`) and open a new terminal. See [DEPLOY.md](DEPLOY.md). |
