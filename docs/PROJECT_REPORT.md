@@ -288,15 +288,13 @@ connection exists. This is what makes the app genuinely usable on the ridge with
 | Mobile APK | Expo EAS Build (cloud) | profile `preview` → APK for internal distribution; profile `production` → AAB for Play publishing |
 | Mobile over-the-air updates | EAS Update (expo-updates) | build channels `preview` / `production`; `eas update --channel preview` publishes JavaScript changes to installed phones, which pick them up on next launch or via **Home → App → Check for update**. The version number (`2.2.0`) is the native runtime and does not change when an update is published. Native changes still require a new build. The Supabase values are stored as EAS *environment variables* for `preview` and `production` (not only in `mobile/.env`), so published bundles carry the backend config. |
 | Web dashboard | Vercel | root directory `web/`, env vars from `web/.env.local` |
-| Database | Supabase cloud | project `bjlyskwoxpkvepbwaxfc`; schema via `setup_all.sql` one-paste |
+| Database | Supabase cloud | project `<your-project-ref>`; schema via `setup_all.sql` one-paste |
 
-**Demo accounts (verified working):**
+**Demo account (field worker):**
 
 | Account | Password | Role |
 | --- | --- | --- |
-| `admin@example.com` | `Admin1234` | admin |
-| `supervisor@example.com` | `Super1234` | supervisor |
-| `worker@example.com` | `Worker1234` | field_worker |
+| `worker@example.com` | `PUT-DEMO-PASSWORD-HERE` | field_worker |
 
 **Live database contents (verified 20 Oct 2026; demo set reseeded 7 Dec 2026):** 8 zones -
 the 5 village zones around Greenridge Site (2.752616, 101.906463) and 3 INTI campus zones

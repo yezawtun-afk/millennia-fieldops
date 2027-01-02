@@ -14,25 +14,25 @@ Analyzes one field photo with Google Gemini and returns a small, validated sugge
 3. Store the key as a Supabase secret. Replace the value with your real key:
 
    ```powershell
-   npx supabase secrets set GOOGLE_AI_STUDIO_KEY=your-key-here --project-ref bjlyskwoxpepbwaxfc
+   npx supabase secrets set GOOGLE_AI_STUDIO_KEY=your-key-here --project-ref <your-project-ref>
    ```
 
 4. Deploy the function:
 
    ```powershell
-   npx supabase functions deploy analyze-record --project-ref bjlyskwoxpepbwaxfc --use-api
+   npx supabase functions deploy analyze-record --project-ref <your-project-ref> --use-api
    ```
 
 The default model is `gemini-3.8-flash`. To use another model, set `GEMINI_MODEL` as an additional secret before deploying:
 
 ```powershell
-npx supabase secrets set GEMINI_MODEL=gemini-3.5-flash-lite --project-ref bjlyskwoxpepbwaxfc
+npx supabase secrets set GEMINI_MODEL=gemini-3.5-flash-lite --project-ref <your-project-ref>
 ```
 
 This project currently uses `gemini-3.5-flash-lite` because `gemini-3.8-flash` was returning temporary `503` high-demand errors during testing. Remove the secret to fall back to the code default:
 
 ```powershell
-npx supabase secrets unset GEMINI_MODEL --project-ref bjlyskwoxpepbwaxfc
+npx supabase secrets unset GEMINI_MODEL --project-ref <your-project-ref>
 ```
 
 ## Request

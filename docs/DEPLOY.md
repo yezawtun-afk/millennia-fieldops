@@ -348,8 +348,8 @@ Edge Function, `supabase/functions/analyze-record/`. Nothing needs to be added t
 front-end variable.
 
 ```powershell
-npx supabase secrets set GOOGLE_AI_STUDIO_KEY=your-key-here --project-ref bjlyskwoxpepbwaxfc
-npx supabase functions deploy analyze-record --project-ref bjlyskwoxpepbwaxfc --use-api
+npx supabase secrets set GOOGLE_AI_STUDIO_KEY=your-key-here --project-ref <your-project-ref>
+npx supabase functions deploy analyze-record --project-ref <your-project-ref> --use-api
 ```
 
 Get the key from [Google AI Studio](https://aistudio.google.com/app/apikey). The optional
