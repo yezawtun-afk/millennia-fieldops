@@ -5,7 +5,7 @@
 import * as SQLite from "expo-sqlite";
 import type { OutboxRecord, OutboxRow, OutboxStatus } from "./types";
 
-const DB_NAME = "millennia_fieldops.db";
+const DB_NAME = "fieldops.db";
 
 let dbPromise: Promise<SQLite.SQLiteDatabase> | null = null;
 

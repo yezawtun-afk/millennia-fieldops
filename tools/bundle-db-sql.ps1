@@ -64,7 +64,9 @@ foreach ($name in $Include) {
     [void]$sb.AppendLine()
 }
 
-Set-Content -LiteralPath $outPath -Value $sb.ToString() -Encoding UTF8
+# Write UTF-8 without a BOM: Windows PowerShell 5.1's Set-Content -Encoding UTF8
+# adds a BOM, and Supabase's SQL Editor rejects the leading character.
+[System.IO.File]::WriteAllText($outPath, $sb.ToString(), [System.Text.UTF8Encoding]::new($false))
 
 $lines = (Get-Content -LiteralPath $outPath | Measure-Object).Count
 $kb = [math]::Round((Get-Item -LiteralPath $outPath).Length / 1KB, 1)

@@ -1,5 +1,5 @@
 -- ============================================================================
--- Millennia FieldOps - 03_storage.sql
+-- FieldOps - 03_storage.sql
 -- The private bucket that holds record photos, plus its access rules.
 -- Run this THIRD.
 -- ============================================================================

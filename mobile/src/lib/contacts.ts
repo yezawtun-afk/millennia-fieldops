@@ -11,7 +11,7 @@ import type { SupervisorContact } from "./api";
 // changing one line - the number is never typed anywhere else.
 export const EMERGENCY_NUMBER = "999";
 
-const CACHE_KEY = "millennia-fieldops.supervisors";
+const CACHE_KEY = "fieldops.supervisors";
 
 export async function readCachedSupervisors(): Promise<SupervisorContact[]> {
   try {

@@ -23,8 +23,8 @@ export const zh: Record<string, string> = {
   "A comment helps the field worker. It is required when you reject a record.":
     "备注可以帮助外勤人员。拒绝记录时必须填写备注。",
   "A comment is needed": "需要填写备注",
-  "A newer version of Millennia FieldOps is ready. Restart the app now to use it?":
-    "Millennia FieldOps 有新版本。现在重启应用以使用新版本吗？",
+  "A newer version of FieldOps is ready. Restart the app now to use it?":
+    "FieldOps 有新版本。现在重启应用以使用新版本吗？",
   "A supervisor left a comment on a record. Open it to read the note.":
     "主管在某条记录上留下了备注。打开记录即可查看。",
   "Add a comment for the field worker": "为外勤人员添加备注",
@@ -140,7 +140,7 @@ export const zh: Record<string, string> = {
   "Mark all read": "全部标为已读",
   "Mark read": "标为已读",
   "Marking...": "正在标记……",
-  "Millennia Village · field data capture": "Millennia Village · 外勤数据采集",
+  "Greenridge Site · field data capture": "Greenridge Site · 外勤数据采集",
   "Monitoring zone": "监测区域",
   "My records": "我的记录",
   "Needs retry": "需要重试",
@@ -219,7 +219,7 @@ export const zh: Record<string, string> = {
   "Show password": "显示密码",
   "Show my location": "显示我的位置",
   "Sign in": "登录",
-  "Sign out of Millennia FieldOps on this phone?": "要在此手机上退出 Millennia FieldOps 吗？",
+  "Sign out of FieldOps on this phone?": "要在此手机上退出 FieldOps 吗？",
   Species: "物种",
   "Species name": "物种名称",
   // The invasive check shown beside a species name.
@@ -276,7 +276,7 @@ export const zh: Record<string, string> = {
     "删除已上传的记录需要网络连接，且只能删除仍处于待审核状态的记录。",
   "You will be alerted here when a supervisor approves or rejects one of your records.":
     "主管批准或拒绝你的记录时，你会在这里收到通知。",
-  "you@millennia.my or 012-345 6789": "you@millennia.my 或 012-345 6789",
+  "you@example.com or 012-345 6789": "you@example.com 或 012-345 6789",
   "Your account could not be read. Log out and sign in again.": "无法读取你的账号，请退出后重新登录。",
   "Your account request is waiting for an administrator to approve it.":
     "你的账号申请正在等待管理员批准。",
@@ -354,13 +354,13 @@ export const zh: Record<string, string> = {
   Zones: "区域",
   Accounts: "账号",
   "Activity log": "活动日志",
-  "Field data review · Millennia Village": "外勤数据审核 · Millennia Village",
+  "Field data review · Greenridge Site": "外勤数据审核 · Greenridge Site",
   "Search records": "搜索记录",
   "Open menu": "打开菜单",
   "Close menu": "关闭菜单",
   Connected: "已连接",
   "No connection": "无连接",
-  "Millennia Village · site monitoring": "Millennia Village · 场地监测",
+  "Greenridge Site · site monitoring": "Greenridge Site · 场地监测",
   "Log in": "登录",
   Logout: "退出登录",
   "Use your email address or phone number, with the password from your administrator.":
@@ -682,7 +682,7 @@ export const zh: Record<string, string> = {
   "Not enough data": "数据不足",
   "Active zones": "活跃区域",
   "of {total} zones": "共 {total} 个区域",
-  "Village health": "村落健康指数",
+  "Site health": "场地健康指数",
   "Submissions per day": "每日提交量",
   "Records created in the last 14 days": "过去 14 天创建的记录",
   "Hazard distribution": "隐患分布",
@@ -702,8 +702,8 @@ export const zh: Record<string, string> = {
   "Review now": "立即审核",
   "Review {title}": "审核 {title}",
   "No notes were added.": "未添加备注。",
-  "Not enough data to score the village yet.": "数据不足，暂时无法为村落评分。",
-  "Village health {score} out of 100, {band}.": "村落健康指数 {score} 分（满分 100），{band}。",
+  "Not enough data to score the site yet.": "数据不足，暂时无法为场地评分。",
+  "Site health {score} out of 100, {band}.": "场地健康指数 {score} 分（满分 100），{band}。",
   "Critical hazards still open": "未处理的严重隐患",
   "Medium hazards still open": "未处理的中度隐患",
   "Abnormal water tests": "异常水质检测",
@@ -714,7 +714,7 @@ export const zh: Record<string, string> = {
   // ---- Overview, the shell and the shared controls ----
   "100 minus these points": "100 减去这些扣分",
   "By category, most common first": "按类别，最多者在前",
-  "Every term is a rate, so a bigger village is never punished for having more records. Only pH and turbidity can be judged without a local baseline: pH {min}-{max}, turbidity up to {turbidity} NTU.": "每一项都是比率，因此记录更多的村庄不会因为数量多而被扣分。只有 pH 和浊度可以在没有本地基线的情况下判断：pH {min}-{max}，浊度不超过 {turbidity} NTU。",
+  "Every term is a rate, so a bigger site is never punished for having more records. Only pH and turbidity can be judged without a local baseline: pH {min}-{max}, turbidity up to {turbidity} NTU.": "每一项都是比率，因此记录更多的场地不会因为数量多而被扣分。只有 pH 和浊度可以在没有本地基线的情况下判断：pH {min}-{max}，浊度不超过 {turbidity} NTU。",
   "Every zone reported this week": "本周每个区域都有上报",
   "Field data review": "现场数据审核",
   "Hazard mix": "隐患构成",
@@ -765,7 +765,7 @@ export const zh: Record<string, string> = {
   "No severity": "未分级",
   "Showing {shown} of {total} critical hazards": "显示 {total} 处严重隐患中的 {shown} 处",
   "Showing {shown} of {total} records waiting": "显示 {total} 条待审记录中的 {shown} 条",
-  "Millennia Village": "Millennia Village",
+  "Greenridge Site": "Greenridge Site",
   "Clear all": "全部清除",
   "Clear search": "清除搜索",
   "Done": "完成",

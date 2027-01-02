@@ -1,12 +1,15 @@
-# Millennia FieldOps
+# FieldOps
 
-A field data collection system for Millennia Village, built to the project proposal.
+**Offline-first field data collection for environmental monitoring at Greenridge Site.**
 
-[**Open the live dashboard**](https://millennia-fieldops-rewrite.vercel.app/) ·
-[Project report](docs/PROJECT_REPORT.md) · [Deployment runbook](docs/DEPLOY.md)
+FieldOps is a solo student capstone project: a mobile app for field workers and a web dashboard for supervisors and administrators, sharing one Supabase backend. Workers capture flora and biodiversity, soil and water, and environmental hazard records — with photos and GPS. They can fill in a form and save drafts offline, then submit and sync when signal returns. Records move through review, field-work and verification workflows.
+
+> **Student capstone.** This repository is a portfolio project and uses seeded demo data. Demo credentials in the repository are for demo accounts only. Do not enter real personal data.
+
+**Links:** [Dashboard demo](https://fieldops-yezawtun.vercel.app/) · [Setup](docs/SETUP.md) · [Architecture](docs/ARCHITECTURE.md) · [Project report](docs/PROJECT_REPORT.md)
 
 <p align="center">
-  <img src="docs/screenshots/web-dashboard.jpg" alt="Overview dashboard with record, review and village-health figures" width="720">
+  <img src="docs/screenshots/web-dashboard.jpg" alt="FieldOps dashboard with record, review and site-health figures" width="720">
 </p>
 
 <p align="center">
@@ -14,313 +17,183 @@ A field data collection system for Millennia Village, built to the project propo
   <img src="docs/screenshots/web-records.jpg" alt="Records list with filters and status chips" width="355">
 </p>
 
-## Demo accounts
+## What it does
 
-| Role | Email | Password |
-| --- | --- | --- |
-| Administrator | `admin@millennia.my` | `Admin1234` |
-| Supervisor | `supervisor@millennia.my` | `Super1234` |
-| Field worker | `worker@millennia.my` | `Worker1234` |
-
-The public site runs on seeded demo data. Do not enter real personal data — see
-[Privacy and demo use](#privacy-and-demo-use).
-
-Three parts share one Supabase backend, one database and one set of accounts:
-
-| Part | Folder | Technology | Who uses it |
+| Part | Folder | Built with | Used by |
 | --- | --- | --- | --- |
-| Mobile field app | `mobile/` | React Native (Expo) + TypeScript + expo-sqlite | Field workers, and supervisors reviewing on the go |
-| Web admin dashboard | `web/` | Next.js (App Router) + TypeScript + Tailwind CSS | Supervisors & admins |
-| Backend & database | `supabase/` | Supabase (PostgreSQL, Auth, Storage, REST API) | Shared |
+| Mobile field app | `mobile/` | Expo SDK 58, React Native 0.88, TypeScript, expo-sqlite | Field workers, plus supervisors reviewing on the go |
+| Web dashboard | `web/` | Next.js 15 (App Router), React 19, Tailwind CSS 4, TypeScript | Supervisors and administrators |
+| Backend and database | `supabase/` | Supabase: PostgreSQL, Auth, Storage, Realtime, Edge Functions | Shared by both clients |
 
-Maps use **Leaflet.js** with **OpenStreetMap** tiles in both parts, so the phone and
-the dashboard draw the same picture.
+Both clients use **Leaflet** with OpenStreetMap tiles and share the same Supabase accounts, database and photo bucket.
 
-## How it works
+### Core workflow
 
-Capture is offline-first. The phone writes the record and its photos to a local SQLite
-outbox straight away; a sync engine uploads them when a connection appears, one item at a
-time; only then does the record appear in the dashboard's review queue. A failed upload
-stays in the outbox and is retried, so losing signal mid-visit never loses work.
+1. **Capture.** A field worker records one of three types: flora and biodiversity, soil and water, or an environmental hazard. The app attaches GPS, compressed photos, notes and type-specific fields such as species, water readings or hazard severity.
+2. **Sync.** Offline, the form saves as a local SQLite draft to finish later from **My Records**. When online, submitting a finished record writes it to the local SQLite outbox first; the app uploads photos before inserting the record into Supabase. If the connection drops mid-save, the record stays queued and retries automatically.
+3. **Review.** Supervisors and administrators see new records in the web dashboard, inspect photos, and approve or reject with feedback. The worker receives an in-app notification and comment.
+4. **Act.** Any approved record can become field work: a supervisor assigns a worker with written instructions, priority and due date. The worker completes the job with a note and after photos, then a supervisor verifies and closes it or sends it back. Standalone tasks cover work with no source record.
+5. **Monitor.** The dashboard shows site health, records, tasks, maps, zones, accounts, exports and an administrator-only activity log.
+
+## Highlights
+
+### Mobile app
+
+- **Offline-first capture** using a SQLite outbox with `draft`, `pending` and `error` states. Offline, unfinished work is saved as a draft and submitted later from **My Records** once online; submitting needs a connection and queues the record locally first. Queued records upload automatically on reconnect or via **Sync now**.
+- **Review on the move** for supervisors and administrators, with approve/reject decisions and comments.
+- **Assigned work** and **standalone tasks**, with instructions, priority, due date, completion note and required after photos.
+- **Field tools**: GPS capture, zone suggestion (never auto-selected), repeat-last-observation, an offline species catalogue labelled native / introduced / invasive, site weather from Open-Meteo, and an optional AI photo assistant for hazard and flora records on both mobile and web.
+- **Photo handling**: camera or gallery input, client-side resizing/compression before upload, local storage reporting, and cleanup of abandoned photo files.
+- **Map tab** with clustered record pins, type filters, a “my records only” view and a street/satellite basemap switch.
+- **Notifications** for review decisions, assignments, verification and send-backs, plus an unread badge.
+- **Three languages** (English, Bahasa Melayu, 简体中文), **light and dark themes**, and **over-the-air JavaScript updates** through expo-updates.
+- **Account requests** with a required phone number; phone or email sign-in works without SMS. Sessions and the signed-in profile are cached for offline starts.
+
+### Web dashboard
+
+- **Live dashboard** with record and review totals, a site-health score, submission trends, zone breakdowns, a review queue, hazard severity and recent submissions.
+- **Live updates** via Supabase Realtime, with a ten-second polling fallback when Realtime is unavailable.
+- **Records** with search, filters (type, status, severity, zone, completion and dates), detail pages, signed photo links and an add-record form.
+- **Review and field-work cards** for approving/rejecting, assigning work with instructions, comparing before/after photos, and verifying or reopening jobs.
+- **Tasks** for standalone work, with the same assignment, completion and verification loop.
+- **Interactive site map** with marker clustering, zone circles, zone drawing and deletion, basemap switch, and record popups.
+- **Account management**: account requests, account creation, roles, deactivation/reactivation, password reset and deletion. Supervisors can edit field workers’ names and phone numbers; administrators control roles and approvals.
+- **Exports**: filtered records as CSV and a hazard summary PDF.
+- **Three languages**, **light / dark / system theme**, site weather in the header, and a **notification bell**.
+- **Activity log** (administrators only) recording record and account changes.
+
+### Backend
+
+- PostgreSQL schema with six domain tables: `profiles`, `zones`, `records`, `tasks`, `notifications` and `audit_logs`.
+- Row Level Security on every table, plus `security definer` functions for multi-step work-order rules.
+- Private `record-photos` storage bucket with signed URLs and user-folder upload rules.
+- Database triggers for profile creation, column protection, review timestamps and review notifications.
+- Optional `analyze-record` Edge Function that calls Google Gemini while keeping the API key server-side.
+- SQL seeds for five Greenridge Site zones, an optional INTI campus demo site, and a 70-record demo set with notifications and job states.
+
+## Offline sync
 
 <p align="center">
   <img src="docs/offline-sync-diagram.svg" alt="Capture on the phone, queue in a SQLite outbox, sync when the connection returns, then store in Supabase" width="720">
 </p>
 
-Above that sits Supabase Auth and row-level security: the same account works on phone and
-dashboard, and the database, not the UI, decides which rows and photos each role may read
-or write. The dashboard re-fetches in the background, so a record synced from the field
-appears there without a manual refresh.
+The phone treats its local SQLite database as the first destination, not the network:
 
----
+- Offline, **Save record** is disabled and the form asks the worker to use **Save as draft**, which always works because it only writes to the phone. A draft is completed from **My Records** once online.
+- Online, a finished record is written to the outbox with status `pending`. Its photos are files in the app’s document directory.
+- The sync engine uploads each photo to the signed-in user’s storage folder, then inserts the record row as `pending`. Only after both succeed does it remove the outbox row and delete the local photo copies.
+- A failed attempt gets status `error` with a message. The next sync run retries it. Only one sync run can be active at a time, so a record is not uploaded twice by overlapping triggers.
+- The sync badge reports synced, syncing, offline, or needs-retry with the queue count.
 
-## Status: deployed and demo-ready (Dec 2026)
+## Technology choices
 
-| Component | Where | Notes |
+| Area | Choice | Why it fits |
 | --- | --- | --- |
-| Web dashboard | https://millennia-fieldops-rewrite.vercel.app/ | Next.js on Vercel, redeployed on every push to `main` |
-| Android app | EAS Build (APK, internal distribution) | version `2.2.0`, native runtime for the current over-the-air channel; build profiles in `mobile/eas.json`. JavaScript changes after that arrive over the air (`eas update`, branch `preview`) and never change the version number. The current APK is attached to the [latest release](https://github.com/yezawtun-afk/millennia-fieldops/releases/latest) |
-| Database | Supabase | schema, 8 monitoring zones (5 around the village, 3 on the INTI campus) and the demo records loaded — 73 at the time of writing, seeded by `07_demo_data.sql` |
-
-Demo accounts and a full end-of-project snapshot live in
-[`docs/PROJECT_REPORT.md`](docs/PROJECT_REPORT.md); the deployment runbook
-is [`docs/DEPLOY.md`](docs/DEPLOY.md).
-
----
-
-## The three parts
-
-### 1. Mobile app (`mobile/`) - for field workers
-- **Email or phone number + password** sign-in (Supabase Auth), session kept on the phone.
-  The profile is cached too, so the app still knows who you are when it starts with no
-  connection. Phone sign-in needs no SMS: the number is resolved by the web dashboard's
-  `/api/auth/login` route (see the note in `docs/DEPLOY.md`).
-- **Request an account** instead of instant sign-up: the form asks for name, **phone number**
-  (required - it is how you sign in), an optional email address and a password. An
-  administrator approves or declines the request in the web dashboard; until then the
-  account cannot read any data. Phone-first accounts get a private placeholder address
-  internally, because Supabase Auth needs one; the dashboards never show it.
-- Capture **flora & biodiversity**, **soil & water** and **environmental hazard** records.
-- **Three languages**: English (default), Bahasa Melayu and 简体中文. The globe button in the
-  header switches instantly and the choice is remembered on the phone.
-- **Light and dark mode**, switched from the side panel and remembered on the phone. The
-  web dashboard stays light. Dark is a hand-picked green-tinted charcoal set, not the light
-  palette inverted: every text/background pair was chosen again so it clears about 4:1, the
-  keyboard and caret follow it, and the map tiles are dimmed by the same switch. The app now
-  holds the splash screen until the saved choice is read, so a dark-mode user never sees a
-  white flash at start. Switching the theme **repaints the map in place** - the page reads
-  its colours from CSS variables and the app pushes a new palette in - so it keeps the zoom,
-  the tiles and any open popup instead of reloading the WebView. Tabs you are not looking at
-  also stop re-rendering (`freezeOnBlur`), which is what made the switch feel heavy before.
-- Automatic **GPS** (expo-location) and **photos** (expo-camera / expo-image-picker).
-  Photos are **compressed on the phone before upload** (long edge 1600 px, quality 0.6,
-  a second pass for very large files), so uploads use less data and storage.
-- **Offline-first**: records and photos are saved in **SQLite** (expo-sqlite). Offline, the
-  app says so and asks you to use **Save as draft** (the "Save record" button needs a
-  connection); a draft is opened from My Records and submitted later. Records already
-  queued upload automatically when a connection returns ("Sync now" also available).
-- **Profile → On this phone** shows what the stored photos take up, split into the ones a
-  draft or queued record still needs and the **leftovers** (shots from a form that was
-  abandoned, or left behind when the app was killed mid-capture). One button deletes only
-  the leftovers; the server copies are never touched. A photo leaves the phone by itself
-  as soon as its record uploads. Account details on the same screen are **read-only**: an
-  administrator or supervisor changes the name and phone number from the web, and an
-  administrator resets the password there.
-- A **sync badge** on Home shows the truth at a glance: synced, syncing… (with the
-  number left), offline (number queued), plus an amber **needs retry** state and a
-  relative "last upload" time.
-- **Supervisors and admins can review records on the phone**: the Review tab lists pending
-  records oldest first and opens a full record with Approve / Reject (a comment is required
-  to reject). Field workers never see the tab.
-- **My Records** shows each record's review status and the supervisor's comment -
-  and lets the worker **delete their own record while it is still pending**
-  (also useful: cancel anything still sitting in the upload queue).
-- **Assigned tasks** (Home and My Records) list the work a supervisor has handed over:
-  repairs and re-tests on any approved record, plus **standalone tasks** that have no
-  record behind them ("clear the drain at Block C"). Each row opens the finish screen,
-  which shows the supervisor's **instructions**, the priority, the due date and the
-  before photo, and asks for a note and at least one after photo.
-- **Site map for every role**: the Map tab plots every record that has GPS, coloured by
-  type, over the monitoring zones - the same Leaflet/OpenStreetMap picture as the
-  website, inside a WebView. Tap a pin to open the record, filter by type, or switch to
-  your own records only.
-- **Notifications** tell the worker when a record is approved or rejected, when work is
-  assigned to them and when a job is verified or sent back - announced on the phone within
-  ~20 seconds while the app is open, with an unread badge on the tab.
-- **Updates from inside the app**: expo-updates / EAS Update, so JavaScript improvements
-  can be published without reinstalling the APK. The app checks on launch, and the
-  **Version** row at the bottom of the side panel checks on demand and offers a restart
-  when a new one is waiting. (The build that introduced this had to be installed once -
-  after that, updates are over the air.)
-  A published update never changes the version number: `2.2.0` identifies the native
-  build, not the JavaScript running inside it.
-  The Supabase values must exist as EAS environment variables for `preview`/`production`
-  before publishing, or the update ships without a backend URL; see `docs/DEPLOY.md`.
-
-### 2. Web dashboard (`web/`) - for supervisors and admins
-- Secure login with **email or phone number** and a password, role-based access
-  (supervisor vs admin). Deactivated, pending and declined accounts are refused by the
-  database as well as by the app.
-- Dashboard statistics: counts by type, status, **zone** and date, plus hazards by severity.
-- Records management: search, filter, view full details and photos.
-- **Field work on any approved record**: assign a field worker with **instructions for the
-  worker**, a priority and a due date, then compare before/after photos and either verify &
-  close the job or send it back. The same loop runs for hazards, flora surveys and soil &
-  water re-tests.
-- **Tasks** page (supervisors and admins): standalone work that has no source record, such
-  as "clear the drain at Block C". Create it, assign it with instructions, watch the open
-  work ordered by urgency, and verify the finished job like any other.
-- Interactive **Leaflet map** of the site: records are gathered into green bubbles that
-  carry a count until you zoom in, and the view opens framed on every plotted record rather
-  than a fixed centre, so the village and the INTI campus are both in sight. Records are
-  plotted over the monitoring zones.
-- **Add a monitoring zone straight from the map** (supervisors and administrators):
-  press *Add zone*, click the centre, drag the radius slider with a live preview, type a
-  name, pick a colour and save - the circle appears without leaving the map. Clicking a
-  zone on the map deletes it; its records are kept and simply lose the zone.
-- Review and verification: approve/reject with a comment (sent back to the worker).
-- **Live pages**: every screen re-fetches its data in place every ten seconds in the
-  background (no badge or spinner in the header), so a record sent from the phone appears
-  without pressing refresh - and anything half-typed, such as a review comment, is kept.
-- **Quick tabs**: a page you have already opened is reused from the browser's router cache
-  for thirty seconds (`experimental.staleTimes` in `web/next.config.mjs`), so going back to
-  Records or Overview is instant instead of another round trip. A first visit paints a
-  **skeleton of that page** (title, figures, table rows) the moment the link is clicked -
-  each route has its own `loading.tsx`, built from `web/src/components/Skeletons.tsx` - and
-  the real content replaces it without the layout jumping.
-- **Notification bell** in the header: a red dot for field workers when a decision on one
-  of their records is unread, and for supervisors/admins when records have arrived since
-  they last opened the bell. The panel lists the news and can mark it all read.
-- **User management**: review account requests (approve / decline), create accounts, assign
-  roles, **deactivate/reactivate**, **reset a password**, and **delete** an account
-  permanently (refused for anyone who already submitted field records - deactivate those
-  instead). Supervisors open the same page to correct a field worker's **name or phone
-  number**; roles, approvals and passwords stay with administrators.
-- **Delete records**: administrators can remove a record permanently (bin icon in the
-  records list or on the record page); its photos and notifications go with it.
-- Monitoring **zones**: draw a new one on the map; delete one from its popup (its records
-  keep their details and become unzoned).
-- **Reports and export**: CSV of filtered records and a **PDF hazard summary**.
-- **Three languages** (English, Bahasa Melayu, 简体中文) with a language picker in the
-  header; the choice is stored in a cookie.
-- **Activity log** (administrators only): an append-only audit trail of record and account
-  changes, e.g. "Supervisor Sarah approved Record #104" or "Admin Alex deleted User #12".
-
-### 3. Backend (`supabase/`)
-- PostgreSQL schema with enums, indexes, Row Level Security and triggers.
-- Supabase Storage bucket for photos.
-- SQL seeds for the **5 village zones** (`05_seed.sql`), the optional **3 INTI campus
-  zones** (`14_inti_campus.sql`) and the **70-record demo set** (`07_demo_data.sql`).
-
----
+| Mobile | Expo / React Native / TypeScript | One codebase for Android and iOS, native access to camera, GPS, files and SQLite |
+| Local storage | expo-sqlite | Real transactional storage for drafts, queue state and the last observation |
+| Web | Next.js App Router / React / TypeScript | Server-rendered pages with cookies-based auth, server actions and route-level loading skeletons |
+| Styling | Tailwind CSS | Shared design tokens and light/dark themes on the web |
+| Backend | Supabase | Auth, PostgreSQL, Storage, Realtime and Edge Functions in one service |
+| Security | PostgreSQL RLS + triggers + RPC functions | Permissions are enforced in the database, not only hidden in the UI |
+| Maps | Leaflet + OpenStreetMap | Lightweight, no API key, same map model on phone and web |
+| Localisation | Typed English / Malay / Chinese dictionaries | Consistent UI text across both clients |
 
 ## Quick start
 
-Full step-by-step instructions are in [`docs/SETUP.md`](docs/SETUP.md). In short:
+Prerequisites: **Node.js 20+** (Node 22 matches CI) and a free **Supabase** project.
 
-1. Create a free project at https://supabase.com.
-2. In the Supabase **SQL Editor**, run `supabase/setup_all.sql` — a generated
-   one-paste bundle of the numbered setup files, `01_schema` through
-   `18_profile_permissions` (regenerate it with `tools/bundle-db-sql.ps1`, or
-   paste the numbered files in order). `07_demo_data`, `08_backfill_profiles` and
-   `14_inti_campus` are left out because they change data; `11_zone_control` is superseded
-   and repeats rules already in `01` and `02`. Those extras are documented in
-   `docs/DEPLOY.md`. Upgrading a live database instead? Run `01_schema.sql`,
-   `02_policies.sql`, `04_triggers.sql`, `09_delete_own_pending.sql`, `10_audit_logs.sql`,
-   `12_job_completion.sql`, `13_remediation.sql`, `15_field_work.sql`, `16_tasks.sql`,
-   `17_work_instructions.sql` and `18_profile_permissions.sql` again — all eleven are safe
-   to re-run.
-3. Copy your project URL and publishable/anon key into `web/.env.local` and
-   `mobile/.env`. For cloud builds **and over-the-air updates**, also store them on
-   EAS (the `env` block in `mobile/eas.json` covers builds; `eas env:set` covers
-   `eas update` - see `docs/DEPLOY.md`).
-4. `cd web && npm install && npm run dev` for the dashboard.
-5. `cd mobile && npm install && npx expo start` for the mobile app.
+1. **Create the database.** From the project root, generate the combined SQL and run it in the Supabase SQL Editor:
 
-To ship it: `docs/DEPLOY.md` covers the EAS cloud APK build (including the
-`web/.next`-ignore gotcha), Vercel deployment with root directory `web`, and
-database seeding / admin promotion / troubleshooting.
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File tools\bundle-db-sql.ps1
+   ```
 
-Architecture and the database diagram are in
-[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/DATABASE.md`](docs/DATABASE.md)
-and [`docs/WORKFLOWS.md`](docs/WORKFLOWS.md).
+   Paste `supabase/setup_all.sql` into **SQL Editor → New query → Run**. See [docs/SETUP.md](docs/SETUP.md) for the optional demo data, first-admin promotion and Realtime setup.
 
----
+2. **Configure environment files.** Copy `web/.env.example` to `web/.env.local` and `mobile/.env.example` to `mobile/.env`, then add your Supabase project URL and publishable/anon key. The web dashboard also needs `SUPABASE_SERVICE_ROLE_KEY` on the server for account admin actions and phone sign-in. Never put the service role key in a `NEXT_PUBLIC_` variable or the mobile app.
 
-## Checks before you push
+3. **Run the web dashboard.**
 
-Both parts are TypeScript, so these two commands catch almost every mistake. Run them
-from the repo root in PowerShell:
+   ```powershell
+   cd web
+   npm install
+   npm run dev
+   ```
+
+4. **Run the mobile app.**
+
+   ```powershell
+   cd mobile
+   npm install
+   npx expo start
+   ```
+
+Full setup, deployment and troubleshooting are in [docs/SETUP.md](docs/SETUP.md) and [docs/DEPLOY.md](docs/DEPLOY.md).
+
+## Checks
+
+GitHub Actions runs the same checks on pushes to `main` and on pull requests:
 
 ```powershell
-cd mobile; npx tsc --noEmit; cd ..
-cd web; npm run build
+# Mobile
+cd mobile
+npx tsc --noEmit
+
+# Web
+cd web
+npx tsc --noEmit
+npm run build
 ```
 
-- `npx tsc --noEmit` type-checks the phone app without building anything. It takes about a
-  minute and prints nothing when the code is clean.
-- `npm run build` compiles the dashboard the way Vercel will. A broken page, a bad import
-  or a Supabase query with the wrong types fails here, before it reaches production.
+## Demo access
 
-Pushing to `main` is the deploy: Vercel rebuilds `web/` automatically, and the phone app
-takes only an `eas update` (see `docs/DEPLOY.md`). The same two checks also run in GitHub
-Actions on every push and pull request (`.github/workflows/verify.yml`), so the commit
-carries a pass or fail mark either way.
+Demo field worker account for the seeded demo data:
 
----
+| Role | Email | Password |
+| --- | --- | --- |
+| Field worker | `worker@example.com` | `Worker1234` |
 
-## Project layout
+For a local demo, create real accounts in Supabase Auth, promote your first administrator with the SQL in [docs/SETUP.md](docs/SETUP.md), and optionally run `supabase/07_demo_data.sql`.
+
+## Project structure
 
 ```text
-millennia-fieldops/
-  README.md                 This file: what the system is and how to run it
+fieldops/
+  README.md
   docs/
-    SETUP.md                Step-by-step first install
-    DEPLOY.md               Shipping: EAS APK build, over-the-air updates, Vercel
-    ARCHITECTURE.md         How the three parts fit together
-    DATABASE.md             Schema, enums, policies, triggers
-    WORKFLOWS.md            The day-to-day flows (capture -> sync -> review)
-    PROJECT_REPORT.md       End-of-project report and demo accounts
+    SETUP.md             First install and local development
+    DEPLOY.md            Supabase, Vercel, EAS Build and EAS Update
+    ARCHITECTURE.md      System design, data flow and security
+    DATABASE.md          Schema, enums, RLS, functions and seed data
+    WORKFLOWS.md         Record, review and field-work lifecycles
+    PROJECT_REPORT.md    Portfolio project report
+  mobile/                Expo React Native app
+  web/                   Next.js dashboard
   supabase/
-    01..18_*.sql            Numbered setup: schema, policies, storage, triggers,
-                            seed, demo data, audit log, zones, job completion,
-                            field work, standalone tasks, work instructions,
-                            profile permissions
-    functions/analyze-record  Edge function for the AI photo suggestion
-  tools/                    Regenerate what is generated, never hand-edit it:
-                            build-leaflet-bundle.js     inlined Leaflet for the phone map
-                            build-markercluster-bundle.js  inlined marker clustering
-                            bundle-db-sql.ps1           supabase/setup_all.sql
-                            make-app-icons.ps1          app icon and splash art
-                            onedrive-links.ps1          junction workaround for OneDrive
-  web/                      Next.js dashboard (TypeScript + Tailwind)
-    src/app/                Routes: login, dashboard, records, tasks, map, users, audit;
-                            each tab has a loading.tsx skeleton
-    src/app/api/            Login, account request, CSV/PDF export
-    src/components/         Shell, tables, map, review panel, zones, loading skeletons;
-                            overview/ panels
-    src/i18n/               EN / MS / ZH dictionaries and the server helper
-    src/lib/                Supabase clients (client, server, admin, middleware), data
-                            queries, health scores, CSV and PDF writers
-  mobile/                   Expo React Native app (TypeScript)
-    App.tsx                 Theme provider, splash hold, fonts, navigation tree
-    src/theme.ts            Colour palettes, spacing, radius, type scale, shadows
-    src/screens/            One file per screen
-    src/components/         Framed sheets, fields, map WebView, sidebar, sync badge,
-                            storage card
-    src/navigation/         Tab bar, stack, headers
-    src/context/            Auth and sync providers
-    src/i18n/               EN / MS / ZH dictionaries
-    src/lib/                Supabase, SQLite queue, sync, GPS, photos, AI, weather,
-                            zones, map HTML, inlined Leaflet bundles
-    patches/                patch-package fixes applied on install
+    01..18_*.sql         Numbered schema, policies, functions and demo data
+    functions/analyze-record/
+  tools/                 Assisted setup and asset generation scripts
 ```
 
-Generated files are not committed: `supabase/setup_all.sql`, `mobile/dist`,
-`mobile/.expo`, `web/.next`, `web/next-env.d.ts`. Rebuild the first with
-`tools/bundle-db-sql.ps1`; the rest are produced by the tools themselves.
+Generated files such as `supabase/setup_all.sql`, `web/.next`, `mobile/.expo` and `mobile/dist` are not committed.
 
-## Privacy and demo use
+## Documentation
 
-This is a student project. The public site runs on seeded demo data with fictional names and
-places — please do not enter real personal data.
+| Document | What it covers |
+| --- | --- |
+| [docs/PROJECT_REPORT.md](docs/PROJECT_REPORT.md) | Problem, solution, architecture, engineering decisions, limitations and future work |
+| [docs/SETUP.md](docs/SETUP.md) | Supabase, web and mobile setup, demo data, first admin and local troubleshooting |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | System components, offline sync, security, realtime updates, maps and cross-cutting features |
+| [docs/DATABASE.md](docs/DATABASE.md) | Tables, enums, indexes, RLS rules, workflow functions and seed behavior |
+| [docs/WORKFLOWS.md](docs/WORKFLOWS.md) | Record lifecycle, review, field work, standalone tasks and the permissions matrix |
+| [docs/DEPLOY.md](docs/DEPLOY.md) | Deployment runbook for Supabase, Vercel, Android, iOS and over-the-air updates |
 
-A real deployment stores:
+## Privacy and licence
 
-- account details (name, phone number, optional email) and the password hash, in Supabase Auth;
-- field records: text, readings, the GPS position of the record, and photos;
-- review comments, tasks, notifications and a record of who changed what.
+This is a student project. Data in the demo comes from seed scripts and is fictional. A real deployment stores account details, profile phone numbers, field records, GPS coordinates, photos, comments, tasks, notifications and audit entries in one Supabase project. Row Level Security controls what each role may change, blocks pending, declined and deactivated accounts, and limits account data; active users can read site records and tasks. Neither client includes analytics or advertising SDKs.
 
-Signed-in users see data by role: a field worker sees their own records and assigned tasks,
-while supervisors and admins see the whole site. Rows and photos live in the same Supabase
-project. There is no analytics or advertising SDK in either client.
+The software is provided under the MIT licence, without warranty (see [`LICENSE`](LICENSE)). For security reports, follow [`SECURITY.md`](SECURITY.md) rather than opening a public issue.
 
-To ask a question, or to have an account or record removed, email **yezawt82@gmail.com**. The
-software is provided under the MIT licence, without warranty (see [`LICENSE`](LICENSE)); to
-report a security problem, follow [`SECURITY.md`](SECURITY.md) instead of opening a public
-issue.
+## Author
 
-## Team
-
-Solo project by **Ye Zaw Tun** — mobile app (`mobile/`), web dashboard (`web/`) and
-database/backend (`supabase/`).
+Solo project by **Ye Zaw Tun** — mobile app, web dashboard and database/backend.

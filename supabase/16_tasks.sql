@@ -1,5 +1,5 @@
 -- ============================================================================
--- Millennia FieldOps - 16_tasks.sql
+-- FieldOps - 16_tasks.sql
 -- Standalone tasks: work that has no source record.
 --
 -- Phase 1 (15_field_work.sql) let a supervisor assign work on an approved

@@ -1,5 +1,5 @@
 -- ============================================================================
--- Millennia FieldOps - 12_job_completion.sql
+-- FieldOps - 12_job_completion.sql
 -- Finish the job after a hazard report is approved.
 --
 -- Run this AFTER 01_schema.sql, 02_policies.sql, 04_triggers.sql and

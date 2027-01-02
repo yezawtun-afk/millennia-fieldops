@@ -1,7 +1,7 @@
-# Generates the Millennia Village app icons into mobile/assets (and the web
+# Generates the Greenridge Site app icons into mobile/assets (and the web
 # favicon into web/src/app).
 #
-# The mark is the wordmark used on the site: "Millennia / Village" in a cream
+# The mark is the wordmark used on the site: "Field / Ops" in a cream
 # serif on the forest background. Pure .NET (System.Drawing) - no extra npm
 # packages required. Idempotent: overwrites the PNGs each run.
 #
@@ -37,7 +37,7 @@ function Resolve-Family {
     throw "No usable serif font family found."
 }
 
-# Largest font size whose "Millennia" line is exactly $TargetWidth pixels wide.
+# Largest font size whose "Field" line is exactly $TargetWidth pixels wide.
 function Get-FittedSize {
     param($Graphics, $Family, [string]$Text, [double]$TargetWidth)
 
@@ -70,7 +70,7 @@ function New-Wordmark {
         $g.Clear($(if ($Transparent) { [System.Drawing.Color]::Transparent } else { $forest }))
 
         $family = Resolve-Family
-        $fontSize = Get-FittedSize -Graphics $g -Family $family -Text "Millennia" -TargetWidth ($Size * $WidthFraction)
+        $fontSize = Get-FittedSize -Graphics $g -Family $family -Text "Field" -TargetWidth ($Size * $WidthFraction)
         $font = New-Object System.Drawing.Font($family, [float]$fontSize, [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
         $brush = New-Object System.Drawing.SolidBrush($cream)
 
@@ -85,8 +85,8 @@ function New-Wordmark {
 
         $line1 = New-Object System.Drawing.RectangleF(0, [float]($centerY - $step / 2 - $boxHeight / 2), [float]$Size, [float]$boxHeight)
         $line2 = New-Object System.Drawing.RectangleF(0, [float]($centerY + $step / 2 - $boxHeight / 2), [float]$Size, [float]$boxHeight)
-        $g.DrawString("Millennia", $font, $brush, $line1, $format)
-        $g.DrawString("Village", $font, $brush, $line2, $format)
+        $g.DrawString("Field", $font, $brush, $line1, $format)
+        $g.DrawString("Ops", $font, $brush, $line2, $format)
 
         $bmp.Save($Path, [System.Drawing.Imaging.ImageFormat]::Png)
 
@@ -104,15 +104,15 @@ function New-Wordmark {
 }
 
 # Launcher icon: full-bleed background, masked by the OS.
-New-Wordmark -Path (Join-Path $assets "icon.png")           -Size 1024 -WidthFraction 0.76 -Transparent $false
+New-Wordmark -Path (Join-Path $assets "icon.png")           -Size 1024 -WidthFraction 0.45 -Transparent $false
 # Android adaptive foreground: transparent, kept inside the ~66% safe circle.
-New-Wordmark -Path (Join-Path $assets "adaptive-icon.png")  -Size 1024 -WidthFraction 0.57 -Transparent $true
+New-Wordmark -Path (Join-Path $assets "adaptive-icon.png")  -Size 1024 -WidthFraction 0.34 -Transparent $true
 # Splash screen mark: transparent, drawn on the forest background.
 # expo-splash-screen requires an `image`; without one its generated theme still
 # references @drawable/splashscreen_logo and the Android resource linking step
 # fails with "resource drawable/splashscreen_logo not found".
-New-Wordmark -Path (Join-Path $assets "splash-icon.png")    -Size 1024 -WidthFraction 0.78 -Transparent $true
+New-Wordmark -Path (Join-Path $assets "splash-icon.png")    -Size 1024 -WidthFraction 0.46 -Transparent $true
 # Web favicon (Next.js picks app/icon.png up automatically).
-New-Wordmark -Path (Join-Path $webApp "icon.png")           -Size 512  -WidthFraction 0.76 -Transparent $false
+New-Wordmark -Path (Join-Path $webApp "icon.png")           -Size 512  -WidthFraction 0.45 -Transparent $false
 
 Write-Output "Done."

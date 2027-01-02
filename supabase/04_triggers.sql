@@ -1,5 +1,5 @@
 -- ============================================================================
--- Millennia FieldOps - 04_triggers.sql
+-- FieldOps - 04_triggers.sql
 -- Auto-create a profile on sign-up, protect protected columns, and send a
 -- notification when a record is reviewed. Run this FOURTH.
 -- ============================================================================

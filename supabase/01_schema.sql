@@ -1,5 +1,5 @@
 -- ============================================================================
--- Millennia FieldOps - 01_schema.sql
+-- FieldOps - 01_schema.sql
 -- Enums, tables and indexes. Run this FIRST in the Supabase SQL Editor.
 -- Safe to run more than once.
 -- ============================================================================

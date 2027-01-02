@@ -45,7 +45,7 @@ export interface MapLabels {
 }
 
 // The village itself, used when there is nothing to plot yet.
-const SITE_CENTER = { lat: 2.752615639977973, lng: 101.90646329852517, zoom: 15 };
+const SITE_CENTER = { lat: 2.8140, lng: 101.7582, zoom: 15 };
 
 // Leaflet ships inside the app (lib/leafletBundle.ts) rather than from a CDN:
 // a phone on a network that blocks or slows unpkg would otherwise show an

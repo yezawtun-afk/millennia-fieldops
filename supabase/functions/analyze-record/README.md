@@ -1,6 +1,6 @@
 # analyze-record Edge Function
 
-Analyzes one field photo with Google Gemini and returns a small, validated suggestion for the mobile form. It supports hazard and flora records. Soil and water records have no AI assist: the reading must come from the instrument. The Google API key stays in Supabase and is never shipped in the app. The function uses Google's Interactions API (`/v1beta/interactions`).
+Analyzes one field photo with Google Gemini and returns a small, validated suggestion for the mobile and web forms. It supports hazard and flora records. Soil and water records have no AI assist: the reading must come from the instrument. The Google API key stays in Supabase and is never shipped in the apps. The function uses Google's Interactions API (`/v1beta/interactions`).
 
 ## One-time setup
 
@@ -14,25 +14,25 @@ Analyzes one field photo with Google Gemini and returns a small, validated sugge
 3. Store the key as a Supabase secret. Replace the value with your real key:
 
    ```powershell
-   npx supabase secrets set GOOGLE_AI_STUDIO_KEY=your-key-here --project-ref bjlyskwoxpepbwaxfc
+   npx supabase secrets set GOOGLE_AI_STUDIO_KEY=your-key-here --project-ref <your-project-ref>
    ```
 
 4. Deploy the function:
 
    ```powershell
-   npx supabase functions deploy analyze-record --project-ref bjlyskwoxpepbwaxfc --use-api
+   npx supabase functions deploy analyze-record --project-ref <your-project-ref> --use-api
    ```
 
 The default model is `gemini-3.8-flash`. To use another model, set `GEMINI_MODEL` as an additional secret before deploying:
 
 ```powershell
-npx supabase secrets set GEMINI_MODEL=gemini-3.5-flash-lite --project-ref bjlyskwoxpepbwaxfc
+npx supabase secrets set GEMINI_MODEL=gemini-3.5-flash-lite --project-ref <your-project-ref>
 ```
 
 This project currently uses `gemini-3.5-flash-lite` because `gemini-3.8-flash` was returning temporary `503` high-demand errors during testing. Remove the secret to fall back to the code default:
 
 ```powershell
-npx supabase secrets unset GEMINI_MODEL --project-ref bjlyskwoxpepbwaxfc
+npx supabase secrets unset GEMINI_MODEL --project-ref <your-project-ref>
 ```
 
 ## Request
@@ -45,7 +45,7 @@ npx supabase secrets unset GEMINI_MODEL --project-ref bjlyskwoxpepbwaxfc
 }
 ```
 
-`recordType` must be `"hazard"` or `"flora"`. The mobile app only sends the first photo of a record.
+`recordType` must be `"hazard"` or `"flora"`. The mobile app sends the first photo of a record; the web form sends the photo chosen in the **Auto-fill from photo** control. The AI photo is not stored as part of the record.
 
 ## Responses
 
@@ -81,7 +81,7 @@ Flora:
 }
 ```
 
-The mobile app validates the values again and shows a review sheet. Nothing is saved until the worker taps **Apply suggestions** and then saves the record. Only blank fields are filled.
+The mobile app validates the values again and shows a review sheet; blank fields are filled after the worker taps **Apply suggestions**. The web form validates the values and fills the matching fields directly, and the worker checks them before saving. Neither client saves the record automatically.
 
 ## Flora identification rules
 

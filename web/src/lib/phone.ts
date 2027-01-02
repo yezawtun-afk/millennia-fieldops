@@ -41,7 +41,7 @@ export function looksLikePhone(input: string): boolean {
 // requires a paid SMS provider. Phone-first accounts therefore get a private
 // placeholder address built from the number; nobody ever sends mail to it and
 // the dashboards hide it. The real identifier is profiles.phone.
-const PHONE_EMAIL_DOMAIN = "phone.millennia.local";
+const PHONE_EMAIL_DOMAIN = "phone.fieldops.local";
 
 export function phoneEmail(phone: string): string {
   return `${phone.replace(/\D/g, "")}@${PHONE_EMAIL_DOMAIN}`;

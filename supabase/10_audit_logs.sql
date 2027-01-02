@@ -1,5 +1,5 @@
 -- ============================================================================
--- Millennia FieldOps - 10_audit_logs.sql
+-- FieldOps - 10_audit_logs.sql
 -- An append-only activity log: who did what, and when.
 --
 -- Run this AFTER 01_schema.sql, 02_policies.sql and 04_triggers.sql.

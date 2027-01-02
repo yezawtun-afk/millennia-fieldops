@@ -1,4 +1,4 @@
-// A small offline species list for the Millennia Village area. Workers can pick
+// A small offline species list for the Greenridge Site area. Workers can pick
 // a name here or type their own; the catalog is a shortcut, not a restriction.
 //
 // `status` is the invasive check shown beside a species in the app. It is kept

@@ -208,7 +208,7 @@ export function Sidebar({
     }
     Alert.alert(
       t("Update available"),
-      t("A newer version of Millennia FieldOps is ready. Restart the app now to use it?"),
+      t("A newer version of FieldOps is ready. Restart the app now to use it?"),
       [
         { text: t("Later"), style: "cancel" },
         {
@@ -258,7 +258,7 @@ export function Sidebar({
   }
 
   function confirmLogout() {
-    Alert.alert(t("Log out"), t("Sign out of Millennia FieldOps on this phone?"), [
+    Alert.alert(t("Log out"), t("Sign out of FieldOps on this phone?"), [
       { text: t("Cancel"), style: "cancel" },
       {
         text: t("Log out"),
@@ -308,10 +308,10 @@ export function Sidebar({
           <View style={styles.top}>
             <View style={styles.brandRow}>
               <Ionicons name="leaf-outline" size={20} color={colors.primary} />
-              <Text style={styles.logoText}>Millennia FieldOps</Text>
+              <Text style={styles.logoText}>FieldOps</Text>
               <View style={{ flex: 1 }}>
-                <Text style={styles.brandTitle}>Millennia FieldOps</Text>
-                <Text style={styles.brandSub}>Millennia Village</Text>
+                <Text style={styles.brandTitle}>FieldOps</Text>
+                <Text style={styles.brandSub}>Greenridge Site</Text>
               </View>
               <Pressable
                 onPress={onClose}

@@ -14,8 +14,8 @@ import "server-only";
 // the zones sit within about 700 m of each other, and nothing a forecast can
 // resolve changes over that distance. Kept identical to mobile/src/lib/weather.ts
 // so the phone and the website cannot disagree.
-const SITE_LAT = 2.7527;
-const SITE_LNG = 101.9069;
+const SITE_LAT = 2.8140;
+const SITE_LNG = 101.7582;
 
 // The site's own clock, so "from 15:00" means 15:00 at the site rather than on
 // whatever timezone the visitor's laptop happens to be set to.

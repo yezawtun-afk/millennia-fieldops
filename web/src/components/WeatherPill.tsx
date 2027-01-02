@@ -58,7 +58,7 @@ export function WeatherPill({ weather }: { weather: SiteWeather | null }) {
   const Icon = weatherIcon(weather.code);
   // Only clear skies get the warm cast; cloud and rain read as water.
   const precipitation = weather.code > 2;
-  const label = `${t("Millennia Village")} · ${sentence}`;
+  const label = `${t("Greenridge Site")} · ${sentence}`;
 
   return (
     <span

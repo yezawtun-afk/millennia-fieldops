@@ -19,7 +19,7 @@ import type { Profile } from "../lib/types";
 // connection used to leave `profile` as null, which silently disabled anything
 // that needed the user - saving records included. With the cache, the app knows
 // who is signed in offline, and the server still re-checks everything on upload.
-const PROFILE_CACHE_PREFIX = "millennia-fieldops.profile.";
+const PROFILE_CACHE_PREFIX = "fieldops.profile.";
 
 // Why a correct password still cannot get in. A missing status means the
 // database has not been upgraded yet, so the account is treated as approved.

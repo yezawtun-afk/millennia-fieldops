@@ -30,7 +30,7 @@ const DICTIONARIES: Record<Locale, Record<string, string>> = {
   zh,
 };
 
-const STORAGE_KEY = "millennia-fieldops.locale";
+const STORAGE_KEY = "fieldops.locale";
 
 export type TranslateParams = Record<string, string | number>;
 

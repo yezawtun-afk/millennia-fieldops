@@ -1,5 +1,5 @@
 -- ============================================================================
--- Millennia FieldOps - 07_demo_data.sql
+-- FieldOps - 07_demo_data.sql
 -- Rebuilds the demo: 70 records from 1 Nov to 8 Dec, spread across both sites,
 -- both field workers, and the full review / repair loop.
 --
@@ -66,7 +66,7 @@ select
   id,
   full_name,
   row_number() over (
-    order by (email = 'worker@millennia.my') desc, created_at
+    order by (email = 'worker@example.com') desc, created_at
   ) as wn,
   count(*) over () as wc
 from public.profiles
@@ -78,8 +78,8 @@ select
   id,
   full_name,
   row_number() over (
-    order by (email = 'admin@millennia.my') desc,
-             (email = 'supervisor@millennia.my') desc,
+    order by (email = 'admin@example.com') desc,
+             (email = 'supervisor@example.com') desc,
              created_at
   ) as rn,
   count(*) over () as rc

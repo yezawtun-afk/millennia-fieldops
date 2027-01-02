@@ -1,5 +1,5 @@
 -- ============================================================================
--- Millennia FieldOps - 18_profile_permissions.sql
+-- FieldOps - 18_profile_permissions.sql
 -- Account details become reviewer-managed. Run this AFTER 17_work_instructions.
 --
 -- Who may change a profile row:

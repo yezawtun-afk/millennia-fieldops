@@ -18,7 +18,7 @@ export function buildHazardPdf(records: FieldRecord[], stream: NodeJS.WritableSt
   const doc = new PDFDocument({ size: "A4", layout: "portrait", margin: 40 });
   doc.pipe(stream);
 
-  doc.fontSize(18).fillColor("#0F2E22").text("Millennia FieldOps - Active Trail Hazards");
+  doc.fontSize(18).fillColor("#0F2E22").text("FieldOps - Active Trail Hazards");
   doc.moveDown(0.2);
   doc
     .fontSize(9)

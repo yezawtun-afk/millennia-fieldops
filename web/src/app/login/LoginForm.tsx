@@ -124,7 +124,7 @@ export function LoginForm() {
         type="text"
         name="identifier"
         autoComplete="username"
-        placeholder={t("you@millennia.my or 012-345 6789")}
+        placeholder={t("you@example.com or 012-345 6789")}
         value={identifier}
         onChange={(e) => setIdentifier(e.target.value)}
         required

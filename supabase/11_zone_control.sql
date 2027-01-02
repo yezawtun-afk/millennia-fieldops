@@ -1,5 +1,5 @@
 -- ============================================================================
--- Millennia FieldOps - 11_zone_control.sql
+-- FieldOps - 11_zone_control.sql
 --
 -- SUPERSEDED - DO NOT RUN ON A NEW DATABASE. Both rules below now live in the
 -- main files, so this script only repeats them:
