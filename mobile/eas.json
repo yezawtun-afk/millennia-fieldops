@@ -14,7 +14,7 @@
       "env": {
         "EXPO_PUBLIC_SUPABASE_URL": "https://edcoovtowxunszohakqn.supabase.co",
         "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_ZV7hW8cTHMwF6n2zzRh_uQ_BC7Wxidl",
-        "EXPO_PUBLIC_WEB_URL": "https://NEW-WEB-URL.example.com"
+        "EXPO_PUBLIC_WEB_URL": "https://fieldops-yezawtun.vercel.app"
       }
     },
     "production": {
@@ -26,7 +26,7 @@
       "env": {
         "EXPO_PUBLIC_SUPABASE_URL": "https://edcoovtowxunszohakqn.supabase.co",
         "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_ZV7hW8cTHMwF6n2zzRh_uQ_BC7Wxidl",
-        "EXPO_PUBLIC_WEB_URL": "https://NEW-WEB-URL.example.com"
+        "EXPO_PUBLIC_WEB_URL": "https://fieldops-yezawtun.vercel.app"
       }
     }
   },

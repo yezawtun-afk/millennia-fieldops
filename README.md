@@ -4,9 +4,9 @@
 
 FieldOps is a solo student capstone project: a mobile app for field workers and a web dashboard for supervisors and administrators, sharing one Supabase backend. Workers capture flora and biodiversity, soil and water, and environmental hazard records — with photos and GPS. They can fill in a form and save drafts offline, then submit and sync when signal returns. Records move through review, field-work and verification workflows.
 
-> **Student capstone.** This repository is a portfolio project and uses seeded demo data. Deployment URLs and demo credentials in the repository are placeholders. Do not enter real personal data.
+> **Student capstone.** This repository is a portfolio project and uses seeded demo data. Demo credentials in the repository are for demo accounts only. Do not enter real personal data.
 
-**Links:** [Dashboard demo (placeholder)](https://NEW-WEB-URL.example.com/) · [Setup](docs/SETUP.md) · [Architecture](docs/ARCHITECTURE.md) · [Project report](docs/PROJECT_REPORT.md)
+**Links:** [Dashboard demo](https://fieldops-yezawtun.vercel.app/) · [Setup](docs/SETUP.md) · [Architecture](docs/ARCHITECTURE.md) · [Project report](docs/PROJECT_REPORT.md)
 
 <p align="center">
   <img src="docs/screenshots/web-dashboard.jpg" alt="FieldOps dashboard with record, review and site-health figures" width="720">
@@ -147,11 +147,11 @@ npm run build
 
 ## Demo access
 
-The repository contains placeholder demo credentials rather than a live password:
+Demo field worker account for the seeded demo data:
 
 | Role | Email | Password |
 | --- | --- | --- |
-| Field worker | `worker@example.com` | `PUT-DEMO-PASSWORD-HERE` |
+| Field worker | `worker@example.com` | `Worker1234` |
 
 For a local demo, create real accounts in Supabase Auth, promote your first administrator with the SQL in [docs/SETUP.md](docs/SETUP.md), and optionally run `supabase/07_demo_data.sql`.
 

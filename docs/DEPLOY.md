@@ -71,10 +71,10 @@ eas update --channel preview --environment preview --message "what changed"
   cd mobile
   eas env:set --name EXPO_PUBLIC_SUPABASE_URL --value "https://<your-project-ref>.supabase.co" --environment preview --environment production --visibility plaintext --non-interactive
   eas env:set --name EXPO_PUBLIC_SUPABASE_ANON_KEY --value "your-publishable-key" --environment preview --environment production --visibility plaintext --non-interactive
-  eas env:set --name EXPO_PUBLIC_WEB_URL --value "https://NEW-WEB-URL.example.com" --environment preview --environment production --visibility plaintext --non-interactive
+  eas env:set --name EXPO_PUBLIC_WEB_URL --value "https://fieldops-yezawtun.vercel.app" --environment preview --environment production --visibility plaintext --non-interactive
   ```
 
-- Phone-number sign-in on the mobile app calls the web dashboard's `/api/auth/login` route. `EXPO_PUBLIC_WEB_URL` must point to a reachable dashboard configured with `SUPABASE_SERVICE_ROLE_KEY`. If `EXPO_PUBLIC_WEB_URL` is unset, check the fallback constant in `mobile/src/lib/api.ts` (the repository uses the placeholder `https://NEW-WEB-URL.example.com`).
+- Phone-number sign-in on the mobile app calls the web dashboard's `/api/auth/login` route. `EXPO_PUBLIC_WEB_URL` must point to a reachable dashboard configured with `SUPABASE_SERVICE_ROLE_KEY`. If `EXPO_PUBLIC_WEB_URL` is unset, check the fallback constant in `mobile/src/lib/api.ts` (the repository falls back to `https://fieldops-yezawtun.vercel.app`).
 - If an update bundles every platform and fails on the web-only `expo-sqlite` worker, publish per native platform instead:
 
   ```powershell
@@ -115,7 +115,7 @@ iOS public distribution is not possible without an Apple Developer account.
    | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | your publishable/anon key | Public; protected by Row Level Security |
    | `SUPABASE_SERVICE_ROLE_KEY` | your `service_role` secret | **Server-only and sensitive.** Required for account administration, account requests and phone sign-in |
 
-5. Deploy. The first build usually takes a few minutes and gives a URL such as `https://NEW-WEB-URL.example.com`.
+5. Deploy. The first build usually takes a few minutes and gives a URL such as `https://fieldops-yezawtun.vercel.app`.
 
 Every push to the production branch redeploys the dashboard automatically.
 
