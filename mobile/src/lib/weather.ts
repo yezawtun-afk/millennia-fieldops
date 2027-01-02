@@ -13,8 +13,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 // The middle of the monitoring area. One forecast covers the whole village:
 // the zones sit within about 700 m of each other, and nothing a forecast can
 // resolve changes over that distance.
-const SITE_LAT = 2.7527;
-const SITE_LNG = 101.9069;
+const SITE_LAT = 2.8140;
+const SITE_LNG = 101.7582;
 
 // The site's own clock, so "from 15:00" means 15:00 at the site rather than on
 // whatever timezone the phone happens to be set to.

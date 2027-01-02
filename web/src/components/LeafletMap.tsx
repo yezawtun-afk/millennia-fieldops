@@ -58,7 +58,7 @@ export interface MapZone {
 
 // Greenridge Site: the map opens on the site itself, not on whatever happens
 // to be the average of the pins, so one far-away GPS reading cannot drag it off.
-export const SITE_CENTER: [number, number] = [2.752615639977973, 101.90646329852517];
+export const SITE_CENTER: [number, number] = [2.8140, 101.7582];
 const SITE_ZOOM = 16;
 
 // Basemaps. All three are keyless so the bundle carries no token: OpenStreetMap

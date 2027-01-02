@@ -719,7 +719,7 @@ export const ms: Record<string, string> = {
   "Not enough data": "Data tidak mencukupi",
   "Active zones": "Zon aktif",
   "of {total} zones": "daripada {total} zon",
-  "Village health": "Kesihatan kampung",
+  "Site health": "Kesihatan tapak",
   "Submissions per day": "Penghantaran setiap hari",
   "Records created in the last 14 days": "Rekod dicipta dalam 14 hari lepas",
   "Hazard distribution": "Taburan bahaya",
@@ -743,9 +743,9 @@ export const ms: Record<string, string> = {
   "Review now": "Semak sekarang",
   "Review {title}": "Semak {title}",
   "No notes were added.": "Tiada catatan ditambah.",
-  "Not enough data to score the village yet.": "Data belum mencukupi untuk menilai kampung.",
-  "Village health {score} out of 100, {band}.":
-    "Kesihatan kampung {score} daripada 100, {band}.",
+  "Not enough data to score the site yet.": "Data belum mencukupi untuk menilai tapak.",
+  "Site health {score} out of 100, {band}.":
+    "Kesihatan tapak {score} daripada 100, {band}.",
   "Critical hazards still open": "Bahaya kritikal masih terbuka",
   "Medium hazards still open": "Bahaya sederhana masih terbuka",
   "Abnormal water tests": "Ujian air tidak normal",
@@ -756,7 +756,7 @@ export const ms: Record<string, string> = {
   // ---- Overview, the shell and the shared controls ----
   "100 minus these points": "100 tolak mata ini",
   "By category, most common first": "Mengikut kategori, paling kerap dahulu",
-  "Every term is a rate, so a bigger village is never punished for having more records. Only pH and turbidity can be judged without a local baseline: pH {min}-{max}, turbidity up to {turbidity} NTU.": "Setiap istilah ialah kadar, jadi kampung yang lebih besar tidak dihukum kerana mempunyai lebih banyak rekod. Hanya pH dan kekeruhan boleh dinilai tanpa garis dasar tempatan: pH {min}-{max}, kekeruhan sehingga {turbidity} NTU.",
+  "Every term is a rate, so a bigger site is never punished for having more records. Only pH and turbidity can be judged without a local baseline: pH {min}-{max}, turbidity up to {turbidity} NTU.": "Setiap istilah ialah kadar, jadi tapak yang lebih besar tidak dihukum kerana mempunyai lebih banyak rekod. Hanya pH dan kekeruhan boleh dinilai tanpa garis dasar tempatan: pH {min}-{max}, kekeruhan sehingga {turbidity} NTU.",
   "Every zone reported this week": "Setiap zon melapor minggu ini",
   "Field data review": "Semakan data lapangan",
   "Hazard mix": "Campuran bahaya",

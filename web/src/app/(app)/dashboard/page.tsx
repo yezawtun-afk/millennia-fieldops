@@ -437,7 +437,7 @@ export default async function DashboardPage() {
   // The sentence that used to sit under the score as fine print, kept word for
   // word but moved behind the [?] in the card header.
   const scoreHelp = t(
-    "Every term is a rate, so a bigger village is never punished for having more records. Only pH and turbidity can be judged without a local baseline: pH {min}-{max}, turbidity up to {turbidity} NTU.",
+    "Every term is a rate, so a bigger site is never punished for having more records. Only pH and turbidity can be judged without a local baseline: pH {min}-{max}, turbidity up to {turbidity} NTU.",
     {
       min: WATER_THRESHOLDS.phMin,
       max: WATER_THRESHOLDS.phMax,
@@ -502,7 +502,7 @@ export default async function DashboardPage() {
           href="/map"
         />
         <Kpi
-          label={t("Village health")}
+          label={t("Site health")}
           value={health.score}
           unit="/100"
           badge={
