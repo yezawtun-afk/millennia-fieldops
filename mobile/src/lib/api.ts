@@ -384,7 +384,7 @@ export async function completeRecord(
 //
 // EXPO_PUBLIC_WEB_URL is baked into the JavaScript bundle, so changing it means
 // rebuilding or publishing an update.
-const DEFAULT_WEB_URL = "https://millennia-fieldops-rewrite.vercel.app";
+const DEFAULT_WEB_URL = "https://NEW-WEB-URL.example.com";
 
 export const WEB_URL = (process.env.EXPO_PUBLIC_WEB_URL ?? DEFAULT_WEB_URL).replace(/\/+$/, "");
 

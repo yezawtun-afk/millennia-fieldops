@@ -1,8 +1,8 @@
-# Millennia FieldOps
+# FieldOps
 
-A field data collection system for Millennia Village, built to the project proposal.
+A field data collection system for Greenridge Site, built to the project proposal.
 
-[**Open the live dashboard**](https://millennia-fieldops-rewrite.vercel.app/) ·
+[**Open the live dashboard**](https://NEW-WEB-URL.example.com/) ·
 [Project report](docs/PROJECT_REPORT.md) · [Deployment runbook](docs/DEPLOY.md)
 
 <p align="center">
@@ -18,9 +18,9 @@ A field data collection system for Millennia Village, built to the project propo
 
 | Role | Email | Password |
 | --- | --- | --- |
-| Administrator | `admin@millennia.my` | `Admin1234` |
-| Supervisor | `supervisor@millennia.my` | `Super1234` |
-| Field worker | `worker@millennia.my` | `Worker1234` |
+| Administrator | `admin@example.com` | `Admin1234` |
+| Supervisor | `supervisor@example.com` | `Super1234` |
+| Field worker | `worker@example.com` | `Worker1234` |
 
 The public site runs on seeded demo data. Do not enter real personal data — see
 [Privacy and demo use](#privacy-and-demo-use).
@@ -58,8 +58,8 @@ appears there without a manual refresh.
 
 | Component | Where | Notes |
 | --- | --- | --- |
-| Web dashboard | https://millennia-fieldops-rewrite.vercel.app/ | Next.js on Vercel, redeployed on every push to `main` |
-| Android app | EAS Build (APK, internal distribution) | version `2.2.0`, native runtime for the current over-the-air channel; build profiles in `mobile/eas.json`. JavaScript changes after that arrive over the air (`eas update`, branch `preview`) and never change the version number. The current APK is attached to the [latest release](https://github.com/yezawtun-afk/millennia-fieldops/releases/latest) |
+| Web dashboard | https://NEW-WEB-URL.example.com/ | Next.js on Vercel, redeployed on every push to `main` |
+| Android app | EAS Build (APK, internal distribution) | version `2.2.0`, native runtime for the current over-the-air channel; build profiles in `mobile/eas.json`. JavaScript changes after that arrive over the air (`eas update`, branch `preview`) and never change the version number. The current APK is attached to the [latest release](https://github.com/yezawtun-afk/fieldops/releases/latest) |
 | Database | Supabase | schema, 8 monitoring zones (5 around the village, 3 on the INTI campus) and the demo records loaded — 73 at the time of writing, seeded by `07_demo_data.sql` |
 
 Demo accounts and a full end-of-project snapshot live in
@@ -252,7 +252,7 @@ carries a pass or fail mark either way.
 ## Project layout
 
 ```text
-millennia-fieldops/
+fieldops/
   README.md                 This file: what the system is and how to run it
   docs/
     SETUP.md                Step-by-step first install

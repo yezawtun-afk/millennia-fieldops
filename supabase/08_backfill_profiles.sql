@@ -1,5 +1,5 @@
 -- ============================================================================
--- Millennia FieldOps - 08_backfill_profiles.sql
+-- FieldOps - 08_backfill_profiles.sql
 -- Repair script: create missing profiles for accounts that already exist.
 --
 -- WHEN YOU NEED THIS
@@ -30,8 +30,8 @@ on conflict (id) do nothing;
 -- Every newcomer starts as field_worker, which is right for records that field
 -- workers submit. Promote the accounts that should review them instead:
 
--- update public.profiles set role = 'admin'      where email = 'admin@millennia.my';
--- update public.profiles set role = 'supervisor' where email = 'supervisor@millennia.my';
+-- update public.profiles set role = 'admin'      where email = 'admin@example.com';
+-- update public.profiles set role = 'supervisor' where email = 'supervisor@example.com';
 
 -- Check what you now have:
 --

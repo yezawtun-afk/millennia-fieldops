@@ -1,5 +1,5 @@
 -- ============================================================================
--- Millennia FieldOps - 13_remediation.sql
+-- FieldOps - 13_remediation.sql
 -- Turn an approved hazard into a work order: assign it, fix it, verify it.
 --
 -- Run this AFTER 01_schema.sql, 02_policies.sql, 10_audit_logs.sql and
@@ -41,7 +41,7 @@
 -- columns exist *before* adding them, and remember the answer for this session.
 do $$ begin
   perform set_config(
-    'millennia.remediation_first_run',
+    'fieldops.remediation_first_run',
     case
       when exists (
         select 1 from information_schema.columns
@@ -89,7 +89,7 @@ create index if not exists records_awaiting_verification_idx
 -- the one-time step guarded above: re-running the file never closes a job that
 -- is waiting for a supervisor.
 do $$ begin
-  if current_setting('millennia.remediation_first_run', true) = '1' then
+  if current_setting('fieldops.remediation_first_run', true) = '1' then
     update public.records
        set closed_at = completed_at,
            closed_by = completed_by

@@ -16,11 +16,11 @@ export function AuthShell({ children }: { children: ReactNode }) {
           <span className="flex h-7 w-7 items-center justify-center rounded-[6px] bg-accent-soft text-accent">
             <Leaf className="h-4 w-4" />
           </span>
-          <span className="text-[13px] font-medium text-ink">Millennia FieldOps</span>
+          <span className="text-[13px] font-medium text-ink">FieldOps</span>
         </div>
         <div className="flex items-center gap-3">
           <span className="hidden text-[12px] text-muted sm:block">
-            {t("Millennia Village · site monitoring")}
+            {t("Greenridge Site · site monitoring")}
           </span>
           <LanguageSwitcher compact />
         </div>

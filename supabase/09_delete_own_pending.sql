@@ -1,5 +1,5 @@
 -- ============================================================================
--- Millennia FieldOps - 09_delete_own_pending.sql
+-- FieldOps - 09_delete_own_pending.sql
 -- Let the person who submitted a record delete it while it is still pending.
 --
 -- WHEN YOU NEED THIS

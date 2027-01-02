@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
-  <title id="title">Millennia FieldOps offline sync flow</title>
+  <title id="title">FieldOps offline sync flow</title>
   <desc id="desc">A flow diagram showing field capture on a phone, the local SQLite outbox, network reconnection, and upload to Supabase.</desc>
   <defs>
     <style>
@@ -82,5 +82,5 @@
     <text class="minor" x="850" y="76">Photos leave the phone after successful upload</text>
   </g>
 
-  <text class="minor" x="80" y="840">Millennia FieldOps · Offline work is preserved locally until the record reaches the shared backend</text>
+  <text class="minor" x="80" y="840">FieldOps · Offline work is preserved locally until the record reaches the shared backend</text>
 </svg>

@@ -8,7 +8,7 @@ Everything below uses **PowerShell** on Windows.
 ## 1. Create the Supabase project
 
 1. Go to https://supabase.com and sign in (GitHub sign-in works).
-2. Click **New project**. Give it a name (e.g. `millennia-fieldops`), pick a database
+2. Click **New project**. Give it a name (e.g. `fieldops`), pick a database
    password and a region, then click **Create new project**. Wait ~2 minutes.
 3. Open **Project Settings -> API** and copy two values:
    - **Project URL** (looks like `https://abcd1234.supabase.co`)

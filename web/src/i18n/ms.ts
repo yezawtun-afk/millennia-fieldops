@@ -27,8 +27,8 @@ export const ms: Record<string, string> = {
   "A comment helps the field worker. It is required when you reject a record.":
     "Komen membantu petugas lapangan. Komen diperlukan apabila anda menolak rekod.",
   "A comment is needed": "Komen diperlukan",
-  "A newer version of Millennia FieldOps is ready. Restart the app now to use it?":
-    "Versi baharu Millennia FieldOps sudah sedia. Mulakan semula aplikasi sekarang untuk menggunakannya?",
+  "A newer version of FieldOps is ready. Restart the app now to use it?":
+    "Versi baharu FieldOps sudah sedia. Mulakan semula aplikasi sekarang untuk menggunakannya?",
   "A supervisor left a comment on a record. Open it to read the note.":
     "Penyelia meninggalkan komen pada satu rekod. Buka untuk membaca nota itu.",
   "Add a comment for the field worker": "Tambah komen untuk petugas lapangan",
@@ -158,7 +158,7 @@ export const ms: Record<string, string> = {
   "Mark all read": "Tanda semua dibaca",
   "Mark read": "Tanda dibaca",
   "Marking...": "Menanda...",
-  "Millennia Village · field data capture": "Millennia Village · rakaman data lapangan",
+  "Greenridge Site · field data capture": "Greenridge Site · rakaman data lapangan",
   "Monitoring zone": "Zon pemantauan",
   "My records": "Rekod saya",
   "Needs retry": "Perlu cuba semula",
@@ -242,8 +242,8 @@ export const ms: Record<string, string> = {
   "Show password": "Tunjukkan kata laluan",
   "Show my location": "Tunjukkan lokasi saya",
   "Sign in": "Log masuk",
-  "Sign out of Millennia FieldOps on this phone?":
-    "Log keluar dari Millennia FieldOps pada telefon ini?",
+  "Sign out of FieldOps on this phone?":
+    "Log keluar dari FieldOps pada telefon ini?",
   Species: "Spesies",
   "Species name": "Nama spesies",
   // The invasive check shown beside a species name.
@@ -302,7 +302,7 @@ export const ms: Record<string, string> = {
     "Anda memerlukan sambungan untuk memadam rekod yang dimuat naik, dan hanya rekod yang masih menunggu boleh dipadam.",
   "You will be alerted here when a supervisor approves or rejects one of your records.":
     "Anda akan dimaklumkan di sini apabila penyelia meluluskan atau menolak salah satu rekod anda.",
-  "you@millennia.my or 012-345 6789": "you@millennia.my atau 012-345 6789",
+  "you@example.com or 012-345 6789": "you@example.com atau 012-345 6789",
   "Your account could not be read. Log out and sign in again.":
     "Akaun anda tidak dapat dibaca. Log keluar dan log masuk semula.",
   "Your account request is waiting for an administrator to approve it.":
@@ -382,13 +382,13 @@ export const ms: Record<string, string> = {
   Zones: "Zon",
   Accounts: "Akaun",
   "Activity log": "Log aktiviti",
-  "Field data review · Millennia Village": "Semakan data lapangan · Millennia Village",
+  "Field data review · Greenridge Site": "Semakan data lapangan · Greenridge Site",
   "Search records": "Cari rekod",
   "Open menu": "Buka menu",
   "Close menu": "Tutup menu",
   Connected: "Bersambung",
   "No connection": "Tiada sambungan",
-  "Millennia Village · site monitoring": "Millennia Village · pemantauan tapak",
+  "Greenridge Site · site monitoring": "Greenridge Site · pemantauan tapak",
   "Log in": "Log masuk",
   Logout: "Log keluar",
   "Use your email address or phone number, with the password from your administrator.":
@@ -807,7 +807,7 @@ export const ms: Record<string, string> = {
   "No severity": "Tiada tahap",
   "Showing {shown} of {total} critical hazards": "Memaparkan {shown} daripada {total} bahaya kritikal",
   "Showing {shown} of {total} records waiting": "Memaparkan {shown} daripada {total} rekod menunggu",
-  "Millennia Village": "Millennia Village",
+  "Greenridge Site": "Greenridge Site",
   "Clear all": "Kosongkan semua",
   "Clear search": "Kosongkan carian",
   "Done": "Selesai",

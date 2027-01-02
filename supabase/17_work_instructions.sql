@@ -1,5 +1,5 @@
 -- ============================================================================
--- Millennia FieldOps - 17_work_instructions.sql
+-- FieldOps - 17_work_instructions.sql
 -- "What to do": the instruction that travels with an assignment.
 --
 -- Until now an assignment said who, how urgent and by when - but never what

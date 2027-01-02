@@ -38,7 +38,7 @@ function HeaderBrand() {
   return (
     <View style={styles.brand}>
       <Ionicons name="leaf-outline" size={20} color={colors.primary} />
-      <Text style={styles.logoText}>Millennia FieldOps</Text>
+      <Text style={styles.logoText}>FieldOps</Text>
     </View>
   );
 }

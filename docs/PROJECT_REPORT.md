@@ -1,8 +1,8 @@
-# Millennia FieldOps — Project Report
+# FieldOps — Project Report
 
-**Project:** Millennia FieldOps (updated build)
-**Type:** Capstone project — field data collection system for Millennia Village quarry restoration
-**Repository:** https://github.com/yezawtun-afk/millennia-fieldops-rewrite (branch `main`)
+**Project:** FieldOps (updated build)
+**Type:** Capstone project — field data collection system for Greenridge Site quarry restoration
+**Repository:** https://github.com/yezawtun-afk/fieldops (branch `main`)
 **Report date:** 20 October 2026 — **updated 7 December 2026** (performance pass and demo-data reseed)
 **Status:** **Live and demo-ready** — mobile APK built, web dashboard deployed, database seeded.
 
@@ -10,8 +10,8 @@
 
 ## 1. Executive summary
 
-Millennia FieldOps is a mobile-first field data collection system for monitoring the
-rehabilitation of the Millennia Village quarry site. Field workers on the ground record
+FieldOps is a mobile-first field data collection system for monitoring the
+rehabilitation of the Greenridge Site quarry site. Field workers on the ground record
 biodiversity, soil/water and environmental-hazard observations — often with no connectivity.
 Supervisors and administrators review, verify and manage those observations from a web
 dashboard, and every review decision is notified back to the worker who submitted the record.
@@ -34,11 +34,11 @@ Five monitoring zones are drawn around the village, and the campus site adds thr
 Nov 2026; tab-speed and dark-mode work in Dec 2026):**
 
 - **Mobile:** installable Android APK built in the Expo cloud (profile `preview`, internal
-  distribution), package `my.millennia.fieldops`, app version `2.2.0` — the native runtime
+  distribution), package `com.yezawtun.fieldops`, app version `2.2.0` — the native runtime
   for the current over-the-air channel. The app also supports **over-the-air updates**
   (expo-updates), so later JavaScript changes reach an installed phone through `eas update`
   without a new APK.
-- **Web:** deployed at **https://millennia-fieldops-rewrite.vercel.app/** (HTTP 200, login redirect working).
+- **Web:** deployed at **https://NEW-WEB-URL.example.com/** (HTTP 200, login redirect working).
 - **Database:** schema, **8 monitoring zones** (5 around the village, 3 on the INTI
   campus), 4 profiles (admin, supervisor, two field workers), the **70-record demo set**
   (60 village + 10 campus, 1 Nov → 8 Dec) and 114 notifications, plus the field-work
@@ -249,7 +249,7 @@ connection exists. This is what makes the app genuinely usable on the ridge with
 | Table | Purpose | Notes |
 | --- | --- | --- |
 | `profiles` | one row per auth user: full name, email, optional `phone`, role, `is_active`, approval `status` (`pending`/`approved`/`declined`) + decision fields | auto-created by trigger as pending; roles: `field_worker`, `supervisor`, `admin` |
-| `zones` | the monitoring zones: 5 around Millennia Village and 3 on the INTI campus (the optional second site) | name, description, colour, centre lat/lng, radius in metres |
+| `zones` | the monitoring zones: 5 around Greenridge Site and 3 on the INTI campus (the optional second site) | name, description, colour, centre lat/lng, radius in metres |
 | `records` | the field observations | type, severity, status (`pending`/`approved`/`rejected`), GPS, photos, reviewer + comment; an approved record can also carry field work (`assigned_to`, `priority`, `due_on`, `work_instructions`, completion and closure fields) |
 | `tasks` | standalone work with no source record | title, `notes` (why), `work_instructions` (what to do), type label, zone, priority, due date, the same work and closure timestamps as a record; no review status and no health-score effect |
 | `notifications` | per-user messages for review decisions and work | scoped per user by RLS; points at a `record_id` or a `task_id` |
@@ -294,18 +294,18 @@ connection exists. This is what makes the app genuinely usable on the ridge with
 
 | Account | Password | Role |
 | --- | --- | --- |
-| `admin@millennia.my` | `Admin1234` | admin |
-| `supervisor@millennia.my` | `Super1234` | supervisor |
-| `worker@millennia.my` | `Worker1234` | field_worker |
+| `admin@example.com` | `Admin1234` | admin |
+| `supervisor@example.com` | `Super1234` | supervisor |
+| `worker@example.com` | `Worker1234` | field_worker |
 
 **Live database contents (verified 20 Oct 2026; demo set reseeded 7 Dec 2026):** 8 zones -
-the 5 village zones around Millennia Village (2.752616, 101.906463) and 3 INTI campus zones
+the 5 village zones around Greenridge Site (2.752616, 101.906463) and 3 INTI campus zones
 near Nilai - 4 profiles (admin, supervisor, two field workers), **70 demo records**
 (60 village + 10 campus, 1 Nov → 8 Dec 2026) across all types/severities/statuses from
 `07_demo_data.sql`, and 114 notifications (six unread per field worker, none for the
 reviewers). Every record sits inside its zone's radius.
 
-**Build/Expo details:** project linked as `@yezawtun_afk/millennia-fieldops`
+**Build/Expo details:** project linked as `@yezawtun_afk/fieldops`
 (projectId `663bf788-c4e8-42fc-969a-0fadbd96be3f`; the older `51abb8a6-…` ID belongs to a
 retired project, so an APK built against it can never receive an update), Android keystore
 generated and managed in the cloud, app icons and splash image
@@ -468,7 +468,7 @@ worker receives notification → admin exports hazard PDF.
 ## 12. Repository map
 
 ```
-millennia-fieldops-rewrite/
+fieldops/
 ├── mobile/                    React Native (Expo) field app
 │   ├── app.json               icons, splash (with image), EAS projectId/owner
 │   ├── eas.json               build profiles + EXPO_PUBLIC_* Supabase env
@@ -511,7 +511,7 @@ millennia-fieldops-rewrite/
 
 ---
 
-*Prepared by the Millennia FieldOps project — the core system reflects the verified
+*Prepared by the FieldOps project — the core system reflects the verified
 state of the live system as of 20 October 2026 (working tree clean, everything pushed;
 the restyle and review fixes are in commit `540914d`, the re-siting in `d89d05c`). The
 field-work loop, standalone tasks and assignment instructions were added in November 2026

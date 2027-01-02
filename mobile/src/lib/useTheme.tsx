@@ -18,7 +18,7 @@ import { makeTones, type Tones } from "../lib/format";
  */
 export type ThemeMode = "light" | "dark";
 
-const STORAGE_KEY = "millennia-fieldops.theme";
+const STORAGE_KEY = "fieldops.theme";
 
 interface ThemeValue extends ThemeScale {
   /** Type/status/severity/priority tint pairs for the active palette. */

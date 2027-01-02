@@ -17,7 +17,7 @@ import { useTheme, useThemedStyles } from "../lib/useTheme";
 
 // A base map is a preference, not a per-visit choice: a worker who reads
 // terrain better on imagery should not have to switch again after a restart.
-const BASEMAP_KEY = "millennia-fieldops.basemap";
+const BASEMAP_KEY = "fieldops.basemap";
 type BaseLayer = "street" | "satellite";
 
 export function RecordMap({

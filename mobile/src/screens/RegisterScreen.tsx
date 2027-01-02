@@ -98,7 +98,7 @@ export function RegisterScreen({ navigation }: Props) {
               autoCapitalize="none"
               autoComplete="email"
               keyboardType="email-address"
-              placeholder="you@millennia.my"
+              placeholder="you@example.com"
             />
           </Field>
           <Field label={t("Password")}>

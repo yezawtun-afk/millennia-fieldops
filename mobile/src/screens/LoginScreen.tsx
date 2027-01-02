@@ -42,8 +42,8 @@ export function LoginScreen({ navigation }: Props) {
           <View style={styles.mark}>
             <Ionicons name="leaf-outline" size={22} color={colors.primary} />
           </View>
-          <Text style={styles.title}>Millennia FieldOps</Text>
-          <Text style={styles.subtitle}>{t("Millennia Village · field data capture")}</Text>
+          <Text style={styles.title}>FieldOps</Text>
+          <Text style={styles.subtitle}>{t("Greenridge Site · field data capture")}</Text>
         </View>
 
         <Card style={styles.card}>
@@ -56,7 +56,7 @@ export function LoginScreen({ navigation }: Props) {
               autoCapitalize="none"
               autoComplete="username"
               keyboardType="default"
-              placeholder={t("you@millennia.my or 012-345 6789")}
+              placeholder={t("you@example.com or 012-345 6789")}
             />
           </Field>
           <Field label={t("Password")}>

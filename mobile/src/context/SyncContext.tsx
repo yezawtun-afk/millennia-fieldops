@@ -18,7 +18,7 @@ import { currentOnlineStatus, useOnlineStatus } from "../lib/network";
 import { countDrafts, countFailed, countPending } from "../lib/sqlite";
 import { subscribeSync, syncOutbox, type SyncResult } from "../lib/sync";
 
-const LAST_SYNC_KEY = "millennia-fieldops.last-sync";
+const LAST_SYNC_KEY = "fieldops.last-sync";
 
 export type SyncStatus = "synced" | "syncing" | "offline" | "needsRetry";
 

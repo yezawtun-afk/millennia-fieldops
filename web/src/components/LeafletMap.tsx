@@ -56,7 +56,7 @@ export interface MapZone {
   records: number;
 }
 
-// Millennia Village: the map opens on the site itself, not on whatever happens
+// Greenridge Site: the map opens on the site itself, not on whatever happens
 // to be the average of the pins, so one far-away GPS reading cannot drag it off.
 export const SITE_CENTER: [number, number] = [2.752615639977973, 101.90646329852517];
 const SITE_ZOOM = 16;
@@ -84,7 +84,7 @@ const SATELLITE_MAX_NATIVE_ZOOM = 19;
 
 type BaseLayer = "street" | "satellite";
 
-const BASEMAP_KEY = "millennia.basemap";
+const BASEMAP_KEY = "fieldops.basemap";
 
 // The overview map frames the monitoring zones rather than a fixed point: the
 // site has grown eastwards, so the old centre clipped the newest zones.

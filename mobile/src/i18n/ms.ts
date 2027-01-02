@@ -31,8 +31,8 @@ export const ms: Record<string, string> = {
   "A comment helps the field worker. It is required when you reject a record.":
     "Komen membantu petugas lapangan. Komen diperlukan apabila anda menolak rekod.",
   "A comment is needed": "Komen diperlukan",
-  "A newer version of Millennia FieldOps is ready. Restart the app now to use it?":
-    "Versi baharu Millennia FieldOps sudah sedia. Mulakan semula aplikasi sekarang untuk menggunakannya?",
+  "A newer version of FieldOps is ready. Restart the app now to use it?":
+    "Versi baharu FieldOps sudah sedia. Mulakan semula aplikasi sekarang untuk menggunakannya?",
   "A supervisor left a comment on a record. Open it to read the note.":
     "Penyelia meninggalkan komen pada satu rekod. Buka untuk membaca nota itu.",
   "Add a comment for the field worker": "Tambah komen untuk petugas lapangan",
@@ -44,8 +44,8 @@ export const ms: Record<string, string> = {
   "All records uploaded": "Semua rekod telah dimuat naik",
   "Allow location access to record GPS coordinates.":
     "Benarkan akses lokasi untuk merekod koordinat GPS.",
-  "Allow notifications for Millennia FieldOps in your phone settings, then come back.":
-    "Benarkan makluman untuk Millennia FieldOps dalam tetapan telefon anda, kemudian kembali.",
+  "Allow notifications for FieldOps in your phone settings, then come back.":
+    "Benarkan makluman untuk FieldOps dalam tetapan telefon anda, kemudian kembali.",
   "Anything worth remembering about this observation...":
     "Apa-apa yang perlu diingat tentang pemerhatian ini...",
   App: "Aplikasi",
@@ -175,8 +175,8 @@ export const ms: Record<string, string> = {
   "Mark all read": "Tanda semua dibaca",
   "Mark read": "Tanda dibaca",
   "Marking...": "Menanda...",
-  "Millennia Village": "Millennia Village",
-  "Millennia Village · field data capture": "Millennia Village · rakaman data lapangan",
+  "Greenridge Site": "Greenridge Site",
+  "Greenridge Site · field data capture": "Greenridge Site · rakaman data lapangan",
   Mine: "Milik saya",
   "Monitoring zone": "Zon pemantauan",
   "My location": "Lokasi saya",
@@ -272,8 +272,8 @@ export const ms: Record<string, string> = {
   "Show my location": "Tunjukkan lokasi saya",
   "Show password": "Tunjukkan kata laluan",
   "Sign in": "Log masuk",
-  "Sign out of Millennia FieldOps on this phone?":
-    "Log keluar dari Millennia FieldOps pada telefon ini?",
+  "Sign out of FieldOps on this phone?":
+    "Log keluar dari FieldOps pada telefon ini?",
   "Site map": "Peta tapak",
   Street: "Jalan",
   Satellite: "Satelit",
@@ -345,7 +345,7 @@ export const ms: Record<string, string> = {
     "Anda memerlukan sambungan untuk memadam rekod yang dimuat naik, dan hanya rekod yang masih menunggu boleh dipadam.",
   "You will be alerted here when a supervisor approves or rejects one of your records.":
     "Anda akan dimaklumkan di sini apabila penyelia meluluskan atau menolak salah satu rekod anda.",
-  "you@millennia.my or 012-345 6789": "you@millennia.my atau 012-345 6789",
+  "you@example.com or 012-345 6789": "you@example.com atau 012-345 6789",
   "Your account could not be read. Log out and sign in again.":
     "Akaun anda tidak dapat dibaca. Log keluar dan log masuk semula.",
   "Your account request is waiting for an administrator to approve it.":

@@ -1,8 +1,8 @@
 -- ============================================================================
--- Millennia FieldOps - 14_inti_campus.sql
+-- FieldOps - 14_inti_campus.sql
 -- A second demo site: three monitoring zones and ten records around the INTI
 -- International University campus in Nilai, Seremban - about 18 km south-west
--- of Millennia Village. This ADDS to the village data and never touches it.
+-- of Greenridge Site. This ADDS to the village data and never touches it.
 --
 -- Safe to run more than once: the zones upsert on their name, and the records
 -- are cleared and re-created each run, so a second run refreshes this site

@@ -308,7 +308,7 @@ export function NotificationsScreen({ navigation }: Props) {
     if (!granted) {
       Alert.alert(
         t("Phone alerts are off"),
-        t("Allow notifications for Millennia FieldOps in your phone settings, then come back.")
+        t("Allow notifications for FieldOps in your phone settings, then come back.")
       );
       return;
     }

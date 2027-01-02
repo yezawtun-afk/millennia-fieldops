@@ -1,6 +1,6 @@
 Add-Type -AssemblyName System.Drawing
 
-$out = 'C:\Users\Lenovo\Desktop\millennia-fieldops\docs\offline-sync-slide.png'
+$out = 'C:\Users\Lenovo\Desktop\fieldops\docs\offline-sync-slide.png'
 $bmp = [System.Drawing.Bitmap]::new(1400, 940)
 $g = [System.Drawing.Graphics]::FromImage($bmp)
 $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias

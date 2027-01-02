@@ -1,5 +1,5 @@
 -- ============================================================================
--- Millennia FieldOps - 02_policies.sql
+-- FieldOps - 02_policies.sql
 -- Helper functions and Row Level Security. Run this SECOND.
 -- ============================================================================
 

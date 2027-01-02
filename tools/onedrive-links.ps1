@@ -42,19 +42,19 @@ $links = @(
     [pscustomobject]@{
         Label  = "mobile deps"
         Path   = Join-Path $repoRoot "mobile\node_modules"
-        Target = Join-Path $storeRoot "millennia-fieldops-mobile\node_modules"
+        Target = Join-Path $storeRoot "fieldops-mobile\node_modules"
         Deps   = $true
     }
     [pscustomobject]@{
         Label  = "web deps"
         Path   = Join-Path $repoRoot "web\node_modules"
-        Target = Join-Path $storeRoot "millennia-fieldops-web\node_modules"
+        Target = Join-Path $storeRoot "fieldops-web\node_modules"
         Deps   = $true
     }
     [pscustomobject]@{
         Label  = "web build cache"
         Path   = Join-Path $repoRoot "web\.next"
-        Target = Join-Path $storeRoot "millennia-fieldops-web\next-dist"
+        Target = Join-Path $storeRoot "fieldops-web\next-dist"
         Deps   = $false
     }
 )

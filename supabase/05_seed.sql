@@ -1,11 +1,11 @@
 -- ============================================================================
--- Millennia FieldOps - 05_seed.sql
--- The 5 monitoring zones for Millennia Village. Run this LAST.
+-- FieldOps - 05_seed.sql
+-- The 5 monitoring zones for Greenridge Site. Run this LAST.
 -- Safe to run more than once (upsert on the zone name), and re-running it
 -- moves the five village zones to the coordinates below.
 -- ============================================================================
 
--- Site centre: 2.752615639977973, 101.90646329852517 (Millennia Village).
+-- Site centre: 2.752615639977973, 101.90646329852517 (Greenridge Site).
 -- The zones sit within about 1 km of it, so the map frames the whole village.
 insert into public.zones (name, description, color, center_lat, center_lng, radius_m)
 values

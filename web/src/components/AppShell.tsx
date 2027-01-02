@@ -86,10 +86,10 @@ function Mark({ className = "h-5 w-5" }: { className?: string }) {
   );
 }
 
-// Millennia FieldOps label shown in the header.
+// FieldOps label shown in the header.
 function FieldOpsLabel() {
   return (
-    <span className="text-[18px] font-semibold text-ink">Millennia FieldOps</span>
+    <span className="text-[18px] font-semibold text-ink">FieldOps</span>
   );
 }
 
@@ -203,7 +203,7 @@ const TITLES: Record<string, string> = {
 function pageTitle(t: (text: string) => string, pathname: string): string {
   if (TITLES[pathname]) return t(TITLES[pathname]);
   if (pathname.startsWith("/records/")) return t("Record");
-  return "Millennia FieldOps";
+  return "FieldOps";
 }
 
 // The one search on the screen: it searches the records list.
@@ -283,7 +283,7 @@ export function AppShell({
           {/* The sidebar already names the scope from lg up; the breadcrumb only
               returns when the window is wide enough to print it whole. */}
           <span className="hidden min-w-0 items-center gap-2 text-[12px] text-muted xl:flex">
-            <span className="truncate font-medium text-ink">{t("Millennia Village")}</span>
+            <span className="truncate font-medium text-ink">{t("Greenridge Site")}</span>
             <span className="text-control" aria-hidden="true">
               /
             </span>

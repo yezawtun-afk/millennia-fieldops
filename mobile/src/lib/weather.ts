@@ -20,7 +20,7 @@ const SITE_LNG = 101.9069;
 // whatever timezone the phone happens to be set to.
 const SITE_TIMEZONE = "Asia/Kuala_Lumpur";
 
-const CACHE_KEY = "millennia-fieldops.weather";
+const CACHE_KEY = "fieldops.weather";
 const WINDOW_HOURS = 12;
 // A forecast older than this is shown with its time, not passed off as current.
 const STALE_AFTER_MS = 60 * 60 * 1000;

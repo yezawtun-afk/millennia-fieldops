@@ -1,6 +1,6 @@
 # Architecture
 
-Millennia FieldOps is one backend shared by two front ends.
+FieldOps is one backend shared by two front ends.
 
 ```text
                          ┌──────────────────────────────┐

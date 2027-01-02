@@ -43,13 +43,13 @@ eas build --platform android --profile preview
 - The build then uploads your code and takes roughly **10-20 minutes**. You can close
   the terminal; the build keeps running on Expo's servers.
 - When it finishes the terminal prints a build page URL, e.g.
-  `https://expo.dev/accounts/<you>/projects/millennia-fieldops/builds/<id>`.
+  `https://expo.dev/accounts/<you>/projects/fieldops/builds/<id>`.
 
 ### Installing it on the phone
 
 Open that build page on the phone (or scan its QR code) and tap **Install**. Android
 will warn about installing from a browser - allow it. The app appears as
-**Millennia FieldOps** with its own icon; it does *not* need Expo Go.
+**FieldOps** with its own icon; it does *not* need Expo Go.
 
 ### Rebuilding after a code change
 
@@ -99,7 +99,7 @@ eas update --channel preview --message "what changed"
 - **Phone sign-in**: the phone app posts the number to the web dashboard's
   `/api/auth/login` route. The bundle reads `EXPO_PUBLIC_WEB_URL`; when it is not set, the
   app falls back to the deployed dashboard URL in `mobile/src/lib/api.ts`
-  (`https://millennia-fieldops-rewrite.vercel.app`). Set it explicitly if you deploy the
+  (`https://NEW-WEB-URL.example.com`). Set it explicitly if you deploy the
   dashboard somewhere else:
 
   ```powershell
@@ -165,7 +165,7 @@ If you enrol, the steps are:
    ```json
    "ios": {
      "supportsTablet": true,
-     "bundleIdentifier": "my.millennia.fieldops",
+     "bundleIdentifier": "com.yezawtun.fieldops",
      ...
    }
    ```
@@ -181,7 +181,7 @@ If you enrol, the steps are:
 3. TestFlight route: run `eas build --platform ios --profile production` instead, pick
    **Submit to TestFlight**, and invite testers from your App Store Connect
    account at https://appstoreconnect.apple.com (People -> TestFlight). Testers install
-   the "TestFlight" app from the App Store, open the invite, and Millennia FieldOps
+   the "TestFlight" app from the App Store, open the invite, and FieldOps
    installs like a normal app.
 
 Without an Apple Developer account there is no supported way to install the app on an
@@ -198,7 +198,7 @@ GitHub handles that automatically.
 
 1. Go to https://vercel.com and click **Sign up / Log in -> Continue with GitHub**.
 2. Click **Add New... -> Project**, then **Import Git Repository** and pick
-   `yezawtun-afk/millennia-fieldops-rewrite`. (If it is not listed, click
+   `yezawtun-afk/fieldops`. (If it is not listed, click
    *Adjust GitHub App Permissions* and grant access to that repo.)
 3. On the configuration screen set:
    - **Root Directory**: `web`  <- important, the Next.js app is in a subfolder
@@ -218,7 +218,7 @@ GitHub handles that automatically.
    > sign-in answers "not configured".
 
 5. Click **Deploy**. The first build takes 2-4 minutes, then you get a URL such as
-   `https://millennia-fieldops-rewrite.vercel.app`.
+   `https://NEW-WEB-URL.example.com`.
 
 Every later `git push` to `main` redeploys automatically.
 

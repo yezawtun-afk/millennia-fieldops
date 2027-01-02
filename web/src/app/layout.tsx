@@ -15,8 +15,8 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Millennia FieldOps",
-  description: "Field data dashboard for Millennia Village monitoring.",
+  title: "FieldOps",
+  description: "Field data dashboard for Greenridge Site monitoring.",
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

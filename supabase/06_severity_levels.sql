@@ -1,5 +1,5 @@
 -- ============================================================================
--- Millennia FieldOps - 06_severity_levels.sql
+-- FieldOps - 06_severity_levels.sql
 -- The proposal uses three hazard severity levels: Low / Medium / Critical.
 -- Older databases were created with a fourth level ('high'), so this file
 -- rebuilds the enum without it.

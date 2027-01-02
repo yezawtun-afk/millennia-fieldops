@@ -26,8 +26,8 @@ export const zh: Record<string, string> = {
   "A comment helps the field worker. It is required when you reject a record.":
     "备注可以帮助外勤人员。拒绝记录时必须填写备注。",
   "A comment is needed": "需要填写备注",
-  "A newer version of Millennia FieldOps is ready. Restart the app now to use it?":
-    "Millennia FieldOps 有新版本。现在重启应用以使用新版本吗？",
+  "A newer version of FieldOps is ready. Restart the app now to use it?":
+    "FieldOps 有新版本。现在重启应用以使用新版本吗？",
   "A supervisor left a comment on a record. Open it to read the note.":
     "主管在某条记录上留下了备注。打开记录即可查看。",
   "Add a comment for the field worker": "为外勤人员添加备注",
@@ -36,8 +36,8 @@ export const zh: Record<string, string> = {
   All: "全部",
   "All records uploaded": "所有记录已上传",
   "Allow location access to record GPS coordinates.": "请允许定位权限以记录 GPS 坐标。",
-  "Allow notifications for Millennia FieldOps in your phone settings, then come back.":
-    "请在手机设置中允许 Millennia FieldOps 发送通知，然后返回。",
+  "Allow notifications for FieldOps in your phone settings, then come back.":
+    "请在手机设置中允许 FieldOps 发送通知，然后返回。",
   "Anything worth remembering about this observation...": "关于此次观察的任何备注……",
   App: "应用",
   Approve: "批准",
@@ -157,8 +157,8 @@ export const zh: Record<string, string> = {
   "Mark all read": "全部标为已读",
   "Mark read": "标为已读",
   "Marking...": "正在标记……",
-  "Millennia Village": "Millennia Village",
-  "Millennia Village · field data capture": "Millennia Village · 外勤数据采集",
+  "Greenridge Site": "Greenridge Site",
+  "Greenridge Site · field data capture": "Greenridge Site · 外勤数据采集",
   Mine: "我的",
   "Monitoring zone": "监测区域",
   "My location": "我的位置",
@@ -249,7 +249,7 @@ export const zh: Record<string, string> = {
   "Show my location": "显示我的位置",
   "Show password": "显示密码",
   "Sign in": "登录",
-  "Sign out of Millennia FieldOps on this phone?": "要在此手机上退出 Millennia FieldOps 吗？",
+  "Sign out of FieldOps on this phone?": "要在此手机上退出 FieldOps 吗？",
   "Site map": "场地地图",
   Street: "街道",
   Satellite: "卫星",
@@ -316,7 +316,7 @@ export const zh: Record<string, string> = {
     "删除已上传的记录需要网络连接，且只能删除仍处于待审核状态的记录。",
   "You will be alerted here when a supervisor approves or rejects one of your records.":
     "主管批准或拒绝你的记录时，你会在这里收到通知。",
-  "you@millennia.my or 012-345 6789": "you@millennia.my 或 012-345 6789",
+  "you@example.com or 012-345 6789": "you@example.com 或 012-345 6789",
   "Your account could not be read. Log out and sign in again.": "无法读取你的账号，请退出后重新登录。",
   "Your account request is waiting for an administrator to approve it.":
     "你的账号申请正在等待管理员批准。",

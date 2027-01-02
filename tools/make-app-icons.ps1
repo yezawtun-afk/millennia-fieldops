@@ -1,4 +1,4 @@
-# Generates the Millennia Village app icons into mobile/assets (and the web
+# Generates the Greenridge Site app icons into mobile/assets (and the web
 # favicon into web/src/app).
 #
 # The mark is the wordmark used on the site: "Millennia / Village" in a cream

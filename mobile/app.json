@@ -1,10 +1,10 @@
 {
   "expo": {
-    "name": "Millennia FieldOps",
-    "slug": "millennia-fieldops",
+    "name": "FieldOps",
+    "slug": "fieldops",
     "version": "2.2.0",
     "orientation": "portrait",
-    "scheme": "millenniafieldops",
+    "scheme": "fieldops",
     "userInterfaceStyle": "light",
     "icon": "./assets/icon.png",
     "assetBundlePatterns": [
@@ -20,15 +20,15 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "my.millennia.fieldops",
+      "bundleIdentifier": "com.yezawtun.fieldops",
       "infoPlist": {
-        "NSCameraUsageDescription": "Millennia FieldOps uses the camera to photograph field observations.",
-        "NSLocationWhenInUseUsageDescription": "Millennia FieldOps records the GPS location of each observation.",
-        "NSPhotoLibraryUsageDescription": "Millennia FieldOps attaches photos from your library to records."
+        "NSCameraUsageDescription": "FieldOps uses the camera to photograph field observations.",
+        "NSLocationWhenInUseUsageDescription": "FieldOps records the GPS location of each observation.",
+        "NSPhotoLibraryUsageDescription": "FieldOps attaches photos from your library to records."
       }
     },
     "android": {
-      "package": "my.millennia.fieldops",
+      "package": "com.yezawtun.fieldops",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#1D2F24"
@@ -45,14 +45,14 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Millennia FieldOps attaches photos from your library to records.",
-          "cameraPermission": "Millennia FieldOps uses the camera to photograph field observations."
+          "photosPermission": "FieldOps attaches photos from your library to records.",
+          "cameraPermission": "FieldOps uses the camera to photograph field observations."
         }
       ],
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Millennia FieldOps records the GPS location of each observation."
+          "locationWhenInUsePermission": "FieldOps records the GPS location of each observation."
         }
       ],
       "expo-font",

@@ -109,7 +109,7 @@ export function HomeScreen({ navigation }: Props) {
         if (!active || !check.supported || !check.available) return;
         Alert.alert(
           tRef.current("Update available"),
-          tRef.current("A newer version of Millennia FieldOps is ready. Restart the app now to use it?"),
+          tRef.current("A newer version of FieldOps is ready. Restart the app now to use it?"),
           [
             { text: tRef.current("Later"), style: "cancel" },
             { text: tRef.current("Update now"), onPress: () => void applyNow() },
@@ -305,8 +305,8 @@ export function HomeScreen({ navigation }: Props) {
           <Text style={styles.name}>{firstName}</Text>
           <Text style={styles.meta}>
             {profile
-              ? `${t(ROLE_LABELS[profile.role])} · ${t("Millennia Village")}`
-              : t("Millennia Village")}
+              ? `${t(ROLE_LABELS[profile.role])} · ${t("Greenridge Site")}`
+              : t("Greenridge Site")}
           </Text>
         </View>
       </View>

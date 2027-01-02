@@ -97,7 +97,7 @@ export async function presentUnreadNotifications(userId: string): Promise<AppNot
       for (const item of notifications) {
         try {
           await native.scheduleNotificationAsync({
-            content: { title: "Millennia FieldOps", body: item.message },
+            content: { title: "FieldOps", body: item.message },
             trigger: null,
           });
         } catch {
@@ -177,7 +177,7 @@ export function watchNotifications(
     for (const item of [...fresh].reverse()) {
       try {
         await native.scheduleNotificationAsync({
-          content: { title: "Millennia FieldOps", body: item.message },
+          content: { title: "FieldOps", body: item.message },
           trigger: null,
         });
       } catch {
